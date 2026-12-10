@@ -6,53 +6,39 @@ import ../../laws/defs/BareValueGrammar.bend as D1
 import ../../laws/defs/DocumentSameness.bend as D2
 import ./ShortTextBounds.bend as M1
 
-# a walk that already compared LT ends there, whatever is left, and
-# str.eq's walk ends False
-def str.eq.step.lt(
-  aa: String,
-  bb: String
-) -> {T.str.eq.step(aa, bb, False{}) == Cmp.is_eq(String.order.go(aa, bb, LT{})) : Bool}:
-  match aa bb:
-    case SNil{} SNil{}:
-      {==}
-    case SNil{} SCon{_h, _t}:
-      {==}
-    case SCon{_h, _t} SNil{}:
-      {==}
-    case SCon{Chr{_x}, _xt} SCon{Chr{_y}, _yt}:
-      {==}
-
-# and the same for GT
-def str.eq.step.gt(
-  aa: String,
-  bb: String
-) -> {T.str.eq.step(aa, bb, False{}) == Cmp.is_eq(String.order.go(aa, bb, GT{})) : Bool}:
-  match aa bb:
-    case SNil{} SNil{}:
-      {==}
-    case SNil{} SCon{_h, _t}:
-      {==}
-    case SCon{_h, _t} SNil{}:
-      {==}
-    case SCon{Chr{_x}, _xt} SCon{Chr{_y}, _yt}:
-      {==}
-
-# after two first chars that compared as cc, both walks give the same answer
-# (Base 2.0.37 walks String.eq as String.order.go, carrying cc)
-def str.eq.agree.cmp(
+# after two first chars that compared as the bit b, both walks give the same
+# answer
+def str.eq.agree.bit(
   +xt: String,
   +yt: String,
-  cc: Cmp,
+  b: Bool,
   ih: {T.str.eq(xt, yt) == String.eq(xt, yt) : Bool}
-) -> {T.str.eq.step(xt, yt, Cmp.is_eq(cc))
-  == Cmp.is_eq(String.order.go(xt, yt, cc)) : Bool}:
-  match cc:
-    case LT{}:
-      str.eq.step.lt(xt, yt)
-    case EQ{}:
-      ih
-    case GT{}:
-      str.eq.step.gt(xt, yt)
+) -> {T.str.eq.step(xt, yt, b) == String.eq.go(xt, yt, b) : Bool}:
+  match xt yt:
+    case SNil{} SNil{}:
+      match b:
+        case False{}:
+          {==}
+        case True{}:
+          ih
+    case SNil{} SCon{_h, _t}:
+      match b:
+        case False{}:
+          {==}
+        case True{}:
+          ih
+    case SCon{_h, _t} SNil{}:
+      match b:
+        case False{}:
+          {==}
+        case True{}:
+          ih
+    case SCon{_h1, _r1} SCon{_h2, _r2}:
+      match b:
+        case False{}:
+          {==}
+        case True{}:
+          ih
 
 # the code's string equality is Base's, on every pair of strings
 def str.eq.agree(
@@ -67,7 +53,7 @@ def str.eq.agree(
     case SCon{_h, _t} SNil{}:
       {==}
     case SCon{Chr{+uu}, +xt} SCon{Chr{+ww}, +yt}:
-      str.eq.agree.cmp(xt, yt, U32.cmp(uu, ww), str.eq.agree(xt, yt))
+      str.eq.agree.bit(xt, yt, Cmp.is_eq(U32.cmp(uu, ww)), str.eq.agree(xt, yt))
 
 # The scanner's refusals. A failed scanner sits in LSink with nothing held:
 # every character leaves it as it is, and the end of the text reads its first
