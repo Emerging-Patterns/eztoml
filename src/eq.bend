@@ -90,29 +90,18 @@ law string_eq_self:
   for +s: String
   {String.eq(s, s) == True{} : Bool}
 
-# String.order walks a string against itself one char at a time (Base
-# 2.0.37): each char's U32.cmp is EQ, so the walk ends EQ, by induction
-def string_order_self(
-  ss: String
-) -> {String.order.go(ss, ss, EQ{}) == EQ{} : Cmp}:
-  match ss:
+# by induction on the string: each char's U32.cmp against itself is EQ, so
+# the walk goes on to the tail
+def string_eq_self(s):
+  match s:
     case SNil{}:
       {==}
-    case SCon{hh, +tt}:
-      match hh:
-        case Chr{+xx}:
-          Equal.trans(Cmp,
-            String.order.go(tt, tt, U32.cmp(xx, xx)),
-            String.order.go(tt, tt, EQ{}),
-            EQ{},
-            Equal.cong(Cmp, Cmp, rr => String.order.go(tt, tt, rr), U32.cmp(xx, xx), EQ{},
-              u32_cmp_self(xx)),
-            string_order_self(tt))
-
-# equality is the order's verdict read as a bit, so the walk's law answers
-def string_eq_self(s):
-  Equal.cong(Cmp, Bool, r => Cmp.is_eq(r), String.order.go(s, s, EQ{}), EQ{},
-    string_order_self(s))
+    case SCon{Chr{+x}, +t}:
+      Equal.trans(Bool, String.eq.go(t, t, Cmp.is_eq(U32.cmp(x, x))),
+        String.eq.go(t, t, True{}), True{},
+        Equal.cong(Cmp, Bool, r => String.eq.go(t, t, Cmp.is_eq(r)),
+          U32.cmp(x, x), EQ{}, u32_cmp_self(x)),
+        string_eq_self(t))
 
 # LAW: a char equals itself
 law char_eq_self:

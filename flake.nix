@@ -2,10 +2,10 @@
   description = "eztoml: TOML for Bend 2";
 
   inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
-  # bendlang/bend's flake at the commit that packages 2.0.40 (the v2.0.40 tag
-  # may still package 2.0.39)
+  # bendlang/bend's flake at the commit that packages 2.0.41 (the v2.0.41 tag
+  # may still package 2.0.40)
   inputs.bend = {
-    url = "github:bendlang/bend/222de9901d4e3551c2b347da02e02a10098a28b2";
+    url = "github:bendlang/bend/24cb8940881f80e3123d868f57f18c60592c7a8b";
     inputs.nixpkgs.follows = "nixpkgs";
   };
   inputs.ez = {
@@ -48,7 +48,7 @@
 
           checks = {
             inherit demo;
-            # every PROOF.bend must print ALL PROOFS CHECK (ez prove, on 2.0.40)
+            # every PROOF.bend must print ALL PROOFS CHECK (ez prove, on 2.0.41)
             proofs = ez.mkProofs { ez = ezBin; src = self; };
             # bolt at the `[tools.bolt]` pin in ez.lock.toml, graded by ./bolt.bend
             lint = ez.mkLint { src = self; };
