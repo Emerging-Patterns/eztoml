@@ -7,15 +7,19 @@ TOML for [Bend 2](https://github.com/bendlang/bend).
 With [Bend](https://github.com/bendlang/bend) alone there is nothing to
 install: import eztoml by its hub name and version, and `bend` fetches it
 from [the hub](https://hub.bend-lang.com) into `~/.bend/lib` on the first
-run; no install step. eztoml is built and checked on Bend 2.0.41.
+run; no install step. eztoml is built and checked on
+the Bend [flake.nix](flake.nix) pins.
 
+<!-- x-release-please-start-version -->
 ```
-import emerging-eztoml@0.9.0.0/main.bend as Toml
+import emerging-eztoml@0.11.0.0/main.bend as Toml
 ```
+<!-- x-release-please-end -->
 
-`emerging-eztoml@0.9.0.0` is eztoml v0.9.0 and resolves to
-`0xc5d9d3e28b79ea98be22eb42c7e37802`; to pin by content, import
-`0xc5d9d3e28b79ea98be22eb42c7e37802/main.bend` instead.
+<!-- x-release-please-start-version -->
+To pin it by content instead, import `0x<hash>/main.bend`, with the hash
+<https://hub.bend-lang.com/name/emerging-eztoml@0.11.0.0> answers with.
+<!-- x-release-please-end -->
 
 Or with [ez](https://github.com/Emerging-Patterns/ez), which records the
 package in `ez.toml` (`ez init` makes one):
@@ -33,13 +37,15 @@ a boolean. `root` is the document's table and `bad` is the first error.
 `str`, `integer`, `float`, `boolean`, `array`, `inline`, `table`, and `pair`
 build values. `key` writes a name bare or as a basic string.
 
+<!-- x-release-please-start-version -->
 ```
-import emerging-eztoml@0.9.0.0/main.bend as Toml
+import emerging-eztoml@0.11.0.0/main.bend as Toml
 
 def main() -> IO(Unit):
   +doc = Toml.parse("[pkg]\nname = \"app\"\nver = 1\non = true\n")
   IO.print(Toml.render(doc))
 ```
+<!-- x-release-please-end -->
 
 ```
 git clone https://github.com/Emerging-Patterns/eztoml
