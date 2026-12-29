@@ -137,33 +137,63 @@ def nw.step(
   M2.dg.elim(zz => {T.num.step(ndig(sg, ds), zz) == ndig(sg, T.dec.go(ds, 10, T.dig.val(zz))) : T.Num}, cc, hc,
     {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==})
 
-# the first digit, not 0, after no sign
-def nw.lead(
+# the first digit, not 0, joins whatever numeral there is
+def nw.first(
   +sg: T.Sign,
+  +ds: List<&2, U32>,
   cc: Char,
   hc: {Char.is_digit(cc) == True{} : Bool},
   hz: {Char.is_eq(cc, '0') == False{} : Bool}
-) -> {T.num.step(T.Num{T.NLead{}, sg, 10, [], False{}, False{}, ""}, cc) == ndig(sg, vals([cc])) : T.Num}:
-  M2.dg.elim(zz => {Char.is_eq(zz, '0') == False{} : Bool} -> {T.num.step(T.Num{T.NLead{}, sg, 10, [], False{},
-    False{}, ""}, zz) == ndig(sg, vals([zz])) : T.Num}, cc, hc,
-    ee => Eq.bit.absurd2(&2, {T.num.step(T.Num{T.NLead{}, sg, 10, [], False{}, False{}, ""}, '0')
-      == ndig(sg, vals(['0'])) : T.Num}, ee),
+) -> {T.num.step(T.Num{T.NLead{}, sg, 10, ds, False{}, False{}, ""}, cc)
+  == ndig(sg, T.dec.go(ds, 10, T.dig.val(cc))) : T.Num}:
+  M2.dg.elim(zz => {Char.is_eq(zz, '0') == False{} : Bool} -> {T.num.step(T.Num{T.NLead{}, sg, 10, ds, False{},
+    False{}, ""}, zz) == ndig(sg, T.dec.go(ds, 10, T.dig.val(zz))) : T.Num}, cc, hc,
+    ee => Eq.bit.absurd2(&2, {T.num.step(T.Num{T.NLead{}, sg, 10, ds, False{}, False{}, ""}, '0')
+      == ndig(sg, T.dec.go(ds, 10, T.dig.val('0'))) : T.Num}, ee),
     _e => {==}, _e => {==}, _e => {==}, _e => {==}, _e => {==}, _e => {==}, _e => {==}, _e => {==},
     _e => {==})(hz)
 
-# and after a sign
+# the first digit, not 0, after no sign
+def nw.lead(
+  +sg: T.Sign,
+  +cc: Char,
+  +hc: {Char.is_digit(cc) == True{} : Bool},
+  +hz: {Char.is_eq(cc, '0') == False{} : Bool}
+) -> {T.num.step(T.Num{T.NLead{}, sg, 10, [], False{}, False{}, ""}, cc) == ndig(sg, vals([cc])) : T.Num}:
+  Equal.trans(T.Num, T.num.step(T.Num{T.NLead{}, sg, 10, [], False{}, False{}, ""}, cc),
+    ndig(sg, T.dec.go([], 10, T.dig.val(cc))), ndig(sg, vals([cc])), nw.first(sg, [], cc, hc, hz),
+    Equal.cong(List<&2, U32>, T.Num, ds => ndig(sg, ds), T.dec.go([], 10, T.dig.val(cc)), vals([cc]),
+      dgo.last(cc, hc, hz)))
+
+# a digit is no sign
+def dg.nosign(
+  cc: Char,
+  hc: {Char.is_digit(cc) == True{} : Bool}
+) -> {Bool.or(Char.is_eq(cc, '+'), Char.is_eq(cc, '-')) == False{} : Bool}:
+  M2.dg.elim(zz => {Bool.or(Char.is_eq(zz, '+'), Char.is_eq(zz, '-')) == False{} : Bool}, cc, hc,
+    {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==})
+
+# after a sign, a digit is read as the first character of a numeral with no
+# sign, with the sign kept
+def nw.skip(
+  +sg: T.Sign,
+  +cc: Char,
+  hc: {Char.is_digit(cc) == True{} : Bool}
+) -> {T.num.step(T.Num{T.NSign{}, sg, 10, [], False{}, False{}, ""}, cc)
+  == T.num.step(T.Num{T.NLead{}, sg, 10, [], False{}, False{}, ""}, cc) : T.Num}:
+  Equal.cong(Bool, T.Num, bb => T.num.after.sign.go(bb, sg, cc), Bool.or(Char.is_eq(cc, '+'), Char.is_eq(cc, '-')),
+    False{}, dg.nosign(cc, hc))
+
+# the first digit, not 0, after a sign
 def nw.sign(
   +sg: T.Sign,
-  cc: Char,
-  hc: {Char.is_digit(cc) == True{} : Bool},
+  +cc: Char,
+  +hc: {Char.is_digit(cc) == True{} : Bool},
   hz: {Char.is_eq(cc, '0') == False{} : Bool}
 ) -> {T.num.step(T.Num{T.NSign{}, sg, 10, [], False{}, False{}, ""}, cc) == ndig(sg, vals([cc])) : T.Num}:
-  M2.dg.elim(zz => {Char.is_eq(zz, '0') == False{} : Bool} -> {T.num.step(T.Num{T.NSign{}, sg, 10, [], False{},
-    False{}, ""}, zz) == ndig(sg, vals([zz])) : T.Num}, cc, hc,
-    ee => Eq.bit.absurd2(&2, {T.num.step(T.Num{T.NSign{}, sg, 10, [], False{}, False{}, ""}, '0')
-      == ndig(sg, vals(['0'])) : T.Num}, ee),
-    _e => {==}, _e => {==}, _e => {==}, _e => {==}, _e => {==}, _e => {==}, _e => {==}, _e => {==},
-    _e => {==})(hz)
+  Equal.trans(T.Num, T.num.step(T.Num{T.NSign{}, sg, 10, [], False{}, False{}, ""}, cc),
+    T.num.step(T.Num{T.NLead{}, sg, 10, [], False{}, False{}, ""}, cc), ndig(sg, vals([cc])),
+    nw.skip(sg, cc, hc), nw.lead(sg, cc, hc, hz))
 
 # reversing digit values is reversing the digits
 def vals.rev(

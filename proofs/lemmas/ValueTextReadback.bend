@@ -32,6 +32,7 @@ import ./ControlEscapeText.bend as M3
 import ./DateClockText.bend as M4
 import ./DecimalArithmetic.bend as M5
 import ./DigitsNotDelimiters.bend as M6
+import ./DigitsWrittenBack.bend as M19
 import ./FailedWalkNameCompare.bend as M7
 import ./FreshNamesInRows.bend as M8
 import ./HeldCharacterSteps.bend as M9
@@ -50,8 +51,7 @@ def ml.rev(
   xs: String,
   acc: List<&2, Char>,
   tail: String
-) -> {T.buf.str.go(M8.rev.onto(xs, acc), tail) == T.buf.str.go(acc, String.append(xs, tail))
-  : String}:
+) -> {T.buf.str.go(M8.rev.onto(xs, acc), tail) == T.buf.str.go(acc, String.append(xs, tail)) : String}:
   match xs:
     case SNil{}:
       {==}
@@ -99,8 +99,7 @@ def key.top(
   elit: {Char.is_eq(Chr{xx}, '\'') == lit : Bool},
   ebare: {T.bare.at(Chr{xx}) == bare : Bool},
   +ee: {T.bare.at(Chr{xx}) == True{} : Bool}
-) -> {T.lex.top.go(sp, nl, hash, T.TopCh{br, qq, lit, bare}, st, Chr{xx})
-  == T.st.push(st, Chr{xx}, T.LKey{}) : T.St}:
+) -> {T.lex.top.go(sp, nl, hash, T.TopCh{br, qq, lit, bare}, st, Chr{xx}) == T.st.push(st, Chr{xx}, T.LKey{}) : T.St}:
   match sp:
     case True{}:
       Eq.bit.gone(&2, {T.lex.top.go(True{}, nl, hash, T.TopCh{br, qq, lit, bare}, st, Chr{xx})
@@ -1356,8 +1355,7 @@ def sp.rv(
   src: String,
   +nn: U32,
   +acc: List<&2, Char>
-) -> {T.span.rev(src, nn, U32.is_zero(nn), acc) == M8.rev.onto(M12.take(src, U32.to_nat(nn)), acc)
-  : List<&2, Char>}:
+) -> {T.span.rev(src, nn, U32.is_zero(nn), acc) == M8.rev.onto(M12.take(src, U32.to_nat(nn)), acc) : List<&2, Char>}:
   match src:
     case SNil{}:
       sp.rv.nil(nn, U32.is_zero(nn), acc)
@@ -1642,8 +1640,7 @@ def se.go(
   +hn: {U32.to_nat(nn) == M15.plus(pre, 0n) : Nat},
   +hk: {D1.counts(ss, nn) == True{} : Bool},
   ih: sv.Then(String.append(pre, ss), bd, rw, hs, he, ps, sk, ab, rest, PP)
-) -> PP(T.doc.read(String.append(L12.escs(ss), SCon{'"', rest}),
-  sv.eat(cut, nn, bd, rw, hs, he, ps, sk, un, lf, ab))):
+) -> PP(T.doc.read(String.append(L12.escs(ss), SCon{'"', rest}), sv.eat(cut, nn, bd, rw, hs, he, ps, sk, un, lf, ab))):
   match ss:
     case SNil{}:
       pp.step(PP,
@@ -2421,6 +2418,12 @@ def fb(+fl: T.Fl, +sg: T.Sign, +ds: List<&2, U32>, +cc: Char) -> Type:
   {Fs{T.num.step(nm(fl, sg, ds), cc), fl.facts(fl, cc)}
     == Fs{nm(T.wf.flo.step(fl, cc), sg, T.dec.go(nm.ds(fl, ds), 10, T.dig.val(cc))), True{}} : Fs}
 
+# the bundle of a state that starts a numeral, whatever numeral dd the scan
+# holds: with dd left open no digit's carry is worked out
+def fb.new(+nk: T.NK, +fl: T.Fl, +sg: T.Sign, +dd: List<&2, U32>, +cc: Char) -> Type:
+  {Fs{T.num.step(T.Num{nk, sg, 10, dd, False{}, False{}, ""}, cc), fl.facts(fl, cc)}
+    == Fs{nm(T.wf.flo.step(fl, cc), sg, T.dec.go(dd, 10, T.dig.val(cc))), True{}} : Fs}
+
 # a sign of the float alphabet
 def fe.pm(
   -P: Char -> Type,
@@ -2669,12 +2672,13 @@ def fch.go(
 # the bundle from FlStart, one character of the float alphabet at a time
 def fb.start(
   +sg: T.Sign,
-  +ds: List<&2, U32>,
+  +dd: List<&2, U32>,
   cc: Char,
   hf: {fch(cc) == True{} : Bool},
   hl: {fl.live(T.wf.flo.step(T.FlStart{}, cc)) == True{} : Bool}
-) -> fb(T.FlStart{}, sg, ds, cc):
-  fe.elim(zz => {fl.live(T.wf.flo.step(T.FlStart{}, zz)) == True{} : Bool} -> fb(T.FlStart{}, sg, ds, zz), cc, hf,
+) -> fb.new(T.NLead{}, T.FlStart{}, sg, dd, cc):
+  fe.elim(zz => {fl.live(T.wf.flo.step(T.FlStart{}, zz)) == True{} : Bool}
+    -> fb.new(T.NLead{}, T.FlStart{}, sg, dd, zz), cc, hf,
     _l => {==},
     _l => {==},
     _l => {==},
@@ -2685,11 +2689,11 @@ def fb.start(
     _l => {==},
     _l => {==},
     _l => {==},
-    ll => Eq.bit.absurd(&1, fb(T.FlStart{}, sg, ds, '.'), ll),
-    ll => Eq.bit.absurd(&1, fb(T.FlStart{}, sg, ds, 'e'), ll),
-    ll => Eq.bit.absurd(&1, fb(T.FlStart{}, sg, ds, 'E'), ll),
-    ll => Eq.bit.absurd(&1, fb(T.FlStart{}, sg, ds, '+'), ll),
-    ll => Eq.bit.absurd(&1, fb(T.FlStart{}, sg, ds, '-'), ll))(hl)
+    ll => Eq.bit.absurd(&1, fb.new(T.NLead{}, T.FlStart{}, sg, dd, '.'), ll),
+    ll => Eq.bit.absurd(&1, fb.new(T.NLead{}, T.FlStart{}, sg, dd, 'e'), ll),
+    ll => Eq.bit.absurd(&1, fb.new(T.NLead{}, T.FlStart{}, sg, dd, 'E'), ll),
+    ll => Eq.bit.absurd(&1, fb.new(T.NLead{}, T.FlStart{}, sg, dd, '+'), ll),
+    ll => Eq.bit.absurd(&1, fb.new(T.NLead{}, T.FlStart{}, sg, dd, '-'), ll))(hl)
 
 # the bundle from FlZero, one character of the float alphabet at a time
 def fb.zero(
@@ -2744,12 +2748,13 @@ def fb.int(
 # the bundle from FlDot, one character of the float alphabet at a time
 def fb.dot(
   +sg: T.Sign,
-  +ds: List<&2, U32>,
+  +dd: List<&2, U32>,
   cc: Char,
   hf: {fch(cc) == True{} : Bool},
   hl: {fl.live(T.wf.flo.step(T.FlDot{}, cc)) == True{} : Bool}
-) -> fb(T.FlDot{}, sg, ds, cc):
-  fe.elim(zz => {fl.live(T.wf.flo.step(T.FlDot{}, zz)) == True{} : Bool} -> fb(T.FlDot{}, sg, ds, zz), cc, hf,
+) -> fb.new(T.NFrac{}, T.FlDot{}, sg, dd, cc):
+  fe.elim(zz => {fl.live(T.wf.flo.step(T.FlDot{}, zz)) == True{} : Bool}
+    -> fb.new(T.NFrac{}, T.FlDot{}, sg, dd, zz), cc, hf,
     _l => {==},
     _l => {==},
     _l => {==},
@@ -2760,11 +2765,11 @@ def fb.dot(
     _l => {==},
     _l => {==},
     _l => {==},
-    ll => Eq.bit.absurd(&1, fb(T.FlDot{}, sg, ds, '.'), ll),
-    ll => Eq.bit.absurd(&1, fb(T.FlDot{}, sg, ds, 'e'), ll),
-    ll => Eq.bit.absurd(&1, fb(T.FlDot{}, sg, ds, 'E'), ll),
-    ll => Eq.bit.absurd(&1, fb(T.FlDot{}, sg, ds, '+'), ll),
-    ll => Eq.bit.absurd(&1, fb(T.FlDot{}, sg, ds, '-'), ll))(hl)
+    ll => Eq.bit.absurd(&1, fb.new(T.NFrac{}, T.FlDot{}, sg, dd, '.'), ll),
+    ll => Eq.bit.absurd(&1, fb.new(T.NFrac{}, T.FlDot{}, sg, dd, 'e'), ll),
+    ll => Eq.bit.absurd(&1, fb.new(T.NFrac{}, T.FlDot{}, sg, dd, 'E'), ll),
+    ll => Eq.bit.absurd(&1, fb.new(T.NFrac{}, T.FlDot{}, sg, dd, '+'), ll),
+    ll => Eq.bit.absurd(&1, fb.new(T.NFrac{}, T.FlDot{}, sg, dd, '-'), ll))(hl)
 
 # the bundle from FlFrac, one character of the float alphabet at a time
 def fb.frac(
@@ -2794,12 +2799,13 @@ def fb.frac(
 # the bundle from FlE, one character of the float alphabet at a time
 def fb.e(
   +sg: T.Sign,
-  +ds: List<&2, U32>,
+  +dd: List<&2, U32>,
   cc: Char,
   hf: {fch(cc) == True{} : Bool},
   hl: {fl.live(T.wf.flo.step(T.FlE{}, cc)) == True{} : Bool}
-) -> fb(T.FlE{}, sg, ds, cc):
-  fe.elim(zz => {fl.live(T.wf.flo.step(T.FlE{}, zz)) == True{} : Bool} -> fb(T.FlE{}, sg, ds, zz), cc, hf,
+) -> fb.new(T.NExp{}, T.FlE{}, sg, dd, cc):
+  fe.elim(zz => {fl.live(T.wf.flo.step(T.FlE{}, zz)) == True{} : Bool}
+    -> fb.new(T.NExp{}, T.FlE{}, sg, dd, zz), cc, hf,
     _l => {==},
     _l => {==},
     _l => {==},
@@ -2810,21 +2816,22 @@ def fb.e(
     _l => {==},
     _l => {==},
     _l => {==},
-    ll => Eq.bit.absurd(&1, fb(T.FlE{}, sg, ds, '.'), ll),
-    ll => Eq.bit.absurd(&1, fb(T.FlE{}, sg, ds, 'e'), ll),
-    ll => Eq.bit.absurd(&1, fb(T.FlE{}, sg, ds, 'E'), ll),
+    ll => Eq.bit.absurd(&1, fb.new(T.NExp{}, T.FlE{}, sg, dd, '.'), ll),
+    ll => Eq.bit.absurd(&1, fb.new(T.NExp{}, T.FlE{}, sg, dd, 'e'), ll),
+    ll => Eq.bit.absurd(&1, fb.new(T.NExp{}, T.FlE{}, sg, dd, 'E'), ll),
     _l => {==},
     _l => {==})(hl)
 
 # the bundle from FlESign, one character of the float alphabet at a time
 def fb.esign(
   +sg: T.Sign,
-  +ds: List<&2, U32>,
+  +dd: List<&2, U32>,
   cc: Char,
   hf: {fch(cc) == True{} : Bool},
   hl: {fl.live(T.wf.flo.step(T.FlESign{}, cc)) == True{} : Bool}
-) -> fb(T.FlESign{}, sg, ds, cc):
-  fe.elim(zz => {fl.live(T.wf.flo.step(T.FlESign{}, zz)) == True{} : Bool} -> fb(T.FlESign{}, sg, ds, zz), cc, hf,
+) -> fb.new(T.NEDig{}, T.FlESign{}, sg, dd, cc):
+  fe.elim(zz => {fl.live(T.wf.flo.step(T.FlESign{}, zz)) == True{} : Bool}
+    -> fb.new(T.NEDig{}, T.FlESign{}, sg, dd, zz), cc, hf,
     _l => {==},
     _l => {==},
     _l => {==},
@@ -2835,11 +2842,11 @@ def fb.esign(
     _l => {==},
     _l => {==},
     _l => {==},
-    ll => Eq.bit.absurd(&1, fb(T.FlESign{}, sg, ds, '.'), ll),
-    ll => Eq.bit.absurd(&1, fb(T.FlESign{}, sg, ds, 'e'), ll),
-    ll => Eq.bit.absurd(&1, fb(T.FlESign{}, sg, ds, 'E'), ll),
-    ll => Eq.bit.absurd(&1, fb(T.FlESign{}, sg, ds, '+'), ll),
-    ll => Eq.bit.absurd(&1, fb(T.FlESign{}, sg, ds, '-'), ll))(hl)
+    ll => Eq.bit.absurd(&1, fb.new(T.NEDig{}, T.FlESign{}, sg, dd, '.'), ll),
+    ll => Eq.bit.absurd(&1, fb.new(T.NEDig{}, T.FlESign{}, sg, dd, 'e'), ll),
+    ll => Eq.bit.absurd(&1, fb.new(T.NEDig{}, T.FlESign{}, sg, dd, 'E'), ll),
+    ll => Eq.bit.absurd(&1, fb.new(T.NEDig{}, T.FlESign{}, sg, dd, '+'), ll),
+    ll => Eq.bit.absurd(&1, fb.new(T.NEDig{}, T.FlESign{}, sg, dd, '-'), ll))(hl)
 
 # the bundle from FlExp, one character of the float alphabet at a time
 def fb.exp(
@@ -2876,19 +2883,19 @@ def fb.at(
 ) -> fb(fl, sg, ds, cc):
   match fl:
     case T.FlStart{}:
-      fb.start(sg, ds, cc, fch.go(T.FlStart{}, cc, fch(cc), {==}, hl), hl)
+      fb.start(sg, [], cc, fch.go(T.FlStart{}, cc, fch(cc), {==}, hl), hl)
     case T.FlZero{}:
       fb.zero(sg, ds, cc, fch.go(T.FlZero{}, cc, fch(cc), {==}, hl), hl)
     case T.FlInt{}:
       fb.int(sg, ds, cc, fch.go(T.FlInt{}, cc, fch(cc), {==}, hl), hl)
     case T.FlDot{}:
-      fb.dot(sg, ds, cc, fch.go(T.FlDot{}, cc, fch(cc), {==}, hl), hl)
+      fb.dot(sg, [], cc, fch.go(T.FlDot{}, cc, fch(cc), {==}, hl), hl)
     case T.FlFrac{}:
       fb.frac(sg, ds, cc, fch.go(T.FlFrac{}, cc, fch(cc), {==}, hl), hl)
     case T.FlE{}:
-      fb.e(sg, ds, cc, fch.go(T.FlE{}, cc, fch(cc), {==}, hl), hl)
+      fb.e(sg, [], cc, fch.go(T.FlE{}, cc, fch(cc), {==}, hl), hl)
     case T.FlESign{}:
-      fb.esign(sg, ds, cc, fch.go(T.FlESign{}, cc, fch(cc), {==}, hl), hl)
+      fb.esign(sg, [], cc, fch.go(T.FlESign{}, cc, fch(cc), {==}, hl), hl)
     case T.FlExp{}:
       fb.exp(sg, ds, cc, fch.go(T.FlExp{}, cc, fch(cc), {==}, hl), hl)
     case T.FlNo{}:
@@ -3131,25 +3138,6 @@ def flo.route(
     case False{}:
       M6.route.num(cs, hc, hd(eex))
 
-# a digit is no sign
-def dg.nosign(
-  cc: Char,
-  hc: {Char.is_digit(cc) == True{} : Bool}
-) -> {Bool.or(Char.is_eq(cc, '+'), Char.is_eq(cc, '-')) == False{} : Bool}:
-  M8.dg.elim(zz => {Bool.or(Char.is_eq(zz, '+'), Char.is_eq(zz, '-')) == False{} : Bool}, cc, hc,
-    {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==})
-
-# after a minus, a digit is read as the first character of an unsigned
-# numeral with the minus kept
-def sign.skip(
-  cc: Char,
-  hc: {Char.is_digit(cc) == True{} : Bool}
-) -> {T.num.step(T.Num{T.NSign{}, T.Minus{}, 10, [], False{}, False{}, ""}, cc) == T.num.step(nm(T.FlStart{}, T.Minus{},
-  []), cc) : T.Num}:
-  M8.dg.elim(zz => {T.num.step(T.Num{T.NSign{}, T.Minus{}, 10, [], False{}, False{}, ""}, zz)
-    == T.num.step(nm(T.FlStart{}, T.Minus{}, []), zz) : T.Num}, cc, hc,
-    {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==})
-
 # what flo_word claims
 def flo.Goal(+sg: T.Sign, +text: String) -> Type:
   {T.word.val(String.to_list(T.render.atom(T.VFlo{sg, text}))) == T.GotVal{T.VFlo{sg, text}} : T.Got}
@@ -3195,7 +3183,7 @@ def flo.plus(
               String.from_list(T.word.body.go(String.to_list(tt), False{}, [hh])), SCon{hh, tt},
               Equal.cong(Bool, String, bb => String.from_list(T.word.body.go(String.to_list(tt), False{},
                 T.word.body.put.sign(bb, hh, []))), Bool.or(Char.is_eq(hh, '+'), Char.is_eq(hh, '-')), False{},
-                dg.nosign(hh, hd)),
+                M19.dg.nosign(hh, hd)),
               Equal.trans(String, String.from_list(T.word.body.go(String.to_list(tt), False{}, [hh])),
                 String.from_list(hh <> String.to_list(tt)), SCon{hh, tt},
                 Equal.cong(List<&2, Char>, String, ls => String.from_list(ls),
@@ -3236,7 +3224,7 @@ def flo.minus(
             nm(T.wf.flo.go(cs, T.FlStart{}), T.Minus{}, nds(cs, T.FlStart{}, [])),
             Equal.cong(T.Num, T.Num, nn => T.num.go(String.to_list(tt), nn),
               T.num.step(T.Num{T.NSign{}, T.Minus{}, 10, [], False{}, False{}, ""}, hh),
-              T.num.step(nm(T.FlStart{}, T.Minus{}, []), hh), sign.skip(hh, hd)),
+              T.num.step(nm(T.FlStart{}, T.Minus{}, []), hh), M19.nw.skip(T.Minus{}, hh, hd)),
             fw.num(cs, T.FlStart{}, T.Minus{}, [], hw))),
         Equal.trans(T.Got, T.num.fin(nm(T.wf.flo.go(cs, T.FlStart{}), T.Minus{}, nds(cs, T.FlStart{}, [])),
           '-' <> cs),
@@ -8424,8 +8412,7 @@ def wa.lr(
   rows: List<&2, T.Val>,
   +nn: String,
   +xx: T.Val
-) -> {T.rows.look(T.rows.repl(rows, nn, xx), nn)
-  == lk.r(T.rows.look(rows, nn), xx) : T.Look}:
+) -> {T.rows.look(T.rows.repl(rows, nn, xx), nn) == lk.r(T.rows.look(rows, nn), xx) : T.Look}:
   match rows:
     case []:
       {==}
@@ -8498,8 +8485,7 @@ def wa.rr(
   +nn: String,
   +xx: T.Val,
   +yy: T.Val
-) -> {T.rows.repl(T.rows.repl(rows, nn, xx), nn, yy)
-  == T.rows.repl(rows, nn, yy) : List<&2, T.Val>}:
+) -> {T.rows.repl(T.rows.repl(rows, nn, xx), nn, yy) == T.rows.repl(rows, nn, yy) : List<&2, T.Val>}:
   match rows:
     case []:
       {==}
@@ -9026,8 +9012,7 @@ def wa.ss(
   +aa: List<&2, T.Val>,
   +bb: List<&2, T.Val>,
   eo: {D1.tb.open(path, rows) == True{} : Bool}
-) -> {D1.tb.set(path, pre, D1.tb.set(path, pre, rows, aa), bb) == D1.tb.set(path, pre, rows,
-  bb) : List<&2, T.Val>}:
+) -> {D1.tb.set(path, pre, D1.tb.set(path, pre, rows, aa), bb) == D1.tb.set(path, pre, rows, bb) : List<&2, T.Val>}:
   match path:
     case []:
       {==}
@@ -9116,8 +9101,7 @@ def wa.eopen(
   +cs: List<&2, T.Val>,
   +eo: {D1.tb.open(he, r0) == True{} : Bool},
   +ok: {slot.ok(xx) == True{} : Bool}
-) -> {D1.tb.open(List.append(&2, String, he, [nn]), D1.tb.set(he, "", r0, T.VPair{nn, xx} <> cs)) == True{}
-  : Bool}:
+) -> {D1.tb.open(List.append(&2, String, he, [nn]), D1.tb.set(he, "", r0, T.VPair{nn, xx} <> cs)) == True{} : Bool}:
   +r1 = {D1.tb.set(he, "", r0, T.VPair{nn, xx} <> cs) : List<&2, T.Val>}
   wa.oa(he, [nn], r1, L13.tb_open_after_set(he, "", r0, T.VPair{nn, xx} <> cs, eo),
     Equal.trans(Bool, D1.tb.open([nn], D1.tb.rows(he, r1)), D1.tb.open([nn], T.VPair{nn, xx} <> cs), True{},
