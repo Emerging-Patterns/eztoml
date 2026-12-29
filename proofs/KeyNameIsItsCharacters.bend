@@ -2099,7 +2099,8 @@ def kv.Walk(
     == T.End{rows2, "", heads2} : T.End}
 
 # " 1" and a newline after `=`: the value is put by the walk, and the next line
-# starts in the same table
+# starts in the same table. The text is written as the law writes it, so the
+# two meet without reading it again
 def kv.line(
   +rows: List<&2, T.Val>,
   +heads: List<&2, String>,
@@ -2112,7 +2113,7 @@ def kv.line(
   +heads2: List<&2, String>,
   +rest: String,
   ew: kv.Walk(T.path.cat(here, parts), rows, heads, here, rows2, heads2)
-) -> {T.doc.read(SCon{' ', SCon{'1', SCon{'\n', rest}}}, T.MScan{Laws.kb.val(rows, heads, here, parts, bk, qk,
+) -> {T.doc.read(String.append(" 1\n", rest), T.MScan{Laws.kb.val(rows, heads, here, parts, bk, qk,
   arrtab)}) == T.doc.read(rest, T.MScan{Laws.hb.line(rows2, heads2, here, bk, qk, arrtab)}) : T.Doc}:
   Equal.cong(T.End, T.Doc,
     en => T.doc.read(rest, T.MScan{T.read.once2(T.bare.line.go(T.take.root(en, here, bk, qk, 0, 0, arrtab,
