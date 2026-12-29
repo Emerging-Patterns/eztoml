@@ -41,6 +41,7 @@ import ./NavigationWalkFrames.bend as M10
 import ./PickAndDigitSteps.bend as M11
 import ./PrefixAndTake.bend as M12
 import ./ReorderedTableNames.bend as M13
+import ./RowShapes.bend as M21
 import ./SealNewestLast.bend as M14
 import ./ShortTextBounds.bend as M15
 import ./StringEqualsItself.bend as M16
@@ -9096,41 +9097,6 @@ def os.step(
         Equal.sym(List<&2, T.Val>, D1.own.rows(List.append(&2, T.Val, mm, [yy])),
           List.append(&2, T.Val, D1.own.rows(mm), D1.own.rows([yy])), cv.own.app(mm, [yy])))))
 
-# a scalar pair alone is well-formed in an inline table, from the scalar and
-# its name
-def hi.at(
-  aa: Bool,
-  bb: Bool,
-  ea: {aa == True{} : Bool},
-  eb: {bb == True{} : Bool}
-) -> {T.wf.then(Bool.and(aa, Bool.and(bb, True{})), _u => True{}) == True{} : Bool}:
-  match aa:
-    case True{}:
-      match bb:
-        case True{}:
-          {==}
-        case False{}:
-          eb
-    case False{}:
-      ea
-
-# and a pair of an array or an inline table, from its name and its list
-def hi.cn(
-  bb: Bool,
-  cc: Bool,
-  eb: {bb == True{} : Bool},
-  ec: {cc == True{} : Bool}
-) -> {T.wf.then(Bool.and(bb, True{}), _u => T.wf.then(cc, _v => True{})) == True{} : Bool}:
-  match bb:
-    case True{}:
-      match cc:
-        case True{}:
-          {==}
-        case False{}:
-          ec
-    case False{}:
-      eb
-
 # the rest of the text after the key pass over pairs of which ks are no
 # table: from the start of the next line in the same table, its rows holding
 # those pairs in front, sealed and read out as mm then ks, and every later
@@ -9257,6 +9223,80 @@ def kp.one(
                 List.append(&2, T.Val, mm, T.VPair{kk, v} <> D2.canon.keys(t)),
                 M8.va.assoc(mm, [T.VPair{kk, v}], D2.canon.keys(t)))))))))
 
+# the same for rows that are well-formed and short
+def kp.More(
+  +t: List<&2, T.Val>,
+  +hp: String,
+  +r0: List<&2, T.Val>,
+  +he: List<&2, String>,
+  +hs: List<&2, String>,
+  +ab: Bool,
+  +tz: List<&2, T.Val>,
+  +rest: String,
+  -PP: T.Doc -> Type
+) -> Type:
+  {T.wf.go(t, T.WfRows{hp}) == True{} : Bool} -> {D4.short.rows(t) == True{} : Bool} ->
+    kp.Rec(t, r0, he, hs, ab, tz, rest, PP)
+
+# a pair of a value in a well-formed table is read back, then the rows after it
+def kp.val(
+  +kk: String,
+  +vv: T.Val,
+  +t: List<&2, T.Val>,
+  +hp: String,
+  +r0: List<&2, T.Val>,
+  +he: List<&2, String>,
+  +hs: List<&2, String>,
+  +ab: Bool,
+  +cs: List<&2, T.Val>,
+  +mm: List<&2, T.Val>,
+  +tz: List<&2, T.Val>,
+  +bk: T.Lex,
+  +qk: T.QKind,
+  +un: U32,
+  +lf: U32,
+  +rest: String,
+  -PP: T.Doc -> Type,
+  +eo: {D1.tb.open(he, r0) == True{} : Bool},
+  +ec: {D1.counts.down(he, T.path.len(he, 0)) == True{} : Bool},
+  +hv: {M21.is.val(vv) == True{} : Bool},
+  +hw: {T.wf.go(T.VPair{kk, vv} <> t, T.WfRows{hp}) == True{} : Bool},
+  +hl: {Bool.and(D1.cv.short1(vv), D4.short.rows(t)) == True{} : Bool},
+  +hf: {M8.cv.fr(cs, T.VPair{kk, vv} <> List.append(&2, T.Val, D2.canon.keys(t), tz)) == True{} : Bool},
+  +hn: {M8.nd(T.VPair{kk, vv} <> List.append(&2, T.Val, D2.canon.keys(t), tz)) == True{} : Bool},
+  +ho: {D1.own.rows(T.rows.seal(cs)) == D1.own.rows(mm) : List<&2, T.Val>},
+  ih: kp.Then(r0, he, hs, ab, mm, T.VPair{kk, vv} <> D2.canon.keys(t), tz, rest, PP),
+  rec: kp.More(t, hp, r0, he, hs, ab, tz, rest, PP)
+) -> PP(T.doc.read(String.append(T.render.pass(T.VPair{kk, vv} <> t, "\n", True{}, False{}), rest),
+  T.MScan{M5.dl(D1.tb.set(he, "", r0, cs), hs, he, bk, qk, un, lf, ab)})):
+  +hw1 = {M21.rv.wf(kk, vv, t, hp, hv, hw) : {D1.cv.wf(vv) == True{} : Bool}}
+  kp.one(kk, vv, t, r0, he, hs, ab, cs, mm, tz, bk, qk, un, lf, rest, PP, eo, ec, hw1,
+    Eq.and.left(D1.cv.short1(vv), D4.short.rows(t), hl),
+    M21.ro(kk, vv, hv, hw1, Eq.and.left(T.wf.text(kk), T.wf.fresh(T.get(t, kk)), M21.rv.key(kk, vv, t, hp, hv, hw))),
+    hf, hn, ho, ih, rec(M21.rv.more(kk, vv, t, hp, hv, hw), Eq.and.right(D1.cv.short1(vv), D4.short.rows(t), hl)))
+
+# rows that are not well-formed: nothing is claimed of them
+def kp.no(
+  +ys: List<&2, T.Val>,
+  +hp: String,
+  +r0: List<&2, T.Val>,
+  +he: List<&2, String>,
+  +hs: List<&2, String>,
+  +ab: Bool,
+  +cs: List<&2, T.Val>,
+  +bk: T.Lex,
+  +qk: T.QKind,
+  +un: U32,
+  +lf: U32,
+  +rest: String,
+  -PP: T.Doc -> Type,
+  hw: {T.wf.go(ys, T.WfRows{hp}) == True{} : Bool},
+  h0: {T.wf.go(ys, T.WfRows{hp}) == False{} : Bool}
+) -> PP(T.doc.read(String.append(T.render.pass(ys, "\n", True{}, False{}), rest), T.MScan{M5.dl(D1.tb.set(he, "", r0,
+  cs), hs, he, bk, qk, un, lf, ab)})):
+  M21.tf.no(&1, PP(T.doc.read(String.append(T.render.pass(ys, "\n", True{}, False{}), rest),
+    T.MScan{M5.dl(D1.tb.set(he, "", r0, cs), hs, he, bk, qk, un, lf, ab)})), T.wf.go(ys, T.WfRows{hp}), hw, h0)
+
 # the key pass over a table's rows, from the start of a line in that table:
 # every pair that is no table is read and put, the tables are left for the
 # table pass
@@ -9293,6 +9333,38 @@ def kp(
         D1.own.rows(List.append(&2, T.Val, mm, [])), ho, Equal.cong(List<&2, T.Val>, List<&2, T.Val>,
           zs => D1.own.rows(zs), mm,
         List.append(&2, T.Val, mm, []), Equal.sym(List<&2, T.Val>, List.append(&2, T.Val, mm, []), mm, va.nil(mm)))))
+    case T.VPair{+kk, T.VStr{+a1}} <> +t:
+      kp.val(kk, T.VStr{a1}, t, hp, r0, he, hs, ab, cs, mm, tz, bk, qk, un, lf, rest, PP, eo, ec, {==}, hw,
+        hl, hf, hn, ho, ih, hwt => hlt => +c2 => +m2 => +b2 => +q2 => +u2 => +l2 => f2 => n2 => o2 => i2 => kp(t, hp,
+          r0, he, hs, ab, c2, m2, tz, b2, q2, u2, l2, rest, PP, eo, ec, hwt, hlt, f2, n2, o2, i2))
+    case T.VPair{+kk, T.VSpan{+a1, +a2}} <> +t:
+      kp.val(kk, T.VSpan{a1, a2}, t, hp, r0, he, hs, ab, cs, mm, tz, bk, qk, un, lf, rest, PP, eo, ec, {==}, hw,
+        hl, hf, hn, ho, ih, hwt => hlt => +c2 => +m2 => +b2 => +q2 => +u2 => +l2 => f2 => n2 => o2 => i2 => kp(t, hp,
+          r0, he, hs, ab, c2, m2, tz, b2, q2, u2, l2, rest, PP, eo, ec, hwt, hlt, f2, n2, o2, i2))
+    case T.VPair{+kk, T.VInt{+a1, +a2}} <> +t:
+      kp.val(kk, T.VInt{a1, a2}, t, hp, r0, he, hs, ab, cs, mm, tz, bk, qk, un, lf, rest, PP, eo, ec, {==}, hw,
+        hl, hf, hn, ho, ih, hwt => hlt => +c2 => +m2 => +b2 => +q2 => +u2 => +l2 => f2 => n2 => o2 => i2 => kp(t, hp,
+          r0, he, hs, ab, c2, m2, tz, b2, q2, u2, l2, rest, PP, eo, ec, hwt, hlt, f2, n2, o2, i2))
+    case T.VPair{+kk, T.VFlo{+a1, +a2}} <> +t:
+      kp.val(kk, T.VFlo{a1, a2}, t, hp, r0, he, hs, ab, cs, mm, tz, bk, qk, un, lf, rest, PP, eo, ec, {==}, hw,
+        hl, hf, hn, ho, ih, hwt => hlt => +c2 => +m2 => +b2 => +q2 => +u2 => +l2 => f2 => n2 => o2 => i2 => kp(t, hp,
+          r0, he, hs, ab, c2, m2, tz, b2, q2, u2, l2, rest, PP, eo, ec, hwt, hlt, f2, n2, o2, i2))
+    case T.VPair{+kk, T.VBool{+a1}} <> +t:
+      kp.val(kk, T.VBool{a1}, t, hp, r0, he, hs, ab, cs, mm, tz, bk, qk, un, lf, rest, PP, eo, ec, {==}, hw,
+        hl, hf, hn, ho, ih, hwt => hlt => +c2 => +m2 => +b2 => +q2 => +u2 => +l2 => f2 => n2 => o2 => i2 => kp(t, hp,
+          r0, he, hs, ab, c2, m2, tz, b2, q2, u2, l2, rest, PP, eo, ec, hwt, hlt, f2, n2, o2, i2))
+    case T.VPair{+kk, T.VWhen{+a1}} <> +t:
+      kp.val(kk, T.VWhen{a1}, t, hp, r0, he, hs, ab, cs, mm, tz, bk, qk, un, lf, rest, PP, eo, ec, {==}, hw,
+        hl, hf, hn, ho, ih, hwt => hlt => +c2 => +m2 => +b2 => +q2 => +u2 => +l2 => f2 => n2 => o2 => i2 => kp(t, hp,
+          r0, he, hs, ab, c2, m2, tz, b2, q2, u2, l2, rest, PP, eo, ec, hwt, hlt, f2, n2, o2, i2))
+    case T.VPair{+kk, T.VArr{+a1}} <> +t:
+      kp.val(kk, T.VArr{a1}, t, hp, r0, he, hs, ab, cs, mm, tz, bk, qk, un, lf, rest, PP, eo, ec, {==}, hw,
+        hl, hf, hn, ho, ih, hwt => hlt => +c2 => +m2 => +b2 => +q2 => +u2 => +l2 => f2 => n2 => o2 => i2 => kp(t, hp,
+          r0, he, hs, ab, c2, m2, tz, b2, q2, u2, l2, rest, PP, eo, ec, hwt, hlt, f2, n2, o2, i2))
+    case T.VPair{+kk, T.VInl{+a1}} <> +t:
+      kp.val(kk, T.VInl{a1}, t, hp, r0, he, hs, ab, cs, mm, tz, bk, qk, un, lf, rest, PP, eo, ec, {==}, hw,
+        hl, hf, hn, ho, ih, hwt => hlt => +c2 => +m2 => +b2 => +q2 => +u2 => +l2 => f2 => n2 => o2 => i2 => kp(t, hp,
+          r0, he, hs, ab, c2, m2, tz, b2, q2, u2, l2, rest, PP, eo, ec, hwt, hlt, f2, n2, o2, i2))
     case T.VPair{+kk, T.VHead{+p, +r}} <> +t:
       kp(t, hp, r0, he, hs, ab, cs, mm, tz, bk, qk, un, lf, rest, PP, eo, ec,
         M15.wt.more(T.wf.go(r, T.WfRows{p}), _v => T.wf.go(t, T.WfRows{hp}), M15.wt.more(Bool.and(T.wf.key(kk, t),
@@ -9308,194 +9380,45 @@ def kp(
           T.WfElems{p}), _v => T.wf.go(t, T.WfRows{hp})), hw)),
         Eq.and.right(D4.short.rows(es), D4.short.rows(t), Eq.and.right(D1.short(p), Bool.and(D4.short.rows(es),
           D4.short.rows(t)), hl)), hf, hn, ho, ih)
-    case T.VPair{+kk, T.VStr{+a1}} <> +t:
-      +ha = {M15.wt.ok(Bool.and(T.wf.atom(T.VStr{a1}), T.wf.key(kk, t)), _u => T.wf.go(t, T.WfRows{hp}), hw)
-        : {Bool.and(T.wf.atom(T.VStr{a1}), T.wf.key(kk, t)) == True{} : Bool}}
-      +hwt = {M15.wt.more(Bool.and(T.wf.atom(T.VStr{a1}), T.wf.key(kk, t)), _u => T.wf.go(t, T.WfRows{hp}), hw)
-        : {T.wf.go(t, T.WfRows{hp}) == True{} : Bool}}
-      +hw1 = {Eq.and.left(T.wf.atom(T.VStr{a1}), T.wf.key(kk, t), ha) : {T.wf.atom(T.VStr{a1}) == True{} : Bool}}
-      +htx = {Eq.and.left(T.wf.text(kk), T.wf.fresh(T.get(t, kk)), Eq.and.right(T.wf.atom(T.VStr{a1}), T.wf.key(kk, t),
-        ha)) : {T.wf.text(kk) == True{} : Bool}}
-      kp.one(kk, T.VStr{a1}, t, r0, he, hs, ab, cs, mm, tz, bk, qk, un, lf, rest, PP, eo, ec, hw1,
-        Eq.and.left(D1.cv.short1(T.VStr{a1}), D4.short.rows(t), hl), hi.at(T.wf.atom(T.VStr{a1}), T.wf.text(kk),
-          hw1, htx), hf, hn,
-        ho, ih,
-        +c2 => +m2 => +b2 => +q2 => +u2 => +l2 => f2 => n2 => o2 => i2 => kp(t, hp, r0, he, hs, ab, c2, m2, tz, b2, q2,
-          u2,
-          l2, rest, PP, eo, ec, hwt, Eq.and.right(D1.cv.short1(T.VStr{a1}), D4.short.rows(t), hl), f2, n2, o2, i2))
-    case T.VPair{+kk, T.VSpan{+a1, +a2}} <> +t:
-      +ha = {M15.wt.ok(Bool.and(T.wf.atom(T.VSpan{a1, a2}), T.wf.key(kk, t)), _u => T.wf.go(t, T.WfRows{hp}), hw)
-        : {Bool.and(T.wf.atom(T.VSpan{a1, a2}), T.wf.key(kk, t)) == True{} : Bool}}
-      +hwt = {M15.wt.more(Bool.and(T.wf.atom(T.VSpan{a1, a2}), T.wf.key(kk, t)), _u => T.wf.go(t, T.WfRows{hp}), hw)
-        : {T.wf.go(t, T.WfRows{hp}) == True{} : Bool}}
-      +hw1 = {Eq.and.left(T.wf.atom(T.VSpan{a1, a2}), T.wf.key(kk, t), ha) : {T.wf.atom(T.VSpan{a1,
-        a2}) == True{} : Bool}}
-      +htx = {Eq.and.left(T.wf.text(kk), T.wf.fresh(T.get(t, kk)), Eq.and.right(T.wf.atom(T.VSpan{a1, a2}), T.wf.key(kk,
-        t),
-        ha)) : {T.wf.text(kk) == True{} : Bool}}
-      kp.one(kk, T.VSpan{a1, a2}, t, r0, he, hs, ab, cs, mm, tz, bk, qk, un, lf, rest, PP, eo, ec, hw1,
-        Eq.and.left(D1.cv.short1(T.VSpan{a1, a2}), D4.short.rows(t), hl), hi.at(T.wf.atom(T.VSpan{a1, a2}),
-          T.wf.text(kk), hw1, htx), hf, hn,
-        ho, ih,
-        +c2 => +m2 => +b2 => +q2 => +u2 => +l2 => f2 => n2 => o2 => i2 => kp(t, hp, r0, he, hs, ab, c2, m2, tz, b2, q2,
-          u2,
-          l2, rest, PP, eo, ec, hwt, Eq.and.right(D1.cv.short1(T.VSpan{a1, a2}), D4.short.rows(t), hl), f2, n2, o2,
-            i2))
-    case T.VPair{+kk, T.VInt{+a1, +a2}} <> +t:
-      +ha = {M15.wt.ok(Bool.and(T.wf.atom(T.VInt{a1, a2}), T.wf.key(kk, t)), _u => T.wf.go(t, T.WfRows{hp}), hw)
-        : {Bool.and(T.wf.atom(T.VInt{a1, a2}), T.wf.key(kk, t)) == True{} : Bool}}
-      +hwt = {M15.wt.more(Bool.and(T.wf.atom(T.VInt{a1, a2}), T.wf.key(kk, t)), _u => T.wf.go(t, T.WfRows{hp}), hw)
-        : {T.wf.go(t, T.WfRows{hp}) == True{} : Bool}}
-      +hw1 = {Eq.and.left(T.wf.atom(T.VInt{a1, a2}), T.wf.key(kk, t), ha) : {T.wf.atom(T.VInt{a1,
-        a2}) == True{} : Bool}}
-      +htx = {Eq.and.left(T.wf.text(kk), T.wf.fresh(T.get(t, kk)), Eq.and.right(T.wf.atom(T.VInt{a1, a2}), T.wf.key(kk,
-        t),
-        ha)) : {T.wf.text(kk) == True{} : Bool}}
-      kp.one(kk, T.VInt{a1, a2}, t, r0, he, hs, ab, cs, mm, tz, bk, qk, un, lf, rest, PP, eo, ec, hw1,
-        Eq.and.left(D1.cv.short1(T.VInt{a1, a2}), D4.short.rows(t), hl), hi.at(T.wf.atom(T.VInt{a1, a2}),
-          T.wf.text(kk), hw1, htx), hf, hn,
-        ho, ih,
-        +c2 => +m2 => +b2 => +q2 => +u2 => +l2 => f2 => n2 => o2 => i2 => kp(t, hp, r0, he, hs, ab, c2, m2, tz, b2, q2,
-          u2,
-          l2, rest, PP, eo, ec, hwt, Eq.and.right(D1.cv.short1(T.VInt{a1, a2}), D4.short.rows(t), hl), f2, n2, o2,
-            i2))
-    case T.VPair{+kk, T.VFlo{+a1, +a2}} <> +t:
-      +ha = {M15.wt.ok(Bool.and(T.wf.atom(T.VFlo{a1, a2}), T.wf.key(kk, t)), _u => T.wf.go(t, T.WfRows{hp}), hw)
-        : {Bool.and(T.wf.atom(T.VFlo{a1, a2}), T.wf.key(kk, t)) == True{} : Bool}}
-      +hwt = {M15.wt.more(Bool.and(T.wf.atom(T.VFlo{a1, a2}), T.wf.key(kk, t)), _u => T.wf.go(t, T.WfRows{hp}), hw)
-        : {T.wf.go(t, T.WfRows{hp}) == True{} : Bool}}
-      +hw1 = {Eq.and.left(T.wf.atom(T.VFlo{a1, a2}), T.wf.key(kk, t), ha) : {T.wf.atom(T.VFlo{a1,
-        a2}) == True{} : Bool}}
-      +htx = {Eq.and.left(T.wf.text(kk), T.wf.fresh(T.get(t, kk)), Eq.and.right(T.wf.atom(T.VFlo{a1, a2}), T.wf.key(kk,
-        t),
-        ha)) : {T.wf.text(kk) == True{} : Bool}}
-      kp.one(kk, T.VFlo{a1, a2}, t, r0, he, hs, ab, cs, mm, tz, bk, qk, un, lf, rest, PP, eo, ec, hw1,
-        Eq.and.left(D1.cv.short1(T.VFlo{a1, a2}), D4.short.rows(t), hl), hi.at(T.wf.atom(T.VFlo{a1, a2}),
-          T.wf.text(kk), hw1, htx), hf, hn,
-        ho, ih,
-        +c2 => +m2 => +b2 => +q2 => +u2 => +l2 => f2 => n2 => o2 => i2 => kp(t, hp, r0, he, hs, ab, c2, m2, tz, b2, q2,
-          u2,
-          l2, rest, PP, eo, ec, hwt, Eq.and.right(D1.cv.short1(T.VFlo{a1, a2}), D4.short.rows(t), hl), f2, n2, o2,
-            i2))
-    case T.VPair{+kk, T.VBool{+a1}} <> +t:
-      +ha = {M15.wt.ok(Bool.and(T.wf.atom(T.VBool{a1}), T.wf.key(kk, t)), _u => T.wf.go(t, T.WfRows{hp}), hw)
-        : {Bool.and(T.wf.atom(T.VBool{a1}), T.wf.key(kk, t)) == True{} : Bool}}
-      +hwt = {M15.wt.more(Bool.and(T.wf.atom(T.VBool{a1}), T.wf.key(kk, t)), _u => T.wf.go(t, T.WfRows{hp}), hw)
-        : {T.wf.go(t, T.WfRows{hp}) == True{} : Bool}}
-      +hw1 = {Eq.and.left(T.wf.atom(T.VBool{a1}), T.wf.key(kk, t), ha) : {T.wf.atom(T.VBool{a1}) == True{} : Bool}}
-      +htx = {Eq.and.left(T.wf.text(kk), T.wf.fresh(T.get(t, kk)), Eq.and.right(T.wf.atom(T.VBool{a1}), T.wf.key(kk, t),
-        ha)) : {T.wf.text(kk) == True{} : Bool}}
-      kp.one(kk, T.VBool{a1}, t, r0, he, hs, ab, cs, mm, tz, bk, qk, un, lf, rest, PP, eo, ec, hw1,
-        Eq.and.left(D1.cv.short1(T.VBool{a1}), D4.short.rows(t), hl), hi.at(T.wf.atom(T.VBool{a1}), T.wf.text(kk),
-          hw1, htx), hf, hn,
-        ho, ih,
-        +c2 => +m2 => +b2 => +q2 => +u2 => +l2 => f2 => n2 => o2 => i2 => kp(t, hp, r0, he, hs, ab, c2, m2, tz, b2, q2,
-          u2,
-          l2, rest, PP, eo, ec, hwt, Eq.and.right(D1.cv.short1(T.VBool{a1}), D4.short.rows(t), hl), f2, n2, o2, i2))
-    case T.VPair{+kk, T.VWhen{+a1}} <> +t:
-      +ha = {M15.wt.ok(Bool.and(T.wf.atom(T.VWhen{a1}), T.wf.key(kk, t)), _u => T.wf.go(t, T.WfRows{hp}), hw)
-        : {Bool.and(T.wf.atom(T.VWhen{a1}), T.wf.key(kk, t)) == True{} : Bool}}
-      +hwt = {M15.wt.more(Bool.and(T.wf.atom(T.VWhen{a1}), T.wf.key(kk, t)), _u => T.wf.go(t, T.WfRows{hp}), hw)
-        : {T.wf.go(t, T.WfRows{hp}) == True{} : Bool}}
-      +hw1 = {Eq.and.left(T.wf.atom(T.VWhen{a1}), T.wf.key(kk, t), ha) : {T.wf.atom(T.VWhen{a1}) == True{} : Bool}}
-      +htx = {Eq.and.left(T.wf.text(kk), T.wf.fresh(T.get(t, kk)), Eq.and.right(T.wf.atom(T.VWhen{a1}), T.wf.key(kk, t),
-        ha)) : {T.wf.text(kk) == True{} : Bool}}
-      kp.one(kk, T.VWhen{a1}, t, r0, he, hs, ab, cs, mm, tz, bk, qk, un, lf, rest, PP, eo, ec, hw1,
-        Eq.and.left(D1.cv.short1(T.VWhen{a1}), D4.short.rows(t), hl), hi.at(T.wf.atom(T.VWhen{a1}), T.wf.text(kk),
-          hw1, htx), hf, hn,
-        ho, ih,
-        +c2 => +m2 => +b2 => +q2 => +u2 => +l2 => f2 => n2 => o2 => i2 => kp(t, hp, r0, he, hs, ab, c2, m2, tz, b2, q2,
-          u2,
-          l2, rest, PP, eo, ec, hwt, Eq.and.right(D1.cv.short1(T.VWhen{a1}), D4.short.rows(t), hl), f2, n2, o2, i2))
-    case T.VPair{+kk, T.VArr{+a1}} <> +t:
-      +hin = {M15.wt.more(T.wf.key(kk, t), _u => T.wf.then(T.wf.go(a1, T.WfItems{}), _v => T.wf.go(t, T.WfRows{hp})),
-          hw)
-        : {T.wf.then(T.wf.go(a1, T.WfItems{}), _v => T.wf.go(t, T.WfRows{hp})) == True{} : Bool}}
-      +hwt = {M15.wt.more(T.wf.go(a1, T.WfItems{}), _v => T.wf.go(t, T.WfRows{hp}), hin) : {T.wf.go(t,
-        T.WfRows{hp}) == True{}
-        : Bool}}
-      +hw1 = {M15.wt.ok(T.wf.go(a1, T.WfItems{}), _v => T.wf.go(t, T.WfRows{hp}), hin) : {T.wf.go(a1,
-        T.WfItems{}) == True{} : Bool}}
-      +htx = {Eq.and.left(T.wf.text(kk), T.wf.fresh(T.get(t, kk)), M15.wt.ok(T.wf.key(kk, t),
-          _u => T.wf.then(T.wf.go(a1,
-        T.WfItems{}), _v => T.wf.go(t, T.WfRows{hp})), hw)) : {T.wf.text(kk) == True{} : Bool}}
-      kp.one(kk, T.VArr{a1}, t, r0, he, hs, ab, cs, mm, tz, bk, qk, un, lf, rest, PP, eo, ec, hw1,
-        Eq.and.left(D1.cv.short1(T.VArr{a1}), D4.short.rows(t), hl), hi.cn(T.wf.text(kk), T.wf.go(a1, T.WfItems{}),
-          htx, hw1), hf,
-        hn, ho, ih,
-        +c2 => +m2 => +b2 => +q2 => +u2 => +l2 => f2 => n2 => o2 => i2 => kp(t, hp, r0, he, hs, ab, c2, m2, tz, b2, q2,
-          u2,
-          l2, rest, PP, eo, ec, hwt, Eq.and.right(D1.cv.short1(T.VArr{a1}), D4.short.rows(t), hl), f2, n2, o2, i2))
-    case T.VPair{+kk, T.VInl{+a1}} <> +t:
-      +hin = {M15.wt.more(T.wf.key(kk, t), _u => T.wf.then(T.wf.go(a1, T.WfInl{}), _v => T.wf.go(t, T.WfRows{hp})), hw)
-        : {T.wf.then(T.wf.go(a1, T.WfInl{}), _v => T.wf.go(t, T.WfRows{hp})) == True{} : Bool}}
-      +hwt = {M15.wt.more(T.wf.go(a1, T.WfInl{}), _v => T.wf.go(t, T.WfRows{hp}), hin) : {T.wf.go(t,
-          T.WfRows{hp}) == True{}
-        : Bool}}
-      +hw1 = {M15.wt.ok(T.wf.go(a1, T.WfInl{}), _v => T.wf.go(t, T.WfRows{hp}), hin) : {T.wf.go(a1,
-        T.WfInl{}) == True{} : Bool}}
-      +htx = {Eq.and.left(T.wf.text(kk), T.wf.fresh(T.get(t, kk)), M15.wt.ok(T.wf.key(kk, t),
-          _u => T.wf.then(T.wf.go(a1,
-        T.WfInl{}), _v => T.wf.go(t, T.WfRows{hp})), hw)) : {T.wf.text(kk) == True{} : Bool}}
-      kp.one(kk, T.VInl{a1}, t, r0, he, hs, ab, cs, mm, tz, bk, qk, un, lf, rest, PP, eo, ec, hw1,
-        Eq.and.left(D1.cv.short1(T.VInl{a1}), D4.short.rows(t), hl), hi.cn(T.wf.text(kk), T.wf.go(a1, T.WfInl{}),
-          htx, hw1), hf,
-        hn, ho, ih,
-        +c2 => +m2 => +b2 => +q2 => +u2 => +l2 => f2 => n2 => o2 => i2 => kp(t, hp, r0, he, hs, ab, c2, m2, tz, b2, q2,
-          u2,
-          l2, rest, PP, eo, ec, hwt, Eq.and.right(D1.cv.short1(T.VInl{a1}), D4.short.rows(t), hl), f2, n2, o2, i2))
     case T.VPair{+kk, T.VAot{+a1, +a2}} <> +t:
-      Eq.bit.absurd(&1, PP(T.doc.read(String.append(T.render.pass(T.VPair{kk, T.VAot{a1, a2}} <> t, "\n", True{},
-        False{}), rest), T.MScan{M5.dl(D1.tb.set(he, "",
-          r0, cs), hs, he, bk, qk, un, lf, ab)})), hw)
+      kp.no(T.VPair{kk, T.VAot{a1, a2}} <> t, hp, r0, he, hs, ab, cs, bk, qk, un, lf, rest, PP,
+        hw, {==})
     case T.VPair{+kk, T.VPair{+a1, +a2}} <> +t:
-      Eq.bit.absurd(&1, PP(T.doc.read(String.append(T.render.pass(T.VPair{kk, T.VPair{a1, a2}} <> t, "\n", True{},
-        False{}), rest), T.MScan{M5.dl(D1.tb.set(he, "",
-          r0, cs), hs, he, bk, qk, un, lf, ab)})), hw)
+      kp.no(T.VPair{kk, T.VPair{a1, a2}} <> t, hp, r0, he, hs, ab, cs, bk, qk, un, lf, rest, PP,
+        hw, {==})
     case T.VStr{+a1} <> +t:
-      Eq.bit.absurd(&1, PP(T.doc.read(String.append(T.render.pass(T.VStr{a1} <> t, "\n", True{}, False{}), rest),
-        T.MScan{M5.dl(D1.tb.set(he, "",
-          r0, cs), hs, he, bk, qk, un, lf, ab)})), hw)
+      kp.no(T.VStr{a1} <> t, hp, r0, he, hs, ab, cs, bk, qk, un, lf, rest, PP,
+        hw, {==})
     case T.VSpan{+a1, +a2} <> +t:
-      Eq.bit.absurd(&1, PP(T.doc.read(String.append(T.render.pass(T.VSpan{a1, a2} <> t, "\n", True{}, False{}), rest),
-        T.MScan{M5.dl(D1.tb.set(he, "",
-          r0, cs), hs, he, bk, qk, un, lf, ab)})), hw)
+      kp.no(T.VSpan{a1, a2} <> t, hp, r0, he, hs, ab, cs, bk, qk, un, lf, rest, PP,
+        hw, {==})
     case T.VInt{+a1, +a2} <> +t:
-      Eq.bit.absurd(&1, PP(T.doc.read(String.append(T.render.pass(T.VInt{a1, a2} <> t, "\n", True{}, False{}), rest),
-        T.MScan{M5.dl(D1.tb.set(he, "",
-          r0, cs), hs, he, bk, qk, un, lf, ab)})), hw)
+      kp.no(T.VInt{a1, a2} <> t, hp, r0, he, hs, ab, cs, bk, qk, un, lf, rest, PP,
+        hw, {==})
     case T.VFlo{+a1, +a2} <> +t:
-      Eq.bit.absurd(&1, PP(T.doc.read(String.append(T.render.pass(T.VFlo{a1, a2} <> t, "\n", True{}, False{}), rest),
-        T.MScan{M5.dl(D1.tb.set(he, "",
-          r0, cs), hs, he, bk, qk, un, lf, ab)})), hw)
+      kp.no(T.VFlo{a1, a2} <> t, hp, r0, he, hs, ab, cs, bk, qk, un, lf, rest, PP,
+        hw, {==})
     case T.VBool{+a1} <> +t:
-      Eq.bit.absurd(&1, PP(T.doc.read(String.append(T.render.pass(T.VBool{a1} <> t, "\n", True{}, False{}), rest),
-        T.MScan{M5.dl(D1.tb.set(he, "",
-          r0, cs), hs, he, bk, qk, un, lf, ab)})), hw)
+      kp.no(T.VBool{a1} <> t, hp, r0, he, hs, ab, cs, bk, qk, un, lf, rest, PP,
+        hw, {==})
     case T.VWhen{+a1} <> +t:
-      Eq.bit.absurd(&1, PP(T.doc.read(String.append(T.render.pass(T.VWhen{a1} <> t, "\n", True{}, False{}), rest),
-        T.MScan{M5.dl(D1.tb.set(he, "",
-          r0, cs), hs, he, bk, qk, un, lf, ab)})), hw)
+      kp.no(T.VWhen{a1} <> t, hp, r0, he, hs, ab, cs, bk, qk, un, lf, rest, PP,
+        hw, {==})
     case T.VArr{+a1} <> +t:
-      Eq.bit.absurd(&1, PP(T.doc.read(String.append(T.render.pass(T.VArr{a1} <> t, "\n", True{}, False{}), rest),
-        T.MScan{M5.dl(D1.tb.set(he, "",
-          r0, cs), hs, he, bk, qk, un, lf, ab)})), hw)
+      kp.no(T.VArr{a1} <> t, hp, r0, he, hs, ab, cs, bk, qk, un, lf, rest, PP,
+        hw, {==})
     case T.VInl{+a1} <> +t:
-      Eq.bit.absurd(&1, PP(T.doc.read(String.append(T.render.pass(T.VInl{a1} <> t, "\n", True{}, False{}), rest),
-        T.MScan{M5.dl(D1.tb.set(he, "",
-          r0, cs), hs, he, bk, qk, un, lf, ab)})), hw)
+      kp.no(T.VInl{a1} <> t, hp, r0, he, hs, ab, cs, bk, qk, un, lf, rest, PP,
+        hw, {==})
     case T.VHead{+a1, +a2} <> +t:
-      Eq.bit.absurd(&1, PP(T.doc.read(String.append(T.render.pass(T.VHead{a1, a2} <> t, "\n", True{}, False{}), rest),
-        T.MScan{M5.dl(D1.tb.set(he, "",
-          r0, cs), hs, he, bk, qk, un, lf, ab)})), hw)
+      kp.no(T.VHead{a1, a2} <> t, hp, r0, he, hs, ab, cs, bk, qk, un, lf, rest, PP,
+        hw, {==})
     case T.VAot{+a1, +a2} <> +t:
-      Eq.bit.absurd(&1, PP(T.doc.read(String.append(T.render.pass(T.VAot{a1, a2} <> t, "\n", True{}, False{}), rest),
-        T.MScan{M5.dl(D1.tb.set(he, "",
-          r0, cs), hs, he, bk, qk, un, lf, ab)})), hw)
+      kp.no(T.VAot{a1, a2} <> t, hp, r0, he, hs, ab, cs, bk, qk, un, lf, rest, PP,
+        hw, {==})
     case T.VAots{+a1, +a2} <> +t:
-      Eq.bit.absurd(&1, PP(T.doc.read(String.append(T.render.pass(T.VAots{a1, a2} <> t, "\n", True{}, False{}), rest),
-        T.MScan{M5.dl(D1.tb.set(he, "",
-          r0, cs), hs, he, bk, qk, un, lf, ab)})), hw)
+      kp.no(T.VAots{a1, a2} <> t, hp, r0, he, hs, ab, cs, bk, qk, un, lf, rest, PP,
+        hw, {==})
 
 # a name missing from two lists together is missing from the first
 def fr.l(

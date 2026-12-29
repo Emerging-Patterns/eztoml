@@ -5,6 +5,7 @@ import ../../src/eq.bend as Eq
 import ../../laws/DefinesEachTableOnce.bend as L1
 import ../../laws/defs/DocumentSameness.bend as D1
 import ./PickAndDigitSteps.bend as M1
+import ./RowShapes.bend as M3
 import ./ShortTextBounds.bend as M2
 
 # the characters of a text pushed one by one onto a buffer
@@ -706,6 +707,57 @@ def rtabs(xs: List<&2, T.Val>) -> List<&2, T.Val>:
     case _hh <> tt:
       rtabs(tt)
 
+# what the front leaves of rows o, their keys then zz: zz against the front and
+# o's tables
+def pk.Is(+o: List<&2, T.Val>, +zz: List<&2, T.Val>, +ff: List<&2, T.Val>) -> Type:
+  {D1.same.go(List.append(&2, T.Val, D1.canon.keys(o), zz), List.append(&2, T.Val, ff, o)) == D1.same.go(zz,
+    List.append(&2, T.Val, ff, rtabs(o))) : Bool}
+
+# a pair of a value picks its own from behind the front, and the rest picks
+# as it did
+def pk.val(
+  +kk: String,
+  +vv: T.Val,
+  +t: List<&2, T.Val>,
+  +zz: List<&2, T.Val>,
+  +ff: List<&2, T.Val>,
+  +hs: {M1.selfs(T.VPair{kk, vv} <> t) == True{} : Bool},
+  +hf: {cv.fr(ff, T.VPair{kk, vv} <> D1.canon.keys(t)) == True{} : Bool},
+  ih: pk.Is(t, zz, ff)
+) -> {D1.same.go(T.VPair{kk, vv} <> List.append(&2, T.Val, D1.canon.keys(t), zz), List.append(&2, T.Val, ff,
+  T.VPair{kk, vv} <> t)) == D1.same.go(zz, List.append(&2, T.Val, ff, rtabs(t))) : Bool}:
+  +me = {D1.same.go(T.VPair{kk, vv} <> [], T.VPair{kk, vv} <> []) : Bool}
+  +ks = {List.append(&2, T.Val, D1.canon.keys(t), zz) : List<&2, T.Val>}
+  +ft = {List.append(&2, T.Val, ff, t) : List<&2, T.Val>}
+  +fv = {List.append(&2, T.Val, ff, T.VPair{kk, vv} <> t) : List<&2, T.Val>}
+  +gg = {D1.same.go(zz, List.append(&2, T.Val, ff, rtabs(t))) : Bool}
+  +em = {T.get(ff, kk) : T.Hit}
+  Equal.trans(Bool, D1.same.go(T.VPair{kk, vv} <> ks, fv), D1.same.go(T.VPair{kk, vv} <> ks, T.VPair{kk, vv} <> ft), gg,
+    M1.pick.same(kk, vv, ks, fv, T.VPair{kk, vv} <> ft,
+      Equal.trans(D1.Pick, D1.pick(fv, kk), D1.Picked{vv, ft}, D1.pick(T.VPair{kk, vv} <> ft, kk),
+        pk.af(ff, kk, vv, t, Equal.trans(Bool, T.wf.fresh(em), L1.is_miss(em), True{},
+          Equal.sym(Bool, L1.is_miss(em), T.wf.fresh(em), miss.fresh(em)),
+          Eq.and.left(L1.is_miss(em), cv.fr(ff, D1.canon.keys(t)), hf))),
+        Equal.sym(D1.Pick, D1.pick(T.VPair{kk, vv} <> ft, kk), D1.Picked{vv, ft}, M1.pick.self(kk, vv, ft)))),
+    Equal.trans(Bool, D1.same.go(T.VPair{kk, vv} <> ks, T.VPair{kk, vv} <> ft), Bool.and(me, D1.same.go(ks, ft)), gg,
+      M1.hc.p(kk, vv, ks, ft),
+      Equal.trans(Bool, Bool.and(me, D1.same.go(ks, ft)), D1.same.go(ks, ft), gg,
+        Equal.cong(Bool, Bool, bt => Bool.and(bt, D1.same.go(ks, ft)), me, True{}, Eq.and.left(me, M1.selfs(t), hs)),
+        ih)))
+
+# rows that are not well-formed: nothing is claimed of them
+def pk.no(
+  +o: List<&2, T.Val>,
+  +hp: String,
+  +zz: List<&2, T.Val>,
+  +ff: List<&2, T.Val>,
+  hw: {T.wf.go(o, T.WfRows{hp}) == True{} : Bool},
+  h0: {T.wf.go(o, T.WfRows{hp}) == False{} : Bool}
+) -> {D1.same.go(List.append(&2, T.Val, D1.canon.keys(o), zz), List.append(&2, T.Val, ff, o)) == D1.same.go(zz,
+  List.append(&2, T.Val, ff, rtabs(o))) : Bool}:
+  M3.tf.no(&2, {D1.same.go(List.append(&2, T.Val, D1.canon.keys(o), zz), List.append(&2, T.Val, ff,
+    o)) == D1.same.go(zz, List.append(&2, T.Val, ff, rtabs(o))) : Bool}, T.wf.go(o, T.WfRows{hp}), hw, h0)
+
 # comparing a table's pairs that are no table, then any rows, against the
 # table's rows behind any rows ff none of their names are in: each such pair
 # picks itself, and what is left is ff and the table's tables
@@ -722,6 +774,39 @@ def pk(
   match o:
     case []:
       {==}
+    case T.VPair{+kk, T.VStr{+a1}} <> +t:
+      pk.val(kk, T.VStr{a1}, t, zz, ff, hs, hf, pk(t, hp, zz, ff, M3.rv.more(kk, T.VStr{a1}, t, hp, {==}, hw),
+        Eq.and.right(D1.same.go(T.VPair{kk, T.VStr{a1}} <> [], T.VPair{kk, T.VStr{a1}} <> []), M1.selfs(t), hs),
+        Eq.and.right(L1.is_miss(T.get(ff, kk)), cv.fr(ff, D1.canon.keys(t)), hf)))
+    case T.VPair{+kk, T.VSpan{+a1, +a2}} <> +t:
+      pk.val(kk, T.VSpan{a1, a2}, t, zz, ff, hs, hf, pk(t, hp, zz, ff, M3.rv.more(kk, T.VSpan{a1, a2}, t, hp, {==}, hw),
+        Eq.and.right(D1.same.go(T.VPair{kk, T.VSpan{a1, a2}} <> [], T.VPair{kk, T.VSpan{a1, a2}} <> []), M1.selfs(t),
+          hs),
+        Eq.and.right(L1.is_miss(T.get(ff, kk)), cv.fr(ff, D1.canon.keys(t)), hf)))
+    case T.VPair{+kk, T.VInt{+a1, +a2}} <> +t:
+      pk.val(kk, T.VInt{a1, a2}, t, zz, ff, hs, hf, pk(t, hp, zz, ff, M3.rv.more(kk, T.VInt{a1, a2}, t, hp, {==}, hw),
+        Eq.and.right(D1.same.go(T.VPair{kk, T.VInt{a1, a2}} <> [], T.VPair{kk, T.VInt{a1, a2}} <> []), M1.selfs(t), hs),
+        Eq.and.right(L1.is_miss(T.get(ff, kk)), cv.fr(ff, D1.canon.keys(t)), hf)))
+    case T.VPair{+kk, T.VFlo{+a1, +a2}} <> +t:
+      pk.val(kk, T.VFlo{a1, a2}, t, zz, ff, hs, hf, pk(t, hp, zz, ff, M3.rv.more(kk, T.VFlo{a1, a2}, t, hp, {==}, hw),
+        Eq.and.right(D1.same.go(T.VPair{kk, T.VFlo{a1, a2}} <> [], T.VPair{kk, T.VFlo{a1, a2}} <> []), M1.selfs(t), hs),
+        Eq.and.right(L1.is_miss(T.get(ff, kk)), cv.fr(ff, D1.canon.keys(t)), hf)))
+    case T.VPair{+kk, T.VBool{+a1}} <> +t:
+      pk.val(kk, T.VBool{a1}, t, zz, ff, hs, hf, pk(t, hp, zz, ff, M3.rv.more(kk, T.VBool{a1}, t, hp, {==}, hw),
+        Eq.and.right(D1.same.go(T.VPair{kk, T.VBool{a1}} <> [], T.VPair{kk, T.VBool{a1}} <> []), M1.selfs(t), hs),
+        Eq.and.right(L1.is_miss(T.get(ff, kk)), cv.fr(ff, D1.canon.keys(t)), hf)))
+    case T.VPair{+kk, T.VWhen{+a1}} <> +t:
+      pk.val(kk, T.VWhen{a1}, t, zz, ff, hs, hf, pk(t, hp, zz, ff, M3.rv.more(kk, T.VWhen{a1}, t, hp, {==}, hw),
+        Eq.and.right(D1.same.go(T.VPair{kk, T.VWhen{a1}} <> [], T.VPair{kk, T.VWhen{a1}} <> []), M1.selfs(t), hs),
+        Eq.and.right(L1.is_miss(T.get(ff, kk)), cv.fr(ff, D1.canon.keys(t)), hf)))
+    case T.VPair{+kk, T.VArr{+a1}} <> +t:
+      pk.val(kk, T.VArr{a1}, t, zz, ff, hs, hf, pk(t, hp, zz, ff, M3.rv.more(kk, T.VArr{a1}, t, hp, {==}, hw),
+        Eq.and.right(D1.same.go(T.VPair{kk, T.VArr{a1}} <> [], T.VPair{kk, T.VArr{a1}} <> []), M1.selfs(t), hs),
+        Eq.and.right(L1.is_miss(T.get(ff, kk)), cv.fr(ff, D1.canon.keys(t)), hf)))
+    case T.VPair{+kk, T.VInl{+a1}} <> +t:
+      pk.val(kk, T.VInl{a1}, t, zz, ff, hs, hf, pk(t, hp, zz, ff, M3.rv.more(kk, T.VInl{a1}, t, hp, {==}, hw),
+        Eq.and.right(D1.same.go(T.VPair{kk, T.VInl{a1}} <> [], T.VPair{kk, T.VInl{a1}} <> []), M1.selfs(t), hs),
+        Eq.and.right(L1.is_miss(T.get(ff, kk)), cv.fr(ff, D1.canon.keys(t)), hf)))
     case T.VPair{+kk, T.VHead{+p, +r}} <> +t:
       +fr = {Eq.and.right(T.wf.text(kk), T.wf.fresh(T.get(t, kk)), Eq.and.left(T.wf.key(kk, t), T.str.eq(p,
         T.tree.pre(hp, kk)), M2.wt.ok(Bool.and(T.wf.key(kk, t), T.str.eq(p, T.tree.pre(hp, kk))),
@@ -782,375 +867,29 @@ def pk(
             ff, [T.VPair{kk, T.VAots{p, r}}]), rtabs(t)),
             List.append(&2, T.Val, ff, T.VPair{kk, T.VAots{p, r}} <> rtabs(t)), va.assoc(ff, [T.VPair{kk, T.VAots{p,
               r}}], rtabs(t)))))
-    case T.VPair{+kk, T.VStr{+a1}} <> +t:
-      +hs1 = {Eq.and.left(D1.same.go(T.VPair{kk, T.VStr{a1}} <> [], T.VPair{kk, T.VStr{a1}} <> []), M1.selfs(t),
-        hs) : {D1.same.go(T.VPair{kk, T.VStr{a1}} <> [], T.VPair{kk, T.VStr{a1}} <> [])
-        == True{} : Bool}}
-      Equal.trans(Bool, D1.same.go(T.VPair{kk, T.VStr{a1}} <> List.append(&2, T.Val, D1.canon.keys(t), zz),
-        List.append(&2, T.Val, ff, T.VPair{kk, T.VStr{a1}} <> t)),
-        D1.same.go(T.VPair{kk, T.VStr{a1}} <> List.append(&2, T.Val, D1.canon.keys(t), zz), T.VPair{kk,
-          T.VStr{a1}} <> List.append(&2, T.Val, ff, t)),
-        D1.same.go(zz, List.append(&2, T.Val, ff, rtabs(t))),
-        M1.pick.same(kk, T.VStr{a1}, List.append(&2, T.Val, D1.canon.keys(t), zz), List.append(&2, T.Val, ff,
-            T.VPair{kk,
-          T.VStr{a1}} <> t), T.VPair{kk, T.VStr{a1}} <> List.append(&2, T.Val, ff, t),
-          Equal.trans(D1.Pick, D1.pick(List.append(&2, T.Val, ff, T.VPair{kk, T.VStr{a1}} <> t), kk),
-            D1.Picked{T.VStr{a1}, List.append(&2, T.Val, ff, t)},
-            D1.pick(T.VPair{kk, T.VStr{a1}} <> List.append(&2, T.Val, ff, t), kk),
-            pk.af(ff, kk, T.VStr{a1}, t, Equal.trans(Bool, T.wf.fresh(T.get(ff, kk)), L1.is_miss(T.get(ff, kk)),
-              True{},
-              Equal.sym(Bool, L1.is_miss(T.get(ff, kk)), T.wf.fresh(T.get(ff, kk)), miss.fresh(T.get(ff, kk))),
-              Eq.and.left(L1.is_miss(T.get(ff, kk)), cv.fr(ff, D1.canon.keys(t)), hf))),
-            Equal.sym(D1.Pick, D1.pick(T.VPair{kk, T.VStr{a1}} <> List.append(&2, T.Val, ff, t), kk),
-              D1.Picked{T.VStr{a1}, List.append(&2, T.Val, ff, t)},
-              M1.pick.self(kk, T.VStr{a1}, List.append(&2, T.Val, ff, t))))),
-        Equal.trans(Bool, D1.same.go(T.VPair{kk, T.VStr{a1}} <> List.append(&2, T.Val, D1.canon.keys(t), zz),
-          T.VPair{kk, T.VStr{a1}} <> List.append(&2, T.Val, ff, t)),
-          Bool.and(D1.same.go(T.VPair{kk, T.VStr{a1}} <> [], T.VPair{kk, T.VStr{a1}} <> []),
-            D1.same.go(List.append(&2, T.Val, D1.canon.keys(t), zz), List.append(&2, T.Val, ff, t))),
-          D1.same.go(zz, List.append(&2, T.Val, ff, rtabs(t))),
-          M1.hc.p(kk, T.VStr{a1}, List.append(&2, T.Val, D1.canon.keys(t), zz), List.append(&2, T.Val, ff, t)),
-          Equal.trans(Bool, Bool.and(D1.same.go(T.VPair{kk, T.VStr{a1}} <> [], T.VPair{kk, T.VStr{a1}} <> []),
-            D1.same.go(List.append(&2, T.Val, D1.canon.keys(t), zz),
-            List.append(&2, T.Val, ff, t))), D1.same.go(List.append(&2, T.Val, D1.canon.keys(t), zz),
-              List.append(&2, T.Val, ff, t)),
-            D1.same.go(zz, List.append(&2, T.Val, ff, rtabs(t))),
-            Equal.cong(Bool, Bool, bt => Bool.and(bt, D1.same.go(List.append(&2, T.Val, D1.canon.keys(t), zz),
-              List.append(&2, T.Val, ff, t))),
-              D1.same.go(T.VPair{kk, T.VStr{a1}} <> [], T.VPair{kk, T.VStr{a1}} <> []), True{}, hs1),
-            pk(t, hp, zz, ff, M2.wt.more(Bool.and(T.wf.atom(T.VStr{a1}), T.wf.key(kk, t)), _u => T.wf.go(t,
-                T.WfRows{hp}),
-              hw), Eq.and.right(D1.same.go(T.VPair{kk, T.VStr{a1}} <> [], T.VPair{kk, T.VStr{a1}} <> []), M1.selfs(t),
-              hs),
-              Eq.and.right(L1.is_miss(T.get(ff, kk)), cv.fr(ff, D1.canon.keys(t)), hf)))))
-    case T.VPair{+kk, T.VSpan{+a1, +a2}} <> +t:
-      +hs1 = {Eq.and.left(D1.same.go(T.VPair{kk, T.VSpan{a1, a2}} <> [], T.VPair{kk, T.VSpan{a1, a2}} <> []),
-        M1.selfs(t), hs) : {D1.same.go(T.VPair{kk, T.VSpan{a1, a2}} <> [], T.VPair{kk, T.VSpan{a1, a2}} <> [])
-        == True{} : Bool}}
-      Equal.trans(Bool, D1.same.go(T.VPair{kk, T.VSpan{a1, a2}} <> List.append(&2, T.Val, D1.canon.keys(t), zz),
-        List.append(&2, T.Val, ff, T.VPair{kk, T.VSpan{a1, a2}} <> t)),
-        D1.same.go(T.VPair{kk, T.VSpan{a1, a2}} <> List.append(&2, T.Val, D1.canon.keys(t), zz), T.VPair{kk,
-          T.VSpan{a1, a2}} <> List.append(&2, T.Val, ff, t)),
-        D1.same.go(zz, List.append(&2, T.Val, ff, rtabs(t))),
-        M1.pick.same(kk, T.VSpan{a1, a2}, List.append(&2, T.Val, D1.canon.keys(t), zz), List.append(&2, T.Val, ff,
-          T.VPair{kk, T.VSpan{a1, a2}} <> t), T.VPair{kk, T.VSpan{a1, a2}} <> List.append(&2, T.Val, ff, t),
-          Equal.trans(D1.Pick, D1.pick(List.append(&2, T.Val, ff, T.VPair{kk, T.VSpan{a1, a2}} <> t), kk),
-            D1.Picked{T.VSpan{a1, a2}, List.append(&2, T.Val, ff, t)},
-            D1.pick(T.VPair{kk, T.VSpan{a1, a2}} <> List.append(&2, T.Val, ff, t), kk),
-            pk.af(ff, kk, T.VSpan{a1, a2}, t, Equal.trans(Bool, T.wf.fresh(T.get(ff, kk)), L1.is_miss(T.get(ff, kk)),
-              True{},
-              Equal.sym(Bool, L1.is_miss(T.get(ff, kk)), T.wf.fresh(T.get(ff, kk)), miss.fresh(T.get(ff, kk))),
-              Eq.and.left(L1.is_miss(T.get(ff, kk)), cv.fr(ff, D1.canon.keys(t)), hf))),
-            Equal.sym(D1.Pick, D1.pick(T.VPair{kk, T.VSpan{a1, a2}} <> List.append(&2, T.Val, ff, t), kk),
-              D1.Picked{T.VSpan{a1, a2}, List.append(&2, T.Val, ff, t)},
-              M1.pick.self(kk, T.VSpan{a1, a2}, List.append(&2, T.Val, ff, t))))),
-        Equal.trans(Bool, D1.same.go(T.VPair{kk, T.VSpan{a1, a2}} <> List.append(&2, T.Val, D1.canon.keys(t), zz),
-          T.VPair{kk, T.VSpan{a1, a2}} <> List.append(&2, T.Val, ff, t)),
-          Bool.and(D1.same.go(T.VPair{kk, T.VSpan{a1, a2}} <> [], T.VPair{kk, T.VSpan{a1, a2}} <> []),
-            D1.same.go(List.append(&2, T.Val, D1.canon.keys(t), zz), List.append(&2, T.Val, ff, t))),
-          D1.same.go(zz, List.append(&2, T.Val, ff, rtabs(t))),
-          M1.hc.p(kk, T.VSpan{a1, a2}, List.append(&2, T.Val, D1.canon.keys(t), zz), List.append(&2, T.Val, ff, t)),
-          Equal.trans(Bool, Bool.and(D1.same.go(T.VPair{kk, T.VSpan{a1, a2}} <> [], T.VPair{kk, T.VSpan{a1,
-            a2}} <> []), D1.same.go(List.append(&2, T.Val, D1.canon.keys(t), zz),
-            List.append(&2, T.Val, ff, t))), D1.same.go(List.append(&2, T.Val, D1.canon.keys(t), zz),
-              List.append(&2, T.Val, ff, t)),
-            D1.same.go(zz, List.append(&2, T.Val, ff, rtabs(t))),
-            Equal.cong(Bool, Bool, bt => Bool.and(bt, D1.same.go(List.append(&2, T.Val, D1.canon.keys(t), zz),
-              List.append(&2, T.Val, ff, t))),
-              D1.same.go(T.VPair{kk, T.VSpan{a1, a2}} <> [], T.VPair{kk, T.VSpan{a1, a2}} <> []), True{}, hs1),
-            pk(t, hp, zz, ff, M2.wt.more(Bool.and(T.wf.atom(T.VSpan{a1, a2}), T.wf.key(kk, t)), _u => T.wf.go(t,
-              T.WfRows{hp}), hw), Eq.and.right(D1.same.go(T.VPair{kk, T.VSpan{a1, a2}} <> [], T.VPair{kk, T.VSpan{a1,
-              a2}} <> []), M1.selfs(t), hs),
-              Eq.and.right(L1.is_miss(T.get(ff, kk)), cv.fr(ff, D1.canon.keys(t)), hf)))))
-    case T.VPair{+kk, T.VInt{+a1, +a2}} <> +t:
-      +hs1 = {Eq.and.left(D1.same.go(T.VPair{kk, T.VInt{a1, a2}} <> [], T.VPair{kk, T.VInt{a1, a2}} <> []), M1.selfs(t),
-        hs) : {D1.same.go(T.VPair{kk, T.VInt{a1, a2}} <> [], T.VPair{kk, T.VInt{a1, a2}} <> [])
-        == True{} : Bool}}
-      Equal.trans(Bool, D1.same.go(T.VPair{kk, T.VInt{a1, a2}} <> List.append(&2, T.Val, D1.canon.keys(t), zz),
-        List.append(&2, T.Val, ff, T.VPair{kk, T.VInt{a1, a2}} <> t)),
-        D1.same.go(T.VPair{kk, T.VInt{a1, a2}} <> List.append(&2, T.Val, D1.canon.keys(t), zz), T.VPair{kk,
-          T.VInt{a1, a2}} <> List.append(&2, T.Val, ff, t)),
-        D1.same.go(zz, List.append(&2, T.Val, ff, rtabs(t))),
-        M1.pick.same(kk, T.VInt{a1, a2}, List.append(&2, T.Val, D1.canon.keys(t), zz), List.append(&2, T.Val, ff,
-          T.VPair{kk, T.VInt{a1, a2}} <> t), T.VPair{kk, T.VInt{a1, a2}} <> List.append(&2, T.Val, ff, t),
-          Equal.trans(D1.Pick, D1.pick(List.append(&2, T.Val, ff, T.VPair{kk, T.VInt{a1, a2}} <> t), kk),
-            D1.Picked{T.VInt{a1, a2}, List.append(&2, T.Val, ff, t)},
-            D1.pick(T.VPair{kk, T.VInt{a1, a2}} <> List.append(&2, T.Val, ff, t), kk),
-            pk.af(ff, kk, T.VInt{a1, a2}, t, Equal.trans(Bool, T.wf.fresh(T.get(ff, kk)), L1.is_miss(T.get(ff, kk)),
-              True{},
-              Equal.sym(Bool, L1.is_miss(T.get(ff, kk)), T.wf.fresh(T.get(ff, kk)), miss.fresh(T.get(ff, kk))),
-              Eq.and.left(L1.is_miss(T.get(ff, kk)), cv.fr(ff, D1.canon.keys(t)), hf))),
-            Equal.sym(D1.Pick, D1.pick(T.VPair{kk, T.VInt{a1, a2}} <> List.append(&2, T.Val, ff, t), kk),
-              D1.Picked{T.VInt{a1, a2}, List.append(&2, T.Val, ff, t)},
-              M1.pick.self(kk, T.VInt{a1, a2}, List.append(&2, T.Val, ff, t))))),
-        Equal.trans(Bool, D1.same.go(T.VPair{kk, T.VInt{a1, a2}} <> List.append(&2, T.Val, D1.canon.keys(t), zz),
-          T.VPair{kk, T.VInt{a1, a2}} <> List.append(&2, T.Val, ff, t)),
-          Bool.and(D1.same.go(T.VPair{kk, T.VInt{a1, a2}} <> [], T.VPair{kk, T.VInt{a1, a2}} <> []),
-            D1.same.go(List.append(&2, T.Val, D1.canon.keys(t), zz), List.append(&2, T.Val, ff, t))),
-          D1.same.go(zz, List.append(&2, T.Val, ff, rtabs(t))),
-          M1.hc.p(kk, T.VInt{a1, a2}, List.append(&2, T.Val, D1.canon.keys(t), zz), List.append(&2, T.Val, ff, t)),
-          Equal.trans(Bool, Bool.and(D1.same.go(T.VPair{kk, T.VInt{a1, a2}} <> [], T.VPair{kk, T.VInt{a1, a2}} <> []),
-            D1.same.go(List.append(&2, T.Val, D1.canon.keys(t), zz),
-            List.append(&2, T.Val, ff, t))), D1.same.go(List.append(&2, T.Val, D1.canon.keys(t), zz),
-              List.append(&2, T.Val, ff, t)),
-            D1.same.go(zz, List.append(&2, T.Val, ff, rtabs(t))),
-            Equal.cong(Bool, Bool, bt => Bool.and(bt, D1.same.go(List.append(&2, T.Val, D1.canon.keys(t), zz),
-              List.append(&2, T.Val, ff, t))),
-              D1.same.go(T.VPair{kk, T.VInt{a1, a2}} <> [], T.VPair{kk, T.VInt{a1, a2}} <> []), True{}, hs1),
-            pk(t, hp, zz, ff, M2.wt.more(Bool.and(T.wf.atom(T.VInt{a1, a2}), T.wf.key(kk, t)), _u => T.wf.go(t,
-              T.WfRows{hp}), hw), Eq.and.right(D1.same.go(T.VPair{kk, T.VInt{a1, a2}} <> [], T.VPair{kk, T.VInt{a1,
-              a2}} <> []), M1.selfs(t), hs),
-              Eq.and.right(L1.is_miss(T.get(ff, kk)), cv.fr(ff, D1.canon.keys(t)), hf)))))
-    case T.VPair{+kk, T.VFlo{+a1, +a2}} <> +t:
-      +hs1 = {Eq.and.left(D1.same.go(T.VPair{kk, T.VFlo{a1, a2}} <> [], T.VPair{kk, T.VFlo{a1, a2}} <> []), M1.selfs(t),
-        hs) : {D1.same.go(T.VPair{kk, T.VFlo{a1, a2}} <> [], T.VPair{kk, T.VFlo{a1, a2}} <> [])
-        == True{} : Bool}}
-      Equal.trans(Bool, D1.same.go(T.VPair{kk, T.VFlo{a1, a2}} <> List.append(&2, T.Val, D1.canon.keys(t), zz),
-        List.append(&2, T.Val, ff, T.VPair{kk, T.VFlo{a1, a2}} <> t)),
-        D1.same.go(T.VPair{kk, T.VFlo{a1, a2}} <> List.append(&2, T.Val, D1.canon.keys(t), zz), T.VPair{kk,
-          T.VFlo{a1, a2}} <> List.append(&2, T.Val, ff, t)),
-        D1.same.go(zz, List.append(&2, T.Val, ff, rtabs(t))),
-        M1.pick.same(kk, T.VFlo{a1, a2}, List.append(&2, T.Val, D1.canon.keys(t), zz), List.append(&2, T.Val, ff,
-          T.VPair{kk, T.VFlo{a1, a2}} <> t), T.VPair{kk, T.VFlo{a1, a2}} <> List.append(&2, T.Val, ff, t),
-          Equal.trans(D1.Pick, D1.pick(List.append(&2, T.Val, ff, T.VPair{kk, T.VFlo{a1, a2}} <> t), kk),
-            D1.Picked{T.VFlo{a1, a2}, List.append(&2, T.Val, ff, t)},
-            D1.pick(T.VPair{kk, T.VFlo{a1, a2}} <> List.append(&2, T.Val, ff, t), kk),
-            pk.af(ff, kk, T.VFlo{a1, a2}, t, Equal.trans(Bool, T.wf.fresh(T.get(ff, kk)), L1.is_miss(T.get(ff, kk)),
-              True{},
-              Equal.sym(Bool, L1.is_miss(T.get(ff, kk)), T.wf.fresh(T.get(ff, kk)), miss.fresh(T.get(ff, kk))),
-              Eq.and.left(L1.is_miss(T.get(ff, kk)), cv.fr(ff, D1.canon.keys(t)), hf))),
-            Equal.sym(D1.Pick, D1.pick(T.VPair{kk, T.VFlo{a1, a2}} <> List.append(&2, T.Val, ff, t), kk),
-              D1.Picked{T.VFlo{a1, a2}, List.append(&2, T.Val, ff, t)},
-              M1.pick.self(kk, T.VFlo{a1, a2}, List.append(&2, T.Val, ff, t))))),
-        Equal.trans(Bool, D1.same.go(T.VPair{kk, T.VFlo{a1, a2}} <> List.append(&2, T.Val, D1.canon.keys(t), zz),
-          T.VPair{kk, T.VFlo{a1, a2}} <> List.append(&2, T.Val, ff, t)),
-          Bool.and(D1.same.go(T.VPair{kk, T.VFlo{a1, a2}} <> [], T.VPair{kk, T.VFlo{a1, a2}} <> []),
-            D1.same.go(List.append(&2, T.Val, D1.canon.keys(t), zz), List.append(&2, T.Val, ff, t))),
-          D1.same.go(zz, List.append(&2, T.Val, ff, rtabs(t))),
-          M1.hc.p(kk, T.VFlo{a1, a2}, List.append(&2, T.Val, D1.canon.keys(t), zz), List.append(&2, T.Val, ff, t)),
-          Equal.trans(Bool, Bool.and(D1.same.go(T.VPair{kk, T.VFlo{a1, a2}} <> [], T.VPair{kk, T.VFlo{a1, a2}} <> []),
-            D1.same.go(List.append(&2, T.Val, D1.canon.keys(t), zz),
-            List.append(&2, T.Val, ff, t))), D1.same.go(List.append(&2, T.Val, D1.canon.keys(t), zz),
-              List.append(&2, T.Val, ff, t)),
-            D1.same.go(zz, List.append(&2, T.Val, ff, rtabs(t))),
-            Equal.cong(Bool, Bool, bt => Bool.and(bt, D1.same.go(List.append(&2, T.Val, D1.canon.keys(t), zz),
-              List.append(&2, T.Val, ff, t))),
-              D1.same.go(T.VPair{kk, T.VFlo{a1, a2}} <> [], T.VPair{kk, T.VFlo{a1, a2}} <> []), True{}, hs1),
-            pk(t, hp, zz, ff, M2.wt.more(Bool.and(T.wf.atom(T.VFlo{a1, a2}), T.wf.key(kk, t)), _u => T.wf.go(t,
-              T.WfRows{hp}), hw), Eq.and.right(D1.same.go(T.VPair{kk, T.VFlo{a1, a2}} <> [], T.VPair{kk, T.VFlo{a1,
-              a2}} <> []), M1.selfs(t), hs),
-              Eq.and.right(L1.is_miss(T.get(ff, kk)), cv.fr(ff, D1.canon.keys(t)), hf)))))
-    case T.VPair{+kk, T.VBool{+a1}} <> +t:
-      +hs1 = {Eq.and.left(D1.same.go(T.VPair{kk, T.VBool{a1}} <> [], T.VPair{kk, T.VBool{a1}} <> []), M1.selfs(t),
-        hs) : {D1.same.go(T.VPair{kk, T.VBool{a1}} <> [], T.VPair{kk, T.VBool{a1}} <> [])
-        == True{} : Bool}}
-      Equal.trans(Bool, D1.same.go(T.VPair{kk, T.VBool{a1}} <> List.append(&2, T.Val, D1.canon.keys(t), zz),
-        List.append(&2, T.Val, ff, T.VPair{kk, T.VBool{a1}} <> t)),
-        D1.same.go(T.VPair{kk, T.VBool{a1}} <> List.append(&2, T.Val, D1.canon.keys(t), zz), T.VPair{kk,
-          T.VBool{a1}} <> List.append(&2, T.Val, ff, t)),
-        D1.same.go(zz, List.append(&2, T.Val, ff, rtabs(t))),
-        M1.pick.same(kk, T.VBool{a1}, List.append(&2, T.Val, D1.canon.keys(t), zz), List.append(&2, T.Val, ff,
-          T.VPair{kk, T.VBool{a1}} <> t), T.VPair{kk, T.VBool{a1}} <> List.append(&2, T.Val, ff, t),
-          Equal.trans(D1.Pick, D1.pick(List.append(&2, T.Val, ff, T.VPair{kk, T.VBool{a1}} <> t), kk),
-            D1.Picked{T.VBool{a1}, List.append(&2, T.Val, ff, t)},
-            D1.pick(T.VPair{kk, T.VBool{a1}} <> List.append(&2, T.Val, ff, t), kk),
-            pk.af(ff, kk, T.VBool{a1}, t, Equal.trans(Bool, T.wf.fresh(T.get(ff, kk)), L1.is_miss(T.get(ff, kk)),
-              True{},
-              Equal.sym(Bool, L1.is_miss(T.get(ff, kk)), T.wf.fresh(T.get(ff, kk)), miss.fresh(T.get(ff, kk))),
-              Eq.and.left(L1.is_miss(T.get(ff, kk)), cv.fr(ff, D1.canon.keys(t)), hf))),
-            Equal.sym(D1.Pick, D1.pick(T.VPair{kk, T.VBool{a1}} <> List.append(&2, T.Val, ff, t), kk),
-              D1.Picked{T.VBool{a1}, List.append(&2, T.Val, ff, t)},
-              M1.pick.self(kk, T.VBool{a1}, List.append(&2, T.Val, ff, t))))),
-        Equal.trans(Bool, D1.same.go(T.VPair{kk, T.VBool{a1}} <> List.append(&2, T.Val, D1.canon.keys(t), zz),
-          T.VPair{kk, T.VBool{a1}} <> List.append(&2, T.Val, ff, t)),
-          Bool.and(D1.same.go(T.VPair{kk, T.VBool{a1}} <> [], T.VPair{kk, T.VBool{a1}} <> []),
-            D1.same.go(List.append(&2, T.Val, D1.canon.keys(t), zz), List.append(&2, T.Val, ff, t))),
-          D1.same.go(zz, List.append(&2, T.Val, ff, rtabs(t))),
-          M1.hc.p(kk, T.VBool{a1}, List.append(&2, T.Val, D1.canon.keys(t), zz), List.append(&2, T.Val, ff, t)),
-          Equal.trans(Bool, Bool.and(D1.same.go(T.VPair{kk, T.VBool{a1}} <> [], T.VPair{kk, T.VBool{a1}} <> []),
-            D1.same.go(List.append(&2, T.Val, D1.canon.keys(t), zz),
-            List.append(&2, T.Val, ff, t))), D1.same.go(List.append(&2, T.Val, D1.canon.keys(t), zz),
-              List.append(&2, T.Val, ff, t)),
-            D1.same.go(zz, List.append(&2, T.Val, ff, rtabs(t))),
-            Equal.cong(Bool, Bool, bt => Bool.and(bt, D1.same.go(List.append(&2, T.Val, D1.canon.keys(t), zz),
-              List.append(&2, T.Val, ff, t))),
-              D1.same.go(T.VPair{kk, T.VBool{a1}} <> [], T.VPair{kk, T.VBool{a1}} <> []), True{}, hs1),
-            pk(t, hp, zz, ff, M2.wt.more(Bool.and(T.wf.atom(T.VBool{a1}), T.wf.key(kk, t)), _u => T.wf.go(t,
-                T.WfRows{hp}),
-              hw), Eq.and.right(D1.same.go(T.VPair{kk, T.VBool{a1}} <> [], T.VPair{kk, T.VBool{a1}} <> []), M1.selfs(t),
-              hs),
-              Eq.and.right(L1.is_miss(T.get(ff, kk)), cv.fr(ff, D1.canon.keys(t)), hf)))))
-    case T.VPair{+kk, T.VWhen{+a1}} <> +t:
-      +hs1 = {Eq.and.left(D1.same.go(T.VPair{kk, T.VWhen{a1}} <> [], T.VPair{kk, T.VWhen{a1}} <> []), M1.selfs(t),
-        hs) : {D1.same.go(T.VPair{kk, T.VWhen{a1}} <> [], T.VPair{kk, T.VWhen{a1}} <> [])
-        == True{} : Bool}}
-      Equal.trans(Bool, D1.same.go(T.VPair{kk, T.VWhen{a1}} <> List.append(&2, T.Val, D1.canon.keys(t), zz),
-        List.append(&2, T.Val, ff, T.VPair{kk, T.VWhen{a1}} <> t)),
-        D1.same.go(T.VPair{kk, T.VWhen{a1}} <> List.append(&2, T.Val, D1.canon.keys(t), zz), T.VPair{kk,
-          T.VWhen{a1}} <> List.append(&2, T.Val, ff, t)),
-        D1.same.go(zz, List.append(&2, T.Val, ff, rtabs(t))),
-        M1.pick.same(kk, T.VWhen{a1}, List.append(&2, T.Val, D1.canon.keys(t), zz), List.append(&2, T.Val, ff,
-          T.VPair{kk, T.VWhen{a1}} <> t), T.VPair{kk, T.VWhen{a1}} <> List.append(&2, T.Val, ff, t),
-          Equal.trans(D1.Pick, D1.pick(List.append(&2, T.Val, ff, T.VPair{kk, T.VWhen{a1}} <> t), kk),
-            D1.Picked{T.VWhen{a1}, List.append(&2, T.Val, ff, t)},
-            D1.pick(T.VPair{kk, T.VWhen{a1}} <> List.append(&2, T.Val, ff, t), kk),
-            pk.af(ff, kk, T.VWhen{a1}, t, Equal.trans(Bool, T.wf.fresh(T.get(ff, kk)), L1.is_miss(T.get(ff, kk)),
-              True{},
-              Equal.sym(Bool, L1.is_miss(T.get(ff, kk)), T.wf.fresh(T.get(ff, kk)), miss.fresh(T.get(ff, kk))),
-              Eq.and.left(L1.is_miss(T.get(ff, kk)), cv.fr(ff, D1.canon.keys(t)), hf))),
-            Equal.sym(D1.Pick, D1.pick(T.VPair{kk, T.VWhen{a1}} <> List.append(&2, T.Val, ff, t), kk),
-              D1.Picked{T.VWhen{a1}, List.append(&2, T.Val, ff, t)},
-              M1.pick.self(kk, T.VWhen{a1}, List.append(&2, T.Val, ff, t))))),
-        Equal.trans(Bool, D1.same.go(T.VPair{kk, T.VWhen{a1}} <> List.append(&2, T.Val, D1.canon.keys(t), zz),
-          T.VPair{kk, T.VWhen{a1}} <> List.append(&2, T.Val, ff, t)),
-          Bool.and(D1.same.go(T.VPair{kk, T.VWhen{a1}} <> [], T.VPair{kk, T.VWhen{a1}} <> []),
-            D1.same.go(List.append(&2, T.Val, D1.canon.keys(t), zz), List.append(&2, T.Val, ff, t))),
-          D1.same.go(zz, List.append(&2, T.Val, ff, rtabs(t))),
-          M1.hc.p(kk, T.VWhen{a1}, List.append(&2, T.Val, D1.canon.keys(t), zz), List.append(&2, T.Val, ff, t)),
-          Equal.trans(Bool, Bool.and(D1.same.go(T.VPair{kk, T.VWhen{a1}} <> [], T.VPair{kk, T.VWhen{a1}} <> []),
-            D1.same.go(List.append(&2, T.Val, D1.canon.keys(t), zz),
-            List.append(&2, T.Val, ff, t))), D1.same.go(List.append(&2, T.Val, D1.canon.keys(t), zz),
-              List.append(&2, T.Val, ff, t)),
-            D1.same.go(zz, List.append(&2, T.Val, ff, rtabs(t))),
-            Equal.cong(Bool, Bool, bt => Bool.and(bt, D1.same.go(List.append(&2, T.Val, D1.canon.keys(t), zz),
-              List.append(&2, T.Val, ff, t))),
-              D1.same.go(T.VPair{kk, T.VWhen{a1}} <> [], T.VPair{kk, T.VWhen{a1}} <> []), True{}, hs1),
-            pk(t, hp, zz, ff, M2.wt.more(Bool.and(T.wf.atom(T.VWhen{a1}), T.wf.key(kk, t)), _u => T.wf.go(t,
-                T.WfRows{hp}),
-              hw), Eq.and.right(D1.same.go(T.VPair{kk, T.VWhen{a1}} <> [], T.VPair{kk, T.VWhen{a1}} <> []), M1.selfs(t),
-              hs),
-              Eq.and.right(L1.is_miss(T.get(ff, kk)), cv.fr(ff, D1.canon.keys(t)), hf)))))
-    case T.VPair{+kk, T.VArr{+a1}} <> +t:
-      +hs1 = {Eq.and.left(D1.same.go(T.VPair{kk, T.VArr{a1}} <> [], T.VPair{kk, T.VArr{a1}} <> []), M1.selfs(t),
-        hs) : {D1.same.go(T.VPair{kk, T.VArr{a1}} <> [], T.VPair{kk, T.VArr{a1}} <> [])
-        == True{} : Bool}}
-      Equal.trans(Bool, D1.same.go(T.VPair{kk, T.VArr{a1}} <> List.append(&2, T.Val, D1.canon.keys(t), zz),
-        List.append(&2, T.Val, ff, T.VPair{kk, T.VArr{a1}} <> t)),
-        D1.same.go(T.VPair{kk, T.VArr{a1}} <> List.append(&2, T.Val, D1.canon.keys(t), zz), T.VPair{kk,
-          T.VArr{a1}} <> List.append(&2, T.Val, ff, t)),
-        D1.same.go(zz, List.append(&2, T.Val, ff, rtabs(t))),
-        M1.pick.same(kk, T.VArr{a1}, List.append(&2, T.Val, D1.canon.keys(t), zz), List.append(&2, T.Val, ff,
-            T.VPair{kk,
-          T.VArr{a1}} <> t), T.VPair{kk, T.VArr{a1}} <> List.append(&2, T.Val, ff, t),
-          Equal.trans(D1.Pick, D1.pick(List.append(&2, T.Val, ff, T.VPair{kk, T.VArr{a1}} <> t), kk),
-            D1.Picked{T.VArr{a1}, List.append(&2, T.Val, ff, t)},
-            D1.pick(T.VPair{kk, T.VArr{a1}} <> List.append(&2, T.Val, ff, t), kk),
-            pk.af(ff, kk, T.VArr{a1}, t, Equal.trans(Bool, T.wf.fresh(T.get(ff, kk)), L1.is_miss(T.get(ff, kk)),
-              True{},
-              Equal.sym(Bool, L1.is_miss(T.get(ff, kk)), T.wf.fresh(T.get(ff, kk)), miss.fresh(T.get(ff, kk))),
-              Eq.and.left(L1.is_miss(T.get(ff, kk)), cv.fr(ff, D1.canon.keys(t)), hf))),
-            Equal.sym(D1.Pick, D1.pick(T.VPair{kk, T.VArr{a1}} <> List.append(&2, T.Val, ff, t), kk),
-              D1.Picked{T.VArr{a1}, List.append(&2, T.Val, ff, t)},
-              M1.pick.self(kk, T.VArr{a1}, List.append(&2, T.Val, ff, t))))),
-        Equal.trans(Bool, D1.same.go(T.VPair{kk, T.VArr{a1}} <> List.append(&2, T.Val, D1.canon.keys(t), zz),
-          T.VPair{kk, T.VArr{a1}} <> List.append(&2, T.Val, ff, t)),
-          Bool.and(D1.same.go(T.VPair{kk, T.VArr{a1}} <> [], T.VPair{kk, T.VArr{a1}} <> []),
-            D1.same.go(List.append(&2, T.Val, D1.canon.keys(t), zz), List.append(&2, T.Val, ff, t))),
-          D1.same.go(zz, List.append(&2, T.Val, ff, rtabs(t))),
-          M1.hc.p(kk, T.VArr{a1}, List.append(&2, T.Val, D1.canon.keys(t), zz), List.append(&2, T.Val, ff, t)),
-          Equal.trans(Bool, Bool.and(D1.same.go(T.VPair{kk, T.VArr{a1}} <> [], T.VPair{kk, T.VArr{a1}} <> []),
-            D1.same.go(List.append(&2, T.Val, D1.canon.keys(t), zz),
-            List.append(&2, T.Val, ff, t))), D1.same.go(List.append(&2, T.Val, D1.canon.keys(t), zz),
-              List.append(&2, T.Val, ff, t)),
-            D1.same.go(zz, List.append(&2, T.Val, ff, rtabs(t))),
-            Equal.cong(Bool, Bool, bt => Bool.and(bt, D1.same.go(List.append(&2, T.Val, D1.canon.keys(t), zz),
-              List.append(&2, T.Val, ff, t))),
-              D1.same.go(T.VPair{kk, T.VArr{a1}} <> [], T.VPair{kk, T.VArr{a1}} <> []), True{}, hs1),
-            pk(t, hp, zz, ff, M2.wt.more(T.wf.go(a1, T.WfItems{}), _v => T.wf.go(t, T.WfRows{hp}),
-                M2.wt.more(T.wf.key(kk, t),
-              _u => T.wf.then(T.wf.go(a1, T.WfItems{}), _v => T.wf.go(t, T.WfRows{hp})), hw)),
-              Eq.and.right(D1.same.go(T.VPair{kk, T.VArr{a1}} <> [], T.VPair{kk, T.VArr{a1}} <> []), M1.selfs(t), hs),
-              Eq.and.right(L1.is_miss(T.get(ff, kk)), cv.fr(ff, D1.canon.keys(t)), hf)))))
-    case T.VPair{+kk, T.VInl{+a1}} <> +t:
-      +hs1 = {Eq.and.left(D1.same.go(T.VPair{kk, T.VInl{a1}} <> [], T.VPair{kk, T.VInl{a1}} <> []), M1.selfs(t),
-        hs) : {D1.same.go(T.VPair{kk, T.VInl{a1}} <> [], T.VPair{kk, T.VInl{a1}} <> [])
-        == True{} : Bool}}
-      Equal.trans(Bool, D1.same.go(T.VPair{kk, T.VInl{a1}} <> List.append(&2, T.Val, D1.canon.keys(t), zz),
-        List.append(&2, T.Val, ff, T.VPair{kk, T.VInl{a1}} <> t)),
-        D1.same.go(T.VPair{kk, T.VInl{a1}} <> List.append(&2, T.Val, D1.canon.keys(t), zz), T.VPair{kk,
-          T.VInl{a1}} <> List.append(&2, T.Val, ff, t)),
-        D1.same.go(zz, List.append(&2, T.Val, ff, rtabs(t))),
-        M1.pick.same(kk, T.VInl{a1}, List.append(&2, T.Val, D1.canon.keys(t), zz), List.append(&2, T.Val, ff,
-            T.VPair{kk,
-          T.VInl{a1}} <> t), T.VPair{kk, T.VInl{a1}} <> List.append(&2, T.Val, ff, t),
-          Equal.trans(D1.Pick, D1.pick(List.append(&2, T.Val, ff, T.VPair{kk, T.VInl{a1}} <> t), kk),
-            D1.Picked{T.VInl{a1}, List.append(&2, T.Val, ff, t)},
-            D1.pick(T.VPair{kk, T.VInl{a1}} <> List.append(&2, T.Val, ff, t), kk),
-            pk.af(ff, kk, T.VInl{a1}, t, Equal.trans(Bool, T.wf.fresh(T.get(ff, kk)), L1.is_miss(T.get(ff, kk)),
-              True{},
-              Equal.sym(Bool, L1.is_miss(T.get(ff, kk)), T.wf.fresh(T.get(ff, kk)), miss.fresh(T.get(ff, kk))),
-              Eq.and.left(L1.is_miss(T.get(ff, kk)), cv.fr(ff, D1.canon.keys(t)), hf))),
-            Equal.sym(D1.Pick, D1.pick(T.VPair{kk, T.VInl{a1}} <> List.append(&2, T.Val, ff, t), kk),
-              D1.Picked{T.VInl{a1}, List.append(&2, T.Val, ff, t)},
-              M1.pick.self(kk, T.VInl{a1}, List.append(&2, T.Val, ff, t))))),
-        Equal.trans(Bool, D1.same.go(T.VPair{kk, T.VInl{a1}} <> List.append(&2, T.Val, D1.canon.keys(t), zz),
-          T.VPair{kk, T.VInl{a1}} <> List.append(&2, T.Val, ff, t)),
-          Bool.and(D1.same.go(T.VPair{kk, T.VInl{a1}} <> [], T.VPair{kk, T.VInl{a1}} <> []),
-            D1.same.go(List.append(&2, T.Val, D1.canon.keys(t), zz), List.append(&2, T.Val, ff, t))),
-          D1.same.go(zz, List.append(&2, T.Val, ff, rtabs(t))),
-          M1.hc.p(kk, T.VInl{a1}, List.append(&2, T.Val, D1.canon.keys(t), zz), List.append(&2, T.Val, ff, t)),
-          Equal.trans(Bool, Bool.and(D1.same.go(T.VPair{kk, T.VInl{a1}} <> [], T.VPair{kk, T.VInl{a1}} <> []),
-            D1.same.go(List.append(&2, T.Val, D1.canon.keys(t), zz),
-            List.append(&2, T.Val, ff, t))), D1.same.go(List.append(&2, T.Val, D1.canon.keys(t), zz),
-              List.append(&2, T.Val, ff, t)),
-            D1.same.go(zz, List.append(&2, T.Val, ff, rtabs(t))),
-            Equal.cong(Bool, Bool, bt => Bool.and(bt, D1.same.go(List.append(&2, T.Val, D1.canon.keys(t), zz),
-              List.append(&2, T.Val, ff, t))),
-              D1.same.go(T.VPair{kk, T.VInl{a1}} <> [], T.VPair{kk, T.VInl{a1}} <> []), True{}, hs1),
-            pk(t, hp, zz, ff, M2.wt.more(T.wf.go(a1, T.WfInl{}), _v => T.wf.go(t, T.WfRows{hp}),
-                M2.wt.more(T.wf.key(kk, t),
-              _u => T.wf.then(T.wf.go(a1, T.WfInl{}), _v => T.wf.go(t, T.WfRows{hp})), hw)),
-              Eq.and.right(D1.same.go(T.VPair{kk, T.VInl{a1}} <> [], T.VPair{kk, T.VInl{a1}} <> []), M1.selfs(t), hs),
-              Eq.and.right(L1.is_miss(T.get(ff, kk)), cv.fr(ff, D1.canon.keys(t)), hf)))))
     case T.VPair{+kk, T.VAot{+a1, +a2}} <> +t:
-      Eq.bit.absurd(&2, {D1.same.go(List.append(&2, T.Val, D1.canon.keys(T.VPair{kk, T.VAot{a1, a2}} <> t), zz),
-        List.append(&2, T.Val, ff, T.VPair{kk, T.VAot{a1, a2}} <> t)) == D1.same.go(zz, List.append(&2, T.Val, ff,
-        rtabs(T.VPair{kk, T.VAot{a1, a2}} <> t))) : Bool}, hw)
+      pk.no(T.VPair{kk, T.VAot{a1, a2}} <> t, hp, zz, ff, hw, {==})
     case T.VPair{+kk, T.VPair{+a1, +a2}} <> +t:
-      Eq.bit.absurd(&2, {D1.same.go(List.append(&2, T.Val, D1.canon.keys(T.VPair{kk, T.VPair{a1, a2}} <> t), zz),
-        List.append(&2, T.Val, ff, T.VPair{kk, T.VPair{a1, a2}} <> t)) == D1.same.go(zz, List.append(&2, T.Val, ff,
-        rtabs(T.VPair{kk, T.VPair{a1, a2}} <> t))) : Bool}, hw)
+      pk.no(T.VPair{kk, T.VPair{a1, a2}} <> t, hp, zz, ff, hw, {==})
     case T.VStr{+a1} <> +t:
-      Eq.bit.absurd(&2, {D1.same.go(List.append(&2, T.Val, D1.canon.keys(T.VStr{a1} <> t), zz), List.append(&2,
-        T.Val, ff, T.VStr{a1} <> t)) == D1.same.go(zz, List.append(&2, T.Val, ff, rtabs(T.VStr{a1} <> t))) : Bool},
-        hw)
+      pk.no(T.VStr{a1} <> t, hp, zz, ff, hw, {==})
     case T.VSpan{+a1, +a2} <> +t:
-      Eq.bit.absurd(&2, {D1.same.go(List.append(&2, T.Val, D1.canon.keys(T.VSpan{a1, a2} <> t), zz), List.append(&2,
-        T.Val, ff, T.VSpan{a1, a2} <> t)) == D1.same.go(zz, List.append(&2, T.Val, ff, rtabs(T.VSpan{a1,
-        a2} <> t))) : Bool}, hw)
+      pk.no(T.VSpan{a1, a2} <> t, hp, zz, ff, hw, {==})
     case T.VInt{+a1, +a2} <> +t:
-      Eq.bit.absurd(&2, {D1.same.go(List.append(&2, T.Val, D1.canon.keys(T.VInt{a1, a2} <> t), zz), List.append(&2,
-        T.Val, ff, T.VInt{a1, a2} <> t)) == D1.same.go(zz, List.append(&2, T.Val, ff, rtabs(T.VInt{a1,
-        a2} <> t))) : Bool}, hw)
+      pk.no(T.VInt{a1, a2} <> t, hp, zz, ff, hw, {==})
     case T.VFlo{+a1, +a2} <> +t:
-      Eq.bit.absurd(&2, {D1.same.go(List.append(&2, T.Val, D1.canon.keys(T.VFlo{a1, a2} <> t), zz), List.append(&2,
-        T.Val, ff, T.VFlo{a1, a2} <> t)) == D1.same.go(zz, List.append(&2, T.Val, ff, rtabs(T.VFlo{a1,
-        a2} <> t))) : Bool}, hw)
+      pk.no(T.VFlo{a1, a2} <> t, hp, zz, ff, hw, {==})
     case T.VBool{+a1} <> +t:
-      Eq.bit.absurd(&2, {D1.same.go(List.append(&2, T.Val, D1.canon.keys(T.VBool{a1} <> t), zz), List.append(&2,
-        T.Val, ff, T.VBool{a1} <> t)) == D1.same.go(zz, List.append(&2, T.Val, ff, rtabs(T.VBool{a1} <> t))) : Bool},
-        hw)
+      pk.no(T.VBool{a1} <> t, hp, zz, ff, hw, {==})
     case T.VWhen{+a1} <> +t:
-      Eq.bit.absurd(&2, {D1.same.go(List.append(&2, T.Val, D1.canon.keys(T.VWhen{a1} <> t), zz), List.append(&2,
-        T.Val, ff, T.VWhen{a1} <> t)) == D1.same.go(zz, List.append(&2, T.Val, ff, rtabs(T.VWhen{a1} <> t))) : Bool},
-        hw)
+      pk.no(T.VWhen{a1} <> t, hp, zz, ff, hw, {==})
     case T.VArr{+a1} <> +t:
-      Eq.bit.absurd(&2, {D1.same.go(List.append(&2, T.Val, D1.canon.keys(T.VArr{a1} <> t), zz), List.append(&2,
-        T.Val, ff, T.VArr{a1} <> t)) == D1.same.go(zz, List.append(&2, T.Val, ff, rtabs(T.VArr{a1} <> t))) : Bool},
-        hw)
+      pk.no(T.VArr{a1} <> t, hp, zz, ff, hw, {==})
     case T.VInl{+a1} <> +t:
-      Eq.bit.absurd(&2, {D1.same.go(List.append(&2, T.Val, D1.canon.keys(T.VInl{a1} <> t), zz), List.append(&2,
-        T.Val, ff, T.VInl{a1} <> t)) == D1.same.go(zz, List.append(&2, T.Val, ff, rtabs(T.VInl{a1} <> t))) : Bool},
-        hw)
+      pk.no(T.VInl{a1} <> t, hp, zz, ff, hw, {==})
     case T.VHead{+a1, +a2} <> +t:
-      Eq.bit.absurd(&2, {D1.same.go(List.append(&2, T.Val, D1.canon.keys(T.VHead{a1, a2} <> t), zz), List.append(&2,
-        T.Val, ff, T.VHead{a1, a2} <> t)) == D1.same.go(zz, List.append(&2, T.Val, ff, rtabs(T.VHead{a1,
-        a2} <> t))) : Bool}, hw)
+      pk.no(T.VHead{a1, a2} <> t, hp, zz, ff, hw, {==})
     case T.VAot{+a1, +a2} <> +t:
-      Eq.bit.absurd(&2, {D1.same.go(List.append(&2, T.Val, D1.canon.keys(T.VAot{a1, a2} <> t), zz), List.append(&2,
-        T.Val, ff, T.VAot{a1, a2} <> t)) == D1.same.go(zz, List.append(&2, T.Val, ff, rtabs(T.VAot{a1,
-        a2} <> t))) : Bool}, hw)
+      pk.no(T.VAot{a1, a2} <> t, hp, zz, ff, hw, {==})
     case T.VAots{+a1, +a2} <> +t:
-      Eq.bit.absurd(&2, {D1.same.go(List.append(&2, T.Val, D1.canon.keys(T.VAots{a1, a2} <> t), zz), List.append(&2,
-        T.Val, ff, T.VAots{a1, a2} <> t)) == D1.same.go(zz, List.append(&2, T.Val, ff, rtabs(T.VAots{a1,
-        a2} <> t))) : Bool}, hw)
+      pk.no(T.VAots{a1, a2} <> t, hp, zz, ff, hw, {==})

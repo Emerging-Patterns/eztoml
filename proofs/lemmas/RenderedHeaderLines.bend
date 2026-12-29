@@ -25,10 +25,12 @@ import ./FreshNamesInRows.bend as M5
 import ./HeaderDefinesTables.bend as M6
 import ./HeaderSegmentWalk.bend as M7
 import ./ReorderedTableNames.bend as M8
+import ./RowShapes.bend as M15
 import ./ShortTextBounds.bend as M9
 import ./StringEqualsItself.bend as M10
 import ./TableLookupAfterSet.bend as M11
 import ./ValuePassText.bend as M12
+import ./ValueSelfEquality.bend as M16
 import ./ValueTextReadback.bend as M13
 
 # where a segment starts: right after the bracket, or after a dot
@@ -1971,6 +1973,43 @@ def tp.G(
         PP(T.doc.read(String.append(T.render.pass(ys, "\n", True{}, True{}), rest), T.MScan{M3.dl(D1.tb.set(he, "", r0,
           T.VPair{nn, T.VAots{hp, ee}} <> cs), hs, cur, bk, qk, un, lf, ab)}))
 
+# a list that is not well-formed: nothing is claimed of it
+def tp.no(
+  md: Bool,
+  +ys: List<&2, T.Val>,
+  +hp: String,
+  +r0: List<&2, T.Val>,
+  +he: List<&2, String>,
+  +cs: List<&2, T.Val>,
+  +mm: List<&2, T.Val>,
+  +nn: String,
+  +ee: List<&2, T.Val>,
+  +hs: List<&2, String>,
+  +cur: List<&2, String>,
+  +bk: T.Lex,
+  +qk: T.QKind,
+  +un: U32,
+  +lf: U32,
+  +ab: Bool,
+  +rest: String,
+  -PP: T.Doc -> Type,
+  h0: {T.wf.go(ys, M16.st.at(md, hp)) == False{} : Bool}
+) -> tp.G(md, ys, hp, r0, he, cs, mm, nn, ee, hs, cur, bk, qk, un, lf, ab, rest, PP):
+  match md:
+    case False{}:
+      _ej => hw => M15.tf.no(&1, {D4.short.rows(ys) == True{} : Bool} -> {M5.cv.fr(cs, D2.canon.tabs(ys)) == True{}
+        : Bool} -> {M5.nd(D2.canon.tabs(ys)) == True{} : Bool} ->
+        {D1.own.rows(T.rows.seal(cs)) == D1.own.rows(mm) : List<&2, T.Val>} ->
+        M13.tp.Then(r0, he, List.append(&2, T.Val, mm, D2.canon.tabs(ys)), rest, PP) ->
+        PP(T.doc.read(String.append(T.render.pass(ys, "\n", True{}, True{}), rest), T.MScan{M3.dl(D1.tb.set(he, "", r0,
+          cs), hs, cur, bk, qk, un, lf, ab)})), T.wf.go(ys, T.WfRows{hp}), hw, h0)
+    case True{}:
+      _ep => _em => _sh => hw => M15.tf.no(&1, {D4.short.rows(ys) == True{} : Bool} ->
+        {D1.own.rows(T.rows.seal(ee)) == D1.own.rows(mm) : List<&2, T.Val>} ->
+        tp.ThenE(r0, he, cs, nn, hp, List.append(&2, T.Val, mm, D2.canon.go(ys, D2.CElems{hp})), rest, PP) ->
+        PP(T.doc.read(String.append(T.render.pass(ys, "\n", True{}, True{}), rest), T.MScan{M3.dl(D1.tb.set(he, "", r0,
+          T.VPair{nn, T.VAots{hp, ee}} <> cs), hs, cur, bk, qk, un, lf, ab)})), T.wf.go(ys, T.WfElems{hp}), hw, h0)
+
 # the table pass: each table's header, then its rows as a table's, and each
 # array of tables' elements, each a header then its rows
 def tp(
@@ -2007,6 +2046,49 @@ def tp(
         D1.own.rows(mm), D1.own.rows(List.append(&2, T.Val, mm, [])), ho, Equal.cong(List<&2, T.Val>,
           List<&2, T.Val>, zs => D1.own.rows(zs), mm, List.append(&2, T.Val, mm, []),
         Equal.sym(List<&2, T.Val>, List.append(&2, T.Val, mm, []), mm, M13.va.nil(mm)))))
+    case T.VPair{+kk, T.VStr{+a1}} <> +t False{}:
+      ej => hw => hl => hf => hn => ho => ih => tp(t, False{}, hp, r0, he, cs, mm, nn, ee, hs, cur, bk, qk, un, lf, ab,
+        rest, PP,
+        eo)(ej, M15.rv.more(kk, T.VStr{a1}, t, hp, {==}, hw), Eq.and.right(D1.cv.short1(T.VStr{a1}), D4.short.rows(t),
+        hl), hf, hn, ho, ih)
+    case T.VPair{+kk, T.VSpan{+a1, +a2}} <> +t False{}:
+      ej => hw => hl => hf => hn => ho => ih => tp(t, False{}, hp, r0, he, cs, mm, nn, ee, hs, cur, bk, qk, un, lf, ab,
+        rest, PP,
+        eo)(ej, M15.rv.more(kk, T.VSpan{a1, a2}, t, hp, {==}, hw), Eq.and.right(D1.cv.short1(T.VSpan{a1, a2}),
+          D4.short.rows(t),
+        hl), hf, hn, ho, ih)
+    case T.VPair{+kk, T.VInt{+a1, +a2}} <> +t False{}:
+      ej => hw => hl => hf => hn => ho => ih => tp(t, False{}, hp, r0, he, cs, mm, nn, ee, hs, cur, bk, qk, un, lf, ab,
+        rest, PP,
+        eo)(ej, M15.rv.more(kk, T.VInt{a1, a2}, t, hp, {==}, hw), Eq.and.right(D1.cv.short1(T.VInt{a1, a2}),
+          D4.short.rows(t),
+        hl), hf, hn, ho, ih)
+    case T.VPair{+kk, T.VFlo{+a1, +a2}} <> +t False{}:
+      ej => hw => hl => hf => hn => ho => ih => tp(t, False{}, hp, r0, he, cs, mm, nn, ee, hs, cur, bk, qk, un, lf, ab,
+        rest, PP,
+        eo)(ej, M15.rv.more(kk, T.VFlo{a1, a2}, t, hp, {==}, hw), Eq.and.right(D1.cv.short1(T.VFlo{a1, a2}),
+          D4.short.rows(t),
+        hl), hf, hn, ho, ih)
+    case T.VPair{+kk, T.VBool{+a1}} <> +t False{}:
+      ej => hw => hl => hf => hn => ho => ih => tp(t, False{}, hp, r0, he, cs, mm, nn, ee, hs, cur, bk, qk, un, lf, ab,
+        rest, PP,
+        eo)(ej, M15.rv.more(kk, T.VBool{a1}, t, hp, {==}, hw), Eq.and.right(D1.cv.short1(T.VBool{a1}), D4.short.rows(t),
+        hl), hf, hn, ho, ih)
+    case T.VPair{+kk, T.VWhen{+a1}} <> +t False{}:
+      ej => hw => hl => hf => hn => ho => ih => tp(t, False{}, hp, r0, he, cs, mm, nn, ee, hs, cur, bk, qk, un, lf, ab,
+        rest, PP,
+        eo)(ej, M15.rv.more(kk, T.VWhen{a1}, t, hp, {==}, hw), Eq.and.right(D1.cv.short1(T.VWhen{a1}), D4.short.rows(t),
+        hl), hf, hn, ho, ih)
+    case T.VPair{+kk, T.VArr{+a1}} <> +t False{}:
+      ej => hw => hl => hf => hn => ho => ih => tp(t, False{}, hp, r0, he, cs, mm, nn, ee, hs, cur, bk, qk, un, lf, ab,
+        rest, PP,
+        eo)(ej, M15.rv.more(kk, T.VArr{a1}, t, hp, {==}, hw), Eq.and.right(D1.cv.short1(T.VArr{a1}), D4.short.rows(t),
+        hl), hf, hn, ho, ih)
+    case T.VPair{+kk, T.VInl{+a1}} <> +t False{}:
+      ej => hw => hl => hf => hn => ho => ih => tp(t, False{}, hp, r0, he, cs, mm, nn, ee, hs, cur, bk, qk, un, lf, ab,
+        rest, PP,
+        eo)(ej, M15.rv.more(kk, T.VInl{a1}, t, hp, {==}, hw), Eq.and.right(D1.cv.short1(T.VInl{a1}), D4.short.rows(t),
+        hl), hf, hn, ho, ih)
     case T.VPair{+kk, T.VHead{+p, +r}} <> +t False{}:
       +ej => +hw => +hl => +hf => +hn => +ho => ih =>
         +ha = {M9.wt.ok(Bool.and(T.wf.key(kk, t), T.str.eq(p, T.tree.pre(hp, kk))), _u => T.wf.then(T.wf.go(r,
@@ -2078,396 +2160,6 @@ def tp(
                       List.append(&2, T.Val, mm, [x0]), D2.canon.tabs(t)),
                       List.append(&2, T.Val, mm, x0 <> D2.canon.tabs(t)), M5.va.assoc(mm, [x0],
                         D2.canon.tabs(t)))))))))
-    case T.VPair{+kk, T.VAots{+p, []}} <> +t False{}:
-      _ej => hw => Eq.bit.absurd(&1, {D4.short.rows(T.VPair{kk, T.VAots{p, []}} <> t) == True{} : Bool} -> {M5.cv.fr(cs,
-        D2.canon.tabs(T.VPair{kk, T.VAots{p, []}} <> t)) == True{} : Bool} -> {M5.nd(D2.canon.tabs(T.VPair{kk,
-        T.VAots{p,
-        []}} <> t)) == True{} : Bool} -> {D1.own.rows(T.rows.seal(cs)) == D1.own.rows(mm) : List<&2, T.Val>} ->
-        M13.tp.Then(r0, he, List.append(&2, T.Val, mm, D2.canon.tabs(T.VPair{kk, T.VAots{p, []}} <> t)), rest,
-        PP) -> PP(T.doc.read(String.append(T.render.pass(T.VPair{kk, T.VAots{p, []}} <> t, "\n", True{}, True{}), rest),
-        T.MScan{M3.dl(D1.tb.set(he, "", r0, cs), hs, cur, bk, qk, un, lf, ab)})), hw)
-    case T.VPair{+kk, T.VAots{+p, T.VStr{+a1} <> +et}} <> +t False{}:
-      _ej => hw =>
-        +hin = {M9.wt.more(Bool.and(Bool.not(List.is_empty(&2, T.Val, T.VStr{a1} <> et)), Bool.and(T.wf.key(kk, t),
-          T.str.eq(p,
-          T.tree.pre(hp, kk)))), _u => T.wf.then(T.wf.go(T.VStr{a1} <> et, T.WfElems{p}), _v => T.wf.go(t,
-            T.WfRows{hp})), hw)
-          : {T.wf.then(T.wf.go(T.VStr{a1} <> et, T.WfElems{p}), _v => T.wf.go(t, T.WfRows{hp})) == True{} : Bool}}
-        Eq.bit.absurd(&1, {D4.short.rows(T.VPair{kk, T.VAots{p,
-          T.VStr{a1} <> et}} <> t) == True{} : Bool} -> {M5.cv.fr(cs, D2.canon.tabs(T.VPair{kk, T.VAots{p,
-          T.VStr{a1} <> et}} <> t)) == True{} : Bool} -> {M5.nd(D2.canon.tabs(T.VPair{kk, T.VAots{p,
-          T.VStr{a1} <> et}} <> t)) == True{} : Bool} ->
-          {D1.own.rows(T.rows.seal(cs)) == D1.own.rows(mm) : List<&2, T.Val>} -> M13.tp.Then(r0, he, List.append(&2,
-          T.Val, mm, D2.canon.tabs(T.VPair{kk, T.VAots{p, T.VStr{a1} <> et}} <> t)), rest,
-          PP) -> PP(T.doc.read(String.append(T.render.pass(T.VPair{kk, T.VAots{p, T.VStr{a1} <> et}} <> t, "\n", True{},
-          True{}), rest), T.MScan{M3.dl(D1.tb.set(he, "", r0, cs), hs, cur, bk, qk, un, lf, ab)})),
-          M9.wt.ok(T.wf.go(T.VStr{a1} <> et, T.WfElems{p}), _v => T.wf.go(t, T.WfRows{hp}), hin))
-    case T.VPair{+kk, T.VAots{+p, T.VSpan{+a1, +a2} <> +et}} <> +t False{}:
-      _ej => hw =>
-        +hin = {M9.wt.more(Bool.and(Bool.not(List.is_empty(&2, T.Val, T.VSpan{a1, a2} <> et)), Bool.and(T.wf.key(kk, t),
-          T.str.eq(p,
-          T.tree.pre(hp, kk)))), _u => T.wf.then(T.wf.go(T.VSpan{a1, a2} <> et, T.WfElems{p}), _v => T.wf.go(t,
-            T.WfRows{hp})), hw)
-          : {T.wf.then(T.wf.go(T.VSpan{a1, a2} <> et, T.WfElems{p}), _v => T.wf.go(t, T.WfRows{hp})) == True{} : Bool}}
-        Eq.bit.absurd(&1, {D4.short.rows(T.VPair{kk, T.VAots{p, T.VSpan{a1,
-          a2} <> et}} <> t) == True{} : Bool} -> {M5.cv.fr(cs, D2.canon.tabs(T.VPair{kk, T.VAots{p, T.VSpan{a1,
-          a2} <> et}} <> t)) == True{} : Bool} -> {M5.nd(D2.canon.tabs(T.VPair{kk, T.VAots{p, T.VSpan{a1,
-          a2} <> et}} <> t)) == True{} : Bool} ->
-          {D1.own.rows(T.rows.seal(cs)) == D1.own.rows(mm) : List<&2, T.Val>} -> M13.tp.Then(r0, he, List.append(&2,
-          T.Val, mm, D2.canon.tabs(T.VPair{kk, T.VAots{p, T.VSpan{a1, a2} <> et}} <> t)), rest,
-          PP) -> PP(T.doc.read(String.append(T.render.pass(T.VPair{kk, T.VAots{p, T.VSpan{a1, a2} <> et}} <> t, "\n",
-          True{}, True{}), rest), T.MScan{M3.dl(D1.tb.set(he, "", r0, cs), hs, cur, bk, qk, un, lf, ab)})),
-          M9.wt.ok(T.wf.go(T.VSpan{a1, a2} <> et, T.WfElems{p}), _v => T.wf.go(t, T.WfRows{hp}), hin))
-    case T.VPair{+kk, T.VAots{+p, T.VInt{+a1, +a2} <> +et}} <> +t False{}:
-      _ej => hw =>
-        +hin = {M9.wt.more(Bool.and(Bool.not(List.is_empty(&2, T.Val, T.VInt{a1, a2} <> et)), Bool.and(T.wf.key(kk, t),
-          T.str.eq(p,
-          T.tree.pre(hp, kk)))), _u => T.wf.then(T.wf.go(T.VInt{a1, a2} <> et, T.WfElems{p}), _v => T.wf.go(t,
-            T.WfRows{hp})), hw)
-          : {T.wf.then(T.wf.go(T.VInt{a1, a2} <> et, T.WfElems{p}), _v => T.wf.go(t, T.WfRows{hp})) == True{} : Bool}}
-        Eq.bit.absurd(&1, {D4.short.rows(T.VPair{kk, T.VAots{p, T.VInt{a1,
-          a2} <> et}} <> t) == True{} : Bool} -> {M5.cv.fr(cs, D2.canon.tabs(T.VPair{kk, T.VAots{p, T.VInt{a1,
-          a2} <> et}} <> t)) == True{} : Bool} -> {M5.nd(D2.canon.tabs(T.VPair{kk, T.VAots{p, T.VInt{a1,
-          a2} <> et}} <> t)) == True{} : Bool} ->
-          {D1.own.rows(T.rows.seal(cs)) == D1.own.rows(mm) : List<&2, T.Val>} -> M13.tp.Then(r0, he, List.append(&2,
-          T.Val, mm, D2.canon.tabs(T.VPair{kk, T.VAots{p, T.VInt{a1, a2} <> et}} <> t)), rest,
-          PP) -> PP(T.doc.read(String.append(T.render.pass(T.VPair{kk, T.VAots{p, T.VInt{a1, a2} <> et}} <> t, "\n",
-          True{}, True{}), rest), T.MScan{M3.dl(D1.tb.set(he, "", r0, cs), hs, cur, bk, qk, un, lf, ab)})),
-          M9.wt.ok(T.wf.go(T.VInt{a1, a2} <> et, T.WfElems{p}), _v => T.wf.go(t, T.WfRows{hp}), hin))
-    case T.VPair{+kk, T.VAots{+p, T.VFlo{+a1, +a2} <> +et}} <> +t False{}:
-      _ej => hw =>
-        +hin = {M9.wt.more(Bool.and(Bool.not(List.is_empty(&2, T.Val, T.VFlo{a1, a2} <> et)), Bool.and(T.wf.key(kk, t),
-          T.str.eq(p,
-          T.tree.pre(hp, kk)))), _u => T.wf.then(T.wf.go(T.VFlo{a1, a2} <> et, T.WfElems{p}), _v => T.wf.go(t,
-            T.WfRows{hp})), hw)
-          : {T.wf.then(T.wf.go(T.VFlo{a1, a2} <> et, T.WfElems{p}), _v => T.wf.go(t, T.WfRows{hp})) == True{} : Bool}}
-        Eq.bit.absurd(&1, {D4.short.rows(T.VPair{kk, T.VAots{p, T.VFlo{a1,
-          a2} <> et}} <> t) == True{} : Bool} -> {M5.cv.fr(cs, D2.canon.tabs(T.VPair{kk, T.VAots{p, T.VFlo{a1,
-          a2} <> et}} <> t)) == True{} : Bool} -> {M5.nd(D2.canon.tabs(T.VPair{kk, T.VAots{p, T.VFlo{a1,
-          a2} <> et}} <> t)) == True{} : Bool} ->
-          {D1.own.rows(T.rows.seal(cs)) == D1.own.rows(mm) : List<&2, T.Val>} -> M13.tp.Then(r0, he, List.append(&2,
-          T.Val, mm, D2.canon.tabs(T.VPair{kk, T.VAots{p, T.VFlo{a1, a2} <> et}} <> t)), rest,
-          PP) -> PP(T.doc.read(String.append(T.render.pass(T.VPair{kk, T.VAots{p, T.VFlo{a1, a2} <> et}} <> t, "\n",
-          True{}, True{}), rest), T.MScan{M3.dl(D1.tb.set(he, "", r0, cs), hs, cur, bk, qk, un, lf, ab)})),
-          M9.wt.ok(T.wf.go(T.VFlo{a1, a2} <> et, T.WfElems{p}), _v => T.wf.go(t, T.WfRows{hp}), hin))
-    case T.VPair{+kk, T.VAots{+p, T.VBool{+a1} <> +et}} <> +t False{}:
-      _ej => hw =>
-        +hin = {M9.wt.more(Bool.and(Bool.not(List.is_empty(&2, T.Val, T.VBool{a1} <> et)), Bool.and(T.wf.key(kk, t),
-          T.str.eq(p,
-          T.tree.pre(hp, kk)))), _u => T.wf.then(T.wf.go(T.VBool{a1} <> et, T.WfElems{p}), _v => T.wf.go(t,
-            T.WfRows{hp})), hw)
-          : {T.wf.then(T.wf.go(T.VBool{a1} <> et, T.WfElems{p}), _v => T.wf.go(t, T.WfRows{hp})) == True{} : Bool}}
-        Eq.bit.absurd(&1, {D4.short.rows(T.VPair{kk, T.VAots{p,
-          T.VBool{a1} <> et}} <> t) == True{} : Bool} -> {M5.cv.fr(cs, D2.canon.tabs(T.VPair{kk, T.VAots{p,
-          T.VBool{a1} <> et}} <> t)) == True{} : Bool} -> {M5.nd(D2.canon.tabs(T.VPair{kk, T.VAots{p,
-          T.VBool{a1} <> et}} <> t)) == True{} : Bool} ->
-          {D1.own.rows(T.rows.seal(cs)) == D1.own.rows(mm) : List<&2, T.Val>} -> M13.tp.Then(r0, he, List.append(&2,
-          T.Val, mm, D2.canon.tabs(T.VPair{kk, T.VAots{p, T.VBool{a1} <> et}} <> t)), rest,
-          PP) -> PP(T.doc.read(String.append(T.render.pass(T.VPair{kk, T.VAots{p, T.VBool{a1} <> et}} <> t, "\n",
-          True{}, True{}), rest), T.MScan{M3.dl(D1.tb.set(he, "", r0, cs), hs, cur, bk, qk, un, lf, ab)})),
-          M9.wt.ok(T.wf.go(T.VBool{a1} <> et, T.WfElems{p}), _v => T.wf.go(t, T.WfRows{hp}), hin))
-    case T.VPair{+kk, T.VAots{+p, T.VWhen{+a1} <> +et}} <> +t False{}:
-      _ej => hw =>
-        +hin = {M9.wt.more(Bool.and(Bool.not(List.is_empty(&2, T.Val, T.VWhen{a1} <> et)), Bool.and(T.wf.key(kk, t),
-          T.str.eq(p,
-          T.tree.pre(hp, kk)))), _u => T.wf.then(T.wf.go(T.VWhen{a1} <> et, T.WfElems{p}), _v => T.wf.go(t,
-            T.WfRows{hp})), hw)
-          : {T.wf.then(T.wf.go(T.VWhen{a1} <> et, T.WfElems{p}), _v => T.wf.go(t, T.WfRows{hp})) == True{} : Bool}}
-        Eq.bit.absurd(&1, {D4.short.rows(T.VPair{kk, T.VAots{p,
-          T.VWhen{a1} <> et}} <> t) == True{} : Bool} -> {M5.cv.fr(cs, D2.canon.tabs(T.VPair{kk, T.VAots{p,
-          T.VWhen{a1} <> et}} <> t)) == True{} : Bool} -> {M5.nd(D2.canon.tabs(T.VPair{kk, T.VAots{p,
-          T.VWhen{a1} <> et}} <> t)) == True{} : Bool} ->
-          {D1.own.rows(T.rows.seal(cs)) == D1.own.rows(mm) : List<&2, T.Val>} -> M13.tp.Then(r0, he, List.append(&2,
-          T.Val, mm, D2.canon.tabs(T.VPair{kk, T.VAots{p, T.VWhen{a1} <> et}} <> t)), rest,
-          PP) -> PP(T.doc.read(String.append(T.render.pass(T.VPair{kk, T.VAots{p, T.VWhen{a1} <> et}} <> t, "\n",
-          True{}, True{}), rest), T.MScan{M3.dl(D1.tb.set(he, "", r0, cs), hs, cur, bk, qk, un, lf, ab)})),
-          M9.wt.ok(T.wf.go(T.VWhen{a1} <> et, T.WfElems{p}), _v => T.wf.go(t, T.WfRows{hp}), hin))
-    case T.VPair{+kk, T.VAots{+p, T.VArr{+a1} <> +et}} <> +t False{}:
-      _ej => hw =>
-        +hin = {M9.wt.more(Bool.and(Bool.not(List.is_empty(&2, T.Val, T.VArr{a1} <> et)), Bool.and(T.wf.key(kk, t),
-          T.str.eq(p,
-          T.tree.pre(hp, kk)))), _u => T.wf.then(T.wf.go(T.VArr{a1} <> et, T.WfElems{p}), _v => T.wf.go(t,
-            T.WfRows{hp})), hw)
-          : {T.wf.then(T.wf.go(T.VArr{a1} <> et, T.WfElems{p}), _v => T.wf.go(t, T.WfRows{hp})) == True{} : Bool}}
-        Eq.bit.absurd(&1, {D4.short.rows(T.VPair{kk, T.VAots{p,
-          T.VArr{a1} <> et}} <> t) == True{} : Bool} -> {M5.cv.fr(cs, D2.canon.tabs(T.VPair{kk, T.VAots{p,
-          T.VArr{a1} <> et}} <> t)) == True{} : Bool} -> {M5.nd(D2.canon.tabs(T.VPair{kk, T.VAots{p,
-          T.VArr{a1} <> et}} <> t)) == True{} : Bool} ->
-          {D1.own.rows(T.rows.seal(cs)) == D1.own.rows(mm) : List<&2, T.Val>} -> M13.tp.Then(r0, he, List.append(&2,
-          T.Val, mm, D2.canon.tabs(T.VPair{kk, T.VAots{p, T.VArr{a1} <> et}} <> t)), rest,
-          PP) -> PP(T.doc.read(String.append(T.render.pass(T.VPair{kk, T.VAots{p, T.VArr{a1} <> et}} <> t, "\n", True{},
-          True{}), rest), T.MScan{M3.dl(D1.tb.set(he, "", r0, cs), hs, cur, bk, qk, un, lf, ab)})),
-          M9.wt.ok(T.wf.go(T.VArr{a1} <> et, T.WfElems{p}), _v => T.wf.go(t, T.WfRows{hp}), hin))
-    case T.VPair{+kk, T.VAots{+p, T.VInl{+a1} <> +et}} <> +t False{}:
-      _ej => hw =>
-        +hin = {M9.wt.more(Bool.and(Bool.not(List.is_empty(&2, T.Val, T.VInl{a1} <> et)), Bool.and(T.wf.key(kk, t),
-          T.str.eq(p,
-          T.tree.pre(hp, kk)))), _u => T.wf.then(T.wf.go(T.VInl{a1} <> et, T.WfElems{p}), _v => T.wf.go(t,
-            T.WfRows{hp})), hw)
-          : {T.wf.then(T.wf.go(T.VInl{a1} <> et, T.WfElems{p}), _v => T.wf.go(t, T.WfRows{hp})) == True{} : Bool}}
-        Eq.bit.absurd(&1, {D4.short.rows(T.VPair{kk, T.VAots{p,
-          T.VInl{a1} <> et}} <> t) == True{} : Bool} -> {M5.cv.fr(cs, D2.canon.tabs(T.VPair{kk, T.VAots{p,
-          T.VInl{a1} <> et}} <> t)) == True{} : Bool} -> {M5.nd(D2.canon.tabs(T.VPair{kk, T.VAots{p,
-          T.VInl{a1} <> et}} <> t)) == True{} : Bool} ->
-          {D1.own.rows(T.rows.seal(cs)) == D1.own.rows(mm) : List<&2, T.Val>} -> M13.tp.Then(r0, he, List.append(&2,
-          T.Val, mm, D2.canon.tabs(T.VPair{kk, T.VAots{p, T.VInl{a1} <> et}} <> t)), rest,
-          PP) -> PP(T.doc.read(String.append(T.render.pass(T.VPair{kk, T.VAots{p, T.VInl{a1} <> et}} <> t, "\n", True{},
-          True{}), rest), T.MScan{M3.dl(D1.tb.set(he, "", r0, cs), hs, cur, bk, qk, un, lf, ab)})),
-          M9.wt.ok(T.wf.go(T.VInl{a1} <> et, T.WfElems{p}), _v => T.wf.go(t, T.WfRows{hp}), hin))
-    case T.VPair{+kk, T.VAots{+p, T.VHead{+a1, +a2} <> +et}} <> +t False{}:
-      _ej => hw =>
-        +hin = {M9.wt.more(Bool.and(Bool.not(List.is_empty(&2, T.Val, T.VHead{a1, a2} <> et)), Bool.and(T.wf.key(kk, t),
-          T.str.eq(p,
-          T.tree.pre(hp, kk)))), _u => T.wf.then(T.wf.go(T.VHead{a1, a2} <> et, T.WfElems{p}), _v => T.wf.go(t,
-            T.WfRows{hp})), hw)
-          : {T.wf.then(T.wf.go(T.VHead{a1, a2} <> et, T.WfElems{p}), _v => T.wf.go(t, T.WfRows{hp})) == True{} : Bool}}
-        Eq.bit.absurd(&1, {D4.short.rows(T.VPair{kk, T.VAots{p, T.VHead{a1,
-          a2} <> et}} <> t) == True{} : Bool} -> {M5.cv.fr(cs, D2.canon.tabs(T.VPair{kk, T.VAots{p, T.VHead{a1,
-          a2} <> et}} <> t)) == True{} : Bool} -> {M5.nd(D2.canon.tabs(T.VPair{kk, T.VAots{p, T.VHead{a1,
-          a2} <> et}} <> t)) == True{} : Bool} ->
-          {D1.own.rows(T.rows.seal(cs)) == D1.own.rows(mm) : List<&2, T.Val>} -> M13.tp.Then(r0, he, List.append(&2,
-          T.Val, mm, D2.canon.tabs(T.VPair{kk, T.VAots{p, T.VHead{a1, a2} <> et}} <> t)), rest,
-          PP) -> PP(T.doc.read(String.append(T.render.pass(T.VPair{kk, T.VAots{p, T.VHead{a1, a2} <> et}} <> t, "\n",
-          True{}, True{}), rest), T.MScan{M3.dl(D1.tb.set(he, "", r0, cs), hs, cur, bk, qk, un, lf, ab)})),
-          M9.wt.ok(T.wf.go(T.VHead{a1, a2} <> et, T.WfElems{p}), _v => T.wf.go(t, T.WfRows{hp}), hin))
-    case T.VPair{+kk, T.VAots{+p, T.VAots{+a1, +a2} <> +et}} <> +t False{}:
-      _ej => hw =>
-        +hin = {M9.wt.more(Bool.and(Bool.not(List.is_empty(&2, T.Val, T.VAots{a1, a2} <> et)), Bool.and(T.wf.key(kk, t),
-          T.str.eq(p,
-          T.tree.pre(hp, kk)))), _u => T.wf.then(T.wf.go(T.VAots{a1, a2} <> et, T.WfElems{p}), _v => T.wf.go(t,
-            T.WfRows{hp})), hw)
-          : {T.wf.then(T.wf.go(T.VAots{a1, a2} <> et, T.WfElems{p}), _v => T.wf.go(t, T.WfRows{hp})) == True{} : Bool}}
-        Eq.bit.absurd(&1, {D4.short.rows(T.VPair{kk, T.VAots{p, T.VAots{a1,
-          a2} <> et}} <> t) == True{} : Bool} -> {M5.cv.fr(cs, D2.canon.tabs(T.VPair{kk, T.VAots{p, T.VAots{a1,
-          a2} <> et}} <> t)) == True{} : Bool} -> {M5.nd(D2.canon.tabs(T.VPair{kk, T.VAots{p, T.VAots{a1,
-          a2} <> et}} <> t)) == True{} : Bool} ->
-          {D1.own.rows(T.rows.seal(cs)) == D1.own.rows(mm) : List<&2, T.Val>} -> M13.tp.Then(r0, he, List.append(&2,
-          T.Val, mm, D2.canon.tabs(T.VPair{kk, T.VAots{p, T.VAots{a1, a2} <> et}} <> t)), rest,
-          PP) -> PP(T.doc.read(String.append(T.render.pass(T.VPair{kk, T.VAots{p, T.VAots{a1, a2} <> et}} <> t, "\n",
-          True{}, True{}), rest), T.MScan{M3.dl(D1.tb.set(he, "", r0, cs), hs, cur, bk, qk, un, lf, ab)})),
-          M9.wt.ok(T.wf.go(T.VAots{a1, a2} <> et, T.WfElems{p}), _v => T.wf.go(t, T.WfRows{hp}), hin))
-    case T.VPair{+kk, T.VAots{+p, T.VPair{+a1, T.VStr{+b1}} <> +et}} <> +t False{}:
-      _ej => hw =>
-        +hin = {M9.wt.more(Bool.and(Bool.not(List.is_empty(&2, T.Val, T.VPair{a1, T.VStr{b1}} <> et)),
-          Bool.and(T.wf.key(kk, t), T.str.eq(p,
-          T.tree.pre(hp, kk)))), _u => T.wf.then(T.wf.go(T.VPair{a1, T.VStr{b1}} <> et, T.WfElems{p}), _v => T.wf.go(t,
-            T.WfRows{hp})), hw)
-          : {T.wf.then(T.wf.go(T.VPair{a1, T.VStr{b1}} <> et, T.WfElems{p}), _v => T.wf.go(t,
-            T.WfRows{hp})) == True{} : Bool}}
-        Eq.bit.absurd(&1, {D4.short.rows(T.VPair{kk, T.VAots{p, T.VPair{a1,
-          T.VStr{b1}} <> et}} <> t) == True{} : Bool} -> {M5.cv.fr(cs, D2.canon.tabs(T.VPair{kk, T.VAots{p, T.VPair{a1,
-          T.VStr{b1}} <> et}} <> t)) == True{} : Bool} -> {M5.nd(D2.canon.tabs(T.VPair{kk, T.VAots{p, T.VPair{a1,
-          T.VStr{b1}} <> et}} <> t)) == True{} : Bool} ->
-          {D1.own.rows(T.rows.seal(cs)) == D1.own.rows(mm) : List<&2, T.Val>} -> M13.tp.Then(r0, he, List.append(&2,
-          T.Val, mm, D2.canon.tabs(T.VPair{kk, T.VAots{p, T.VPair{a1, T.VStr{b1}} <> et}} <> t)), rest,
-          PP) -> PP(T.doc.read(String.append(T.render.pass(T.VPair{kk, T.VAots{p, T.VPair{a1, T.VStr{b1}} <> et}} <> t,
-          "\n", True{}, True{}), rest), T.MScan{M3.dl(D1.tb.set(he, "", r0, cs), hs, cur, bk, qk, un, lf, ab)})),
-          M9.wt.ok(T.wf.go(T.VPair{a1, T.VStr{b1}} <> et, T.WfElems{p}), _v => T.wf.go(t, T.WfRows{hp}), hin))
-    case T.VPair{+kk, T.VAots{+p, T.VPair{+a1, T.VSpan{+b1, +b2}} <> +et}} <> +t False{}:
-      _ej => hw =>
-        +hin = {M9.wt.more(Bool.and(Bool.not(List.is_empty(&2, T.Val, T.VPair{a1, T.VSpan{b1, b2}} <> et)),
-          Bool.and(T.wf.key(kk, t), T.str.eq(p,
-          T.tree.pre(hp, kk)))), _u => T.wf.then(T.wf.go(T.VPair{a1, T.VSpan{b1, b2}} <> et, T.WfElems{p}),
-            _v => T.wf.go(t, T.WfRows{hp})), hw)
-          : {T.wf.then(T.wf.go(T.VPair{a1, T.VSpan{b1, b2}} <> et, T.WfElems{p}), _v => T.wf.go(t,
-            T.WfRows{hp})) == True{} : Bool}}
-        Eq.bit.absurd(&1, {D4.short.rows(T.VPair{kk, T.VAots{p, T.VPair{a1, T.VSpan{b1,
-          b2}} <> et}} <> t) == True{} : Bool} -> {M5.cv.fr(cs, D2.canon.tabs(T.VPair{kk, T.VAots{p, T.VPair{a1,
-          T.VSpan{b1, b2}} <> et}} <> t)) == True{} : Bool} -> {M5.nd(D2.canon.tabs(T.VPair{kk, T.VAots{p, T.VPair{a1,
-          T.VSpan{b1,
-          b2}} <> et}} <> t)) == True{} : Bool} ->
-          {D1.own.rows(T.rows.seal(cs)) == D1.own.rows(mm) : List<&2, T.Val>} -> M13.tp.Then(r0, he, List.append(&2,
-          T.Val, mm, D2.canon.tabs(T.VPair{kk, T.VAots{p, T.VPair{a1, T.VSpan{b1, b2}} <> et}} <> t)), rest,
-          PP) -> PP(T.doc.read(String.append(T.render.pass(T.VPair{kk, T.VAots{p, T.VPair{a1, T.VSpan{b1,
-          b2}} <> et}} <> t, "\n", True{}, True{}), rest), T.MScan{M3.dl(D1.tb.set(he, "", r0, cs), hs, cur, bk, qk, un,
-          lf, ab)})), M9.wt.ok(T.wf.go(T.VPair{a1, T.VSpan{b1, b2}} <> et, T.WfElems{p}), _v => T.wf.go(t,
-              T.WfRows{hp}),
-          hin))
-    case T.VPair{+kk, T.VAots{+p, T.VPair{+a1, T.VInt{+b1, +b2}} <> +et}} <> +t False{}:
-      _ej => hw =>
-        +hin = {M9.wt.more(Bool.and(Bool.not(List.is_empty(&2, T.Val, T.VPair{a1, T.VInt{b1, b2}} <> et)),
-          Bool.and(T.wf.key(kk, t), T.str.eq(p,
-          T.tree.pre(hp, kk)))), _u => T.wf.then(T.wf.go(T.VPair{a1, T.VInt{b1, b2}} <> et, T.WfElems{p}),
-            _v => T.wf.go(t, T.WfRows{hp})), hw)
-          : {T.wf.then(T.wf.go(T.VPair{a1, T.VInt{b1, b2}} <> et, T.WfElems{p}), _v => T.wf.go(t,
-            T.WfRows{hp})) == True{} : Bool}}
-        Eq.bit.absurd(&1, {D4.short.rows(T.VPair{kk, T.VAots{p, T.VPair{a1, T.VInt{b1,
-          b2}} <> et}} <> t) == True{} : Bool} -> {M5.cv.fr(cs, D2.canon.tabs(T.VPair{kk, T.VAots{p, T.VPair{a1,
-          T.VInt{b1, b2}} <> et}} <> t)) == True{} : Bool} -> {M5.nd(D2.canon.tabs(T.VPair{kk, T.VAots{p, T.VPair{a1,
-          T.VInt{b1,
-          b2}} <> et}} <> t)) == True{} : Bool} ->
-          {D1.own.rows(T.rows.seal(cs)) == D1.own.rows(mm) : List<&2, T.Val>} -> M13.tp.Then(r0, he, List.append(&2,
-          T.Val, mm, D2.canon.tabs(T.VPair{kk, T.VAots{p, T.VPair{a1, T.VInt{b1, b2}} <> et}} <> t)), rest,
-          PP) -> PP(T.doc.read(String.append(T.render.pass(T.VPair{kk, T.VAots{p, T.VPair{a1, T.VInt{b1,
-          b2}} <> et}} <> t, "\n", True{}, True{}), rest), T.MScan{M3.dl(D1.tb.set(he, "", r0, cs), hs, cur, bk, qk, un,
-          lf, ab)})), M9.wt.ok(T.wf.go(T.VPair{a1, T.VInt{b1, b2}} <> et, T.WfElems{p}), _v => T.wf.go(t, T.WfRows{hp}),
-          hin))
-    case T.VPair{+kk, T.VAots{+p, T.VPair{+a1, T.VFlo{+b1, +b2}} <> +et}} <> +t False{}:
-      _ej => hw =>
-        +hin = {M9.wt.more(Bool.and(Bool.not(List.is_empty(&2, T.Val, T.VPair{a1, T.VFlo{b1, b2}} <> et)),
-          Bool.and(T.wf.key(kk, t), T.str.eq(p,
-          T.tree.pre(hp, kk)))), _u => T.wf.then(T.wf.go(T.VPair{a1, T.VFlo{b1, b2}} <> et, T.WfElems{p}),
-            _v => T.wf.go(t, T.WfRows{hp})), hw)
-          : {T.wf.then(T.wf.go(T.VPair{a1, T.VFlo{b1, b2}} <> et, T.WfElems{p}), _v => T.wf.go(t,
-            T.WfRows{hp})) == True{} : Bool}}
-        Eq.bit.absurd(&1, {D4.short.rows(T.VPair{kk, T.VAots{p, T.VPair{a1, T.VFlo{b1,
-          b2}} <> et}} <> t) == True{} : Bool} -> {M5.cv.fr(cs, D2.canon.tabs(T.VPair{kk, T.VAots{p, T.VPair{a1,
-          T.VFlo{b1, b2}} <> et}} <> t)) == True{} : Bool} -> {M5.nd(D2.canon.tabs(T.VPair{kk, T.VAots{p, T.VPair{a1,
-          T.VFlo{b1,
-          b2}} <> et}} <> t)) == True{} : Bool} ->
-          {D1.own.rows(T.rows.seal(cs)) == D1.own.rows(mm) : List<&2, T.Val>} -> M13.tp.Then(r0, he, List.append(&2,
-          T.Val, mm, D2.canon.tabs(T.VPair{kk, T.VAots{p, T.VPair{a1, T.VFlo{b1, b2}} <> et}} <> t)), rest,
-          PP) -> PP(T.doc.read(String.append(T.render.pass(T.VPair{kk, T.VAots{p, T.VPair{a1, T.VFlo{b1,
-          b2}} <> et}} <> t, "\n", True{}, True{}), rest), T.MScan{M3.dl(D1.tb.set(he, "", r0, cs), hs, cur, bk, qk, un,
-          lf, ab)})), M9.wt.ok(T.wf.go(T.VPair{a1, T.VFlo{b1, b2}} <> et, T.WfElems{p}), _v => T.wf.go(t, T.WfRows{hp}),
-          hin))
-    case T.VPair{+kk, T.VAots{+p, T.VPair{+a1, T.VBool{+b1}} <> +et}} <> +t False{}:
-      _ej => hw =>
-        +hin = {M9.wt.more(Bool.and(Bool.not(List.is_empty(&2, T.Val, T.VPair{a1, T.VBool{b1}} <> et)),
-          Bool.and(T.wf.key(kk, t), T.str.eq(p,
-          T.tree.pre(hp, kk)))), _u => T.wf.then(T.wf.go(T.VPair{a1, T.VBool{b1}} <> et, T.WfElems{p}), _v => T.wf.go(t,
-            T.WfRows{hp})), hw)
-          : {T.wf.then(T.wf.go(T.VPair{a1, T.VBool{b1}} <> et, T.WfElems{p}), _v => T.wf.go(t,
-            T.WfRows{hp})) == True{} : Bool}}
-        Eq.bit.absurd(&1, {D4.short.rows(T.VPair{kk, T.VAots{p, T.VPair{a1,
-          T.VBool{b1}} <> et}} <> t) == True{} : Bool} -> {M5.cv.fr(cs, D2.canon.tabs(T.VPair{kk, T.VAots{p, T.VPair{a1,
-          T.VBool{b1}} <> et}} <> t)) == True{} : Bool} -> {M5.nd(D2.canon.tabs(T.VPair{kk, T.VAots{p, T.VPair{a1,
-          T.VBool{b1}} <> et}} <> t)) == True{} : Bool} ->
-          {D1.own.rows(T.rows.seal(cs)) == D1.own.rows(mm) : List<&2, T.Val>} -> M13.tp.Then(r0, he, List.append(&2,
-          T.Val, mm, D2.canon.tabs(T.VPair{kk, T.VAots{p, T.VPair{a1, T.VBool{b1}} <> et}} <> t)), rest,
-          PP) -> PP(T.doc.read(String.append(T.render.pass(T.VPair{kk, T.VAots{p, T.VPair{a1, T.VBool{b1}} <> et}} <> t,
-          "\n", True{}, True{}), rest), T.MScan{M3.dl(D1.tb.set(he, "", r0, cs), hs, cur, bk, qk, un, lf, ab)})),
-          M9.wt.ok(T.wf.go(T.VPair{a1, T.VBool{b1}} <> et, T.WfElems{p}), _v => T.wf.go(t, T.WfRows{hp}), hin))
-    case T.VPair{+kk, T.VAots{+p, T.VPair{+a1, T.VWhen{+b1}} <> +et}} <> +t False{}:
-      _ej => hw =>
-        +hin = {M9.wt.more(Bool.and(Bool.not(List.is_empty(&2, T.Val, T.VPair{a1, T.VWhen{b1}} <> et)),
-          Bool.and(T.wf.key(kk, t), T.str.eq(p,
-          T.tree.pre(hp, kk)))), _u => T.wf.then(T.wf.go(T.VPair{a1, T.VWhen{b1}} <> et, T.WfElems{p}), _v => T.wf.go(t,
-            T.WfRows{hp})), hw)
-          : {T.wf.then(T.wf.go(T.VPair{a1, T.VWhen{b1}} <> et, T.WfElems{p}), _v => T.wf.go(t,
-            T.WfRows{hp})) == True{} : Bool}}
-        Eq.bit.absurd(&1, {D4.short.rows(T.VPair{kk, T.VAots{p, T.VPair{a1,
-          T.VWhen{b1}} <> et}} <> t) == True{} : Bool} -> {M5.cv.fr(cs, D2.canon.tabs(T.VPair{kk, T.VAots{p, T.VPair{a1,
-          T.VWhen{b1}} <> et}} <> t)) == True{} : Bool} -> {M5.nd(D2.canon.tabs(T.VPair{kk, T.VAots{p, T.VPair{a1,
-          T.VWhen{b1}} <> et}} <> t)) == True{} : Bool} ->
-          {D1.own.rows(T.rows.seal(cs)) == D1.own.rows(mm) : List<&2, T.Val>} -> M13.tp.Then(r0, he, List.append(&2,
-          T.Val, mm, D2.canon.tabs(T.VPair{kk, T.VAots{p, T.VPair{a1, T.VWhen{b1}} <> et}} <> t)), rest,
-          PP) -> PP(T.doc.read(String.append(T.render.pass(T.VPair{kk, T.VAots{p, T.VPair{a1, T.VWhen{b1}} <> et}} <> t,
-          "\n", True{}, True{}), rest), T.MScan{M3.dl(D1.tb.set(he, "", r0, cs), hs, cur, bk, qk, un, lf, ab)})),
-          M9.wt.ok(T.wf.go(T.VPair{a1, T.VWhen{b1}} <> et, T.WfElems{p}), _v => T.wf.go(t, T.WfRows{hp}), hin))
-    case T.VPair{+kk, T.VAots{+p, T.VPair{+a1, T.VArr{+b1}} <> +et}} <> +t False{}:
-      _ej => hw =>
-        +hin = {M9.wt.more(Bool.and(Bool.not(List.is_empty(&2, T.Val, T.VPair{a1, T.VArr{b1}} <> et)),
-          Bool.and(T.wf.key(kk, t), T.str.eq(p,
-          T.tree.pre(hp, kk)))), _u => T.wf.then(T.wf.go(T.VPair{a1, T.VArr{b1}} <> et, T.WfElems{p}), _v => T.wf.go(t,
-            T.WfRows{hp})), hw)
-          : {T.wf.then(T.wf.go(T.VPair{a1, T.VArr{b1}} <> et, T.WfElems{p}), _v => T.wf.go(t,
-            T.WfRows{hp})) == True{} : Bool}}
-        Eq.bit.absurd(&1, {D4.short.rows(T.VPair{kk, T.VAots{p, T.VPair{a1,
-          T.VArr{b1}} <> et}} <> t) == True{} : Bool} -> {M5.cv.fr(cs, D2.canon.tabs(T.VPair{kk, T.VAots{p, T.VPair{a1,
-          T.VArr{b1}} <> et}} <> t)) == True{} : Bool} -> {M5.nd(D2.canon.tabs(T.VPair{kk, T.VAots{p, T.VPair{a1,
-          T.VArr{b1}} <> et}} <> t)) == True{} : Bool} ->
-          {D1.own.rows(T.rows.seal(cs)) == D1.own.rows(mm) : List<&2, T.Val>} -> M13.tp.Then(r0, he, List.append(&2,
-          T.Val, mm, D2.canon.tabs(T.VPair{kk, T.VAots{p, T.VPair{a1, T.VArr{b1}} <> et}} <> t)), rest,
-          PP) -> PP(T.doc.read(String.append(T.render.pass(T.VPair{kk, T.VAots{p, T.VPair{a1, T.VArr{b1}} <> et}} <> t,
-          "\n", True{}, True{}), rest), T.MScan{M3.dl(D1.tb.set(he, "", r0, cs), hs, cur, bk, qk, un, lf, ab)})),
-          M9.wt.ok(T.wf.go(T.VPair{a1, T.VArr{b1}} <> et, T.WfElems{p}), _v => T.wf.go(t, T.WfRows{hp}), hin))
-    case T.VPair{+kk, T.VAots{+p, T.VPair{+a1, T.VInl{+b1}} <> +et}} <> +t False{}:
-      _ej => hw =>
-        +hin = {M9.wt.more(Bool.and(Bool.not(List.is_empty(&2, T.Val, T.VPair{a1, T.VInl{b1}} <> et)),
-          Bool.and(T.wf.key(kk, t), T.str.eq(p,
-          T.tree.pre(hp, kk)))), _u => T.wf.then(T.wf.go(T.VPair{a1, T.VInl{b1}} <> et, T.WfElems{p}), _v => T.wf.go(t,
-            T.WfRows{hp})), hw)
-          : {T.wf.then(T.wf.go(T.VPair{a1, T.VInl{b1}} <> et, T.WfElems{p}), _v => T.wf.go(t,
-            T.WfRows{hp})) == True{} : Bool}}
-        Eq.bit.absurd(&1, {D4.short.rows(T.VPair{kk, T.VAots{p, T.VPair{a1,
-          T.VInl{b1}} <> et}} <> t) == True{} : Bool} -> {M5.cv.fr(cs, D2.canon.tabs(T.VPair{kk, T.VAots{p, T.VPair{a1,
-          T.VInl{b1}} <> et}} <> t)) == True{} : Bool} -> {M5.nd(D2.canon.tabs(T.VPair{kk, T.VAots{p, T.VPair{a1,
-          T.VInl{b1}} <> et}} <> t)) == True{} : Bool} ->
-          {D1.own.rows(T.rows.seal(cs)) == D1.own.rows(mm) : List<&2, T.Val>} -> M13.tp.Then(r0, he, List.append(&2,
-          T.Val, mm, D2.canon.tabs(T.VPair{kk, T.VAots{p, T.VPair{a1, T.VInl{b1}} <> et}} <> t)), rest,
-          PP) -> PP(T.doc.read(String.append(T.render.pass(T.VPair{kk, T.VAots{p, T.VPair{a1, T.VInl{b1}} <> et}} <> t,
-          "\n", True{}, True{}), rest), T.MScan{M3.dl(D1.tb.set(he, "", r0, cs), hs, cur, bk, qk, un, lf, ab)})),
-          M9.wt.ok(T.wf.go(T.VPair{a1, T.VInl{b1}} <> et, T.WfElems{p}), _v => T.wf.go(t, T.WfRows{hp}), hin))
-    case T.VPair{+kk, T.VAots{+p, T.VPair{+a1, T.VHead{+b1, +b2}} <> +et}} <> +t False{}:
-      _ej => hw =>
-        +hin = {M9.wt.more(Bool.and(Bool.not(List.is_empty(&2, T.Val, T.VPair{a1, T.VHead{b1, b2}} <> et)),
-          Bool.and(T.wf.key(kk, t), T.str.eq(p,
-          T.tree.pre(hp, kk)))), _u => T.wf.then(T.wf.go(T.VPair{a1, T.VHead{b1, b2}} <> et, T.WfElems{p}),
-            _v => T.wf.go(t, T.WfRows{hp})), hw)
-          : {T.wf.then(T.wf.go(T.VPair{a1, T.VHead{b1, b2}} <> et, T.WfElems{p}), _v => T.wf.go(t,
-            T.WfRows{hp})) == True{} : Bool}}
-        Eq.bit.absurd(&1, {D4.short.rows(T.VPair{kk, T.VAots{p, T.VPair{a1, T.VHead{b1,
-          b2}} <> et}} <> t) == True{} : Bool} -> {M5.cv.fr(cs, D2.canon.tabs(T.VPair{kk, T.VAots{p, T.VPair{a1,
-          T.VHead{b1, b2}} <> et}} <> t)) == True{} : Bool} -> {M5.nd(D2.canon.tabs(T.VPair{kk, T.VAots{p, T.VPair{a1,
-          T.VHead{b1,
-          b2}} <> et}} <> t)) == True{} : Bool} ->
-          {D1.own.rows(T.rows.seal(cs)) == D1.own.rows(mm) : List<&2, T.Val>} -> M13.tp.Then(r0, he, List.append(&2,
-          T.Val, mm, D2.canon.tabs(T.VPair{kk, T.VAots{p, T.VPair{a1, T.VHead{b1, b2}} <> et}} <> t)), rest,
-          PP) -> PP(T.doc.read(String.append(T.render.pass(T.VPair{kk, T.VAots{p, T.VPair{a1, T.VHead{b1,
-          b2}} <> et}} <> t, "\n", True{}, True{}), rest), T.MScan{M3.dl(D1.tb.set(he, "", r0, cs), hs, cur, bk, qk, un,
-          lf, ab)})), M9.wt.ok(T.wf.go(T.VPair{a1, T.VHead{b1, b2}} <> et, T.WfElems{p}), _v => T.wf.go(t,
-              T.WfRows{hp}),
-          hin))
-    case T.VPair{+kk, T.VAots{+p, T.VPair{+a1, T.VAot{+b1, +b2}} <> +et}} <> +t False{}:
-      _ej => hw =>
-        +hin = {M9.wt.more(Bool.and(Bool.not(List.is_empty(&2, T.Val, T.VPair{a1, T.VAot{b1, b2}} <> et)),
-          Bool.and(T.wf.key(kk, t), T.str.eq(p,
-          T.tree.pre(hp, kk)))), _u => T.wf.then(T.wf.go(T.VPair{a1, T.VAot{b1, b2}} <> et, T.WfElems{p}),
-            _v => T.wf.go(t, T.WfRows{hp})), hw)
-          : {T.wf.then(T.wf.go(T.VPair{a1, T.VAot{b1, b2}} <> et, T.WfElems{p}), _v => T.wf.go(t,
-            T.WfRows{hp})) == True{} : Bool}}
-        Eq.bit.absurd(&1, {D4.short.rows(T.VPair{kk, T.VAots{p, T.VPair{a1, T.VAot{b1,
-          b2}} <> et}} <> t) == True{} : Bool} -> {M5.cv.fr(cs, D2.canon.tabs(T.VPair{kk, T.VAots{p, T.VPair{a1,
-          T.VAot{b1, b2}} <> et}} <> t)) == True{} : Bool} -> {M5.nd(D2.canon.tabs(T.VPair{kk, T.VAots{p, T.VPair{a1,
-          T.VAot{b1,
-          b2}} <> et}} <> t)) == True{} : Bool} ->
-          {D1.own.rows(T.rows.seal(cs)) == D1.own.rows(mm) : List<&2, T.Val>} -> M13.tp.Then(r0, he, List.append(&2,
-          T.Val, mm, D2.canon.tabs(T.VPair{kk, T.VAots{p, T.VPair{a1, T.VAot{b1, b2}} <> et}} <> t)), rest,
-          PP) -> PP(T.doc.read(String.append(T.render.pass(T.VPair{kk, T.VAots{p, T.VPair{a1, T.VAot{b1,
-          b2}} <> et}} <> t, "\n", True{}, True{}), rest), T.MScan{M3.dl(D1.tb.set(he, "", r0, cs), hs, cur, bk, qk, un,
-          lf, ab)})), M9.wt.ok(T.wf.go(T.VPair{a1, T.VAot{b1, b2}} <> et, T.WfElems{p}), _v => T.wf.go(t, T.WfRows{hp}),
-          hin))
-    case T.VPair{+kk, T.VAots{+p, T.VPair{+a1, T.VAots{+b1, +b2}} <> +et}} <> +t False{}:
-      _ej => hw =>
-        +hin = {M9.wt.more(Bool.and(Bool.not(List.is_empty(&2, T.Val, T.VPair{a1, T.VAots{b1, b2}} <> et)),
-          Bool.and(T.wf.key(kk, t), T.str.eq(p,
-          T.tree.pre(hp, kk)))), _u => T.wf.then(T.wf.go(T.VPair{a1, T.VAots{b1, b2}} <> et, T.WfElems{p}),
-            _v => T.wf.go(t, T.WfRows{hp})), hw)
-          : {T.wf.then(T.wf.go(T.VPair{a1, T.VAots{b1, b2}} <> et, T.WfElems{p}), _v => T.wf.go(t,
-            T.WfRows{hp})) == True{} : Bool}}
-        Eq.bit.absurd(&1, {D4.short.rows(T.VPair{kk, T.VAots{p, T.VPair{a1, T.VAots{b1,
-          b2}} <> et}} <> t) == True{} : Bool} -> {M5.cv.fr(cs, D2.canon.tabs(T.VPair{kk, T.VAots{p, T.VPair{a1,
-          T.VAots{b1, b2}} <> et}} <> t)) == True{} : Bool} -> {M5.nd(D2.canon.tabs(T.VPair{kk, T.VAots{p, T.VPair{a1,
-          T.VAots{b1,
-          b2}} <> et}} <> t)) == True{} : Bool} ->
-          {D1.own.rows(T.rows.seal(cs)) == D1.own.rows(mm) : List<&2, T.Val>} -> M13.tp.Then(r0, he, List.append(&2,
-          T.Val, mm, D2.canon.tabs(T.VPair{kk, T.VAots{p, T.VPair{a1, T.VAots{b1, b2}} <> et}} <> t)), rest,
-          PP) -> PP(T.doc.read(String.append(T.render.pass(T.VPair{kk, T.VAots{p, T.VPair{a1, T.VAots{b1,
-          b2}} <> et}} <> t, "\n", True{}, True{}), rest), T.MScan{M3.dl(D1.tb.set(he, "", r0, cs), hs, cur, bk, qk, un,
-          lf, ab)})), M9.wt.ok(T.wf.go(T.VPair{a1, T.VAots{b1, b2}} <> et, T.WfElems{p}), _v => T.wf.go(t,
-              T.WfRows{hp}),
-          hin))
-    case T.VPair{+kk, T.VAots{+p, T.VPair{+a1, T.VPair{+b1, +b2}} <> +et}} <> +t False{}:
-      _ej => hw =>
-        +hin = {M9.wt.more(Bool.and(Bool.not(List.is_empty(&2, T.Val, T.VPair{a1, T.VPair{b1, b2}} <> et)),
-          Bool.and(T.wf.key(kk, t), T.str.eq(p,
-          T.tree.pre(hp, kk)))), _u => T.wf.then(T.wf.go(T.VPair{a1, T.VPair{b1, b2}} <> et, T.WfElems{p}),
-            _v => T.wf.go(t, T.WfRows{hp})), hw)
-          : {T.wf.then(T.wf.go(T.VPair{a1, T.VPair{b1, b2}} <> et, T.WfElems{p}), _v => T.wf.go(t,
-            T.WfRows{hp})) == True{} : Bool}}
-        Eq.bit.absurd(&1, {D4.short.rows(T.VPair{kk, T.VAots{p, T.VPair{a1, T.VPair{b1,
-          b2}} <> et}} <> t) == True{} : Bool} -> {M5.cv.fr(cs, D2.canon.tabs(T.VPair{kk, T.VAots{p, T.VPair{a1,
-          T.VPair{b1, b2}} <> et}} <> t)) == True{} : Bool} -> {M5.nd(D2.canon.tabs(T.VPair{kk, T.VAots{p, T.VPair{a1,
-          T.VPair{b1,
-          b2}} <> et}} <> t)) == True{} : Bool} ->
-          {D1.own.rows(T.rows.seal(cs)) == D1.own.rows(mm) : List<&2, T.Val>} -> M13.tp.Then(r0, he, List.append(&2,
-          T.Val, mm, D2.canon.tabs(T.VPair{kk, T.VAots{p, T.VPair{a1, T.VPair{b1, b2}} <> et}} <> t)), rest,
-          PP) -> PP(T.doc.read(String.append(T.render.pass(T.VPair{kk, T.VAots{p, T.VPair{a1, T.VPair{b1,
-          b2}} <> et}} <> t, "\n", True{}, True{}), rest), T.MScan{M3.dl(D1.tb.set(he, "", r0, cs), hs, cur, bk, qk, un,
-          lf, ab)})), M9.wt.ok(T.wf.go(T.VPair{a1, T.VPair{b1, b2}} <> et, T.WfElems{p}), _v => T.wf.go(t,
-              T.WfRows{hp}),
-          hin))
     case T.VPair{+kk, T.VAots{+p, T.VAot{+q, +r} <> +et}} <> +t False{}:
       +ej => +hw => +hl => +hf => +hn => +ho => ih =>
         +ha = {M9.wt.ok(Bool.and(Bool.not(List.is_empty(&2, T.Val, T.VAot{q, r} <> et)), Bool.and(T.wf.key(kk, t),
@@ -2577,156 +2269,70 @@ def tp(
                         List.append(&2, T.Val, mm, x0 <> D2.canon.tabs(t)), M5.va.assoc(mm, [x0],
                           D2.canon.tabs(t)))))))))
 )
-    case T.VPair{+kk, T.VStr{+a1}} <> +t False{}:
-      ej => hw => hl => hf => hn => ho => ih => tp(t, False{}, hp, r0, he, cs, mm, nn, ee, hs, cur, bk, qk, un, lf, ab,
-        rest,
-        PP, eo)(ej, M9.wt.more(Bool.and(T.wf.atom(T.VStr{a1}), T.wf.key(kk, t)), _u => T.wf.go(t, T.WfRows{hp}), hw),
-        Eq.and.right(D1.cv.short1(T.VStr{a1}), D4.short.rows(t), hl), hf, hn, ho, ih)
-    case T.VPair{+kk, T.VSpan{+a1, +a2}} <> +t False{}:
-      ej => hw => hl => hf => hn => ho => ih => tp(t, False{}, hp, r0, he, cs, mm, nn, ee, hs, cur, bk, qk, un, lf, ab,
-        rest,
-        PP, eo)(ej, M9.wt.more(Bool.and(T.wf.atom(T.VSpan{a1, a2}), T.wf.key(kk, t)), _u => T.wf.go(t, T.WfRows{hp}),
-            hw),
-        Eq.and.right(D1.cv.short1(T.VSpan{a1, a2}), D4.short.rows(t), hl), hf, hn, ho, ih)
-    case T.VPair{+kk, T.VInt{+a1, +a2}} <> +t False{}:
-      ej => hw => hl => hf => hn => ho => ih => tp(t, False{}, hp, r0, he, cs, mm, nn, ee, hs, cur, bk, qk, un, lf, ab,
-        rest,
-        PP, eo)(ej, M9.wt.more(Bool.and(T.wf.atom(T.VInt{a1, a2}), T.wf.key(kk, t)), _u => T.wf.go(t, T.WfRows{hp}),
-            hw),
-        Eq.and.right(D1.cv.short1(T.VInt{a1, a2}), D4.short.rows(t), hl), hf, hn, ho, ih)
-    case T.VPair{+kk, T.VFlo{+a1, +a2}} <> +t False{}:
-      ej => hw => hl => hf => hn => ho => ih => tp(t, False{}, hp, r0, he, cs, mm, nn, ee, hs, cur, bk, qk, un, lf, ab,
-        rest,
-        PP, eo)(ej, M9.wt.more(Bool.and(T.wf.atom(T.VFlo{a1, a2}), T.wf.key(kk, t)), _u => T.wf.go(t, T.WfRows{hp}),
-            hw),
-        Eq.and.right(D1.cv.short1(T.VFlo{a1, a2}), D4.short.rows(t), hl), hf, hn, ho, ih)
-    case T.VPair{+kk, T.VBool{+a1}} <> +t False{}:
-      ej => hw => hl => hf => hn => ho => ih => tp(t, False{}, hp, r0, he, cs, mm, nn, ee, hs, cur, bk, qk, un, lf, ab,
-        rest,
-        PP, eo)(ej, M9.wt.more(Bool.and(T.wf.atom(T.VBool{a1}), T.wf.key(kk, t)), _u => T.wf.go(t, T.WfRows{hp}), hw),
-        Eq.and.right(D1.cv.short1(T.VBool{a1}), D4.short.rows(t), hl), hf, hn, ho, ih)
-    case T.VPair{+kk, T.VWhen{+a1}} <> +t False{}:
-      ej => hw => hl => hf => hn => ho => ih => tp(t, False{}, hp, r0, he, cs, mm, nn, ee, hs, cur, bk, qk, un, lf, ab,
-        rest,
-        PP, eo)(ej, M9.wt.more(Bool.and(T.wf.atom(T.VWhen{a1}), T.wf.key(kk, t)), _u => T.wf.go(t, T.WfRows{hp}), hw),
-        Eq.and.right(D1.cv.short1(T.VWhen{a1}), D4.short.rows(t), hl), hf, hn, ho, ih)
-    case T.VPair{+kk, T.VArr{+a1}} <> +t False{}:
-      ej => hw => hl => hf => hn => ho => ih => tp(t, False{}, hp, r0, he, cs, mm, nn, ee, hs, cur, bk, qk, un, lf, ab,
-        rest,
-        PP, eo)(ej, M9.wt.more(T.wf.go(a1, T.WfItems{}), _v => T.wf.go(t, T.WfRows{hp}), M9.wt.more(T.wf.key(kk, t),
-        _u => T.wf.then(T.wf.go(a1, T.WfItems{}), _v => T.wf.go(t, T.WfRows{hp})), hw)),
-        Eq.and.right(D1.cv.short1(T.VArr{a1}), D4.short.rows(t), hl), hf, hn, ho, ih)
-    case T.VPair{+kk, T.VInl{+a1}} <> +t False{}:
-      ej => hw => hl => hf => hn => ho => ih => tp(t, False{}, hp, r0, he, cs, mm, nn, ee, hs, cur, bk, qk, un, lf, ab,
-        rest,
-        PP, eo)(ej, M9.wt.more(T.wf.go(a1, T.WfInl{}), _v => T.wf.go(t, T.WfRows{hp}), M9.wt.more(T.wf.key(kk, t),
-        _u => T.wf.then(T.wf.go(a1, T.WfInl{}), _v => T.wf.go(t, T.WfRows{hp})), hw)),
-        Eq.and.right(D1.cv.short1(T.VInl{a1}), D4.short.rows(t), hl), hf, hn, ho, ih)
+    case T.VPair{+kk, T.VAots{+p, []}} <> +t False{}:
+      tp.no(False{}, T.VPair{kk, T.VAots{p, []}} <> t, hp, r0, he, cs, mm, nn, ee, hs, cur, bk, qk, un, lf, ab, rest,
+        PP, {==})
+    case T.VPair{+kk, T.VAots{+p, T.VStr{+a1} <> +et}} <> +t False{}:
+      tp.no(False{}, T.VPair{kk, T.VAots{p, T.VStr{a1} <> et}} <> t, hp, r0, he, cs, mm, nn, ee, hs, cur, bk, qk, un,
+        lf, ab, rest, PP, M15.aots.no(kk, p, T.VStr{a1}, et, t, hp, {==}))
+    case T.VPair{+kk, T.VAots{+p, T.VSpan{+a1, +a2} <> +et}} <> +t False{}:
+      tp.no(False{}, T.VPair{kk, T.VAots{p, T.VSpan{a1, a2} <> et}} <> t, hp, r0, he, cs, mm, nn, ee, hs, cur, bk, qk,
+        un, lf, ab, rest, PP, M15.aots.no(kk, p, T.VSpan{a1, a2}, et, t, hp, {==}))
+    case T.VPair{+kk, T.VAots{+p, T.VInt{+a1, +a2} <> +et}} <> +t False{}:
+      tp.no(False{}, T.VPair{kk, T.VAots{p, T.VInt{a1, a2} <> et}} <> t, hp, r0, he, cs, mm, nn, ee, hs, cur, bk, qk,
+        un, lf, ab, rest, PP, M15.aots.no(kk, p, T.VInt{a1, a2}, et, t, hp, {==}))
+    case T.VPair{+kk, T.VAots{+p, T.VFlo{+a1, +a2} <> +et}} <> +t False{}:
+      tp.no(False{}, T.VPair{kk, T.VAots{p, T.VFlo{a1, a2} <> et}} <> t, hp, r0, he, cs, mm, nn, ee, hs, cur, bk, qk,
+        un, lf, ab, rest, PP, M15.aots.no(kk, p, T.VFlo{a1, a2}, et, t, hp, {==}))
+    case T.VPair{+kk, T.VAots{+p, T.VBool{+a1} <> +et}} <> +t False{}:
+      tp.no(False{}, T.VPair{kk, T.VAots{p, T.VBool{a1} <> et}} <> t, hp, r0, he, cs, mm, nn, ee, hs, cur, bk, qk, un,
+        lf, ab, rest, PP, M15.aots.no(kk, p, T.VBool{a1}, et, t, hp, {==}))
+    case T.VPair{+kk, T.VAots{+p, T.VWhen{+a1} <> +et}} <> +t False{}:
+      tp.no(False{}, T.VPair{kk, T.VAots{p, T.VWhen{a1} <> et}} <> t, hp, r0, he, cs, mm, nn, ee, hs, cur, bk, qk, un,
+        lf, ab, rest, PP, M15.aots.no(kk, p, T.VWhen{a1}, et, t, hp, {==}))
+    case T.VPair{+kk, T.VAots{+p, T.VArr{+a1} <> +et}} <> +t False{}:
+      tp.no(False{}, T.VPair{kk, T.VAots{p, T.VArr{a1} <> et}} <> t, hp, r0, he, cs, mm, nn, ee, hs, cur, bk, qk, un,
+        lf, ab, rest, PP, M15.aots.no(kk, p, T.VArr{a1}, et, t, hp, {==}))
+    case T.VPair{+kk, T.VAots{+p, T.VInl{+a1} <> +et}} <> +t False{}:
+      tp.no(False{}, T.VPair{kk, T.VAots{p, T.VInl{a1} <> et}} <> t, hp, r0, he, cs, mm, nn, ee, hs, cur, bk, qk, un,
+        lf, ab, rest, PP, M15.aots.no(kk, p, T.VInl{a1}, et, t, hp, {==}))
+    case T.VPair{+kk, T.VAots{+p, T.VHead{+a1, +a2} <> +et}} <> +t False{}:
+      tp.no(False{}, T.VPair{kk, T.VAots{p, T.VHead{a1, a2} <> et}} <> t, hp, r0, he, cs, mm, nn, ee, hs, cur, bk, qk,
+        un, lf, ab, rest, PP, M15.aots.no(kk, p, T.VHead{a1, a2}, et, t, hp, {==}))
+    case T.VPair{+kk, T.VAots{+p, T.VAots{+a1, +a2} <> +et}} <> +t False{}:
+      tp.no(False{}, T.VPair{kk, T.VAots{p, T.VAots{a1, a2} <> et}} <> t, hp, r0, he, cs, mm, nn, ee, hs, cur, bk, qk,
+        un, lf, ab, rest, PP, M15.aots.no(kk, p, T.VAots{a1, a2}, et, t, hp, {==}))
+    case T.VPair{+kk, T.VAots{+p, T.VPair{+a1, +a2} <> +et}} <> +t False{}:
+      tp.no(False{}, T.VPair{kk, T.VAots{p, T.VPair{a1, a2} <> et}} <> t, hp, r0, he, cs, mm, nn, ee, hs, cur, bk, qk,
+        un, lf, ab, rest, PP, M15.aots.no(kk, p, T.VPair{a1, a2}, et, t, hp, {==}))
     case T.VPair{+kk, T.VAot{+a1, +a2}} <> +t False{}:
-      _ej => hw => Eq.bit.absurd(&1, {D4.short.rows(T.VPair{kk, T.VAot{a1, a2}} <> t) == True{} : Bool} -> {M5.cv.fr(cs,
-        D2.canon.tabs(T.VPair{kk, T.VAot{a1, a2}} <> t))
-        == True{} : Bool} -> {M5.nd(D2.canon.tabs(T.VPair{kk, T.VAot{a1,
-          a2}} <> t)) == True{} : Bool} -> {D1.own.rows(T.rows.seal(cs)) == D1.own.rows(mm) : List<&2, T.Val>} ->
-        M13.tp.Then(r0, he, List.append(&2, T.Val, mm, D2.canon.tabs(T.VPair{kk, T.VAot{a1, a2}} <> t)), rest,
-          PP) -> PP(T.doc.read(String.append(T.render.pass(T.VPair{kk, T.VAot{a1, a2}} <> t, "\n", True{}, True{}),
-          rest), T.MScan{M3.dl(D1.tb.set(he, "", r0, cs), hs, cur, bk, qk, un, lf, ab)})), hw)
+      tp.no(False{}, T.VPair{kk, T.VAot{a1, a2}} <> t, hp, r0, he, cs, mm, nn, ee, hs, cur, bk, qk, un, lf, ab, rest,
+        PP, {==})
     case T.VPair{+kk, T.VPair{+a1, +a2}} <> +t False{}:
-      _ej => hw => Eq.bit.absurd(&1, {D4.short.rows(T.VPair{kk, T.VPair{a1,
-          a2}} <> t) == True{} : Bool} -> {M5.cv.fr(cs,
-        D2.canon.tabs(T.VPair{kk, T.VPair{a1, a2}} <> t))
-        == True{} : Bool} -> {M5.nd(D2.canon.tabs(T.VPair{kk, T.VPair{a1,
-          a2}} <> t)) == True{} : Bool} -> {D1.own.rows(T.rows.seal(cs)) == D1.own.rows(mm) : List<&2, T.Val>} ->
-        M13.tp.Then(r0, he, List.append(&2, T.Val, mm, D2.canon.tabs(T.VPair{kk, T.VPair{a1, a2}} <> t)), rest,
-          PP) -> PP(T.doc.read(String.append(T.render.pass(T.VPair{kk, T.VPair{a1, a2}} <> t, "\n", True{}, True{}),
-          rest), T.MScan{M3.dl(D1.tb.set(he, "", r0, cs), hs, cur, bk, qk, un, lf, ab)})), hw)
+      tp.no(False{}, T.VPair{kk, T.VPair{a1, a2}} <> t, hp, r0, he, cs, mm, nn, ee, hs, cur, bk, qk, un, lf, ab, rest,
+        PP, {==})
     case T.VStr{+a1} <> +t False{}:
-      _ej => hw => Eq.bit.absurd(&1, {D4.short.rows(T.VStr{a1} <> t) == True{} : Bool} -> {M5.cv.fr(cs,
-        D2.canon.tabs(T.VStr{a1} <> t))
-        == True{} : Bool} -> {M5.nd(D2.canon.tabs(T.VStr{a1} <> t)) == True{} : Bool} ->
-          {D1.own.rows(T.rows.seal(cs)) == D1.own.rows(mm) : List<&2, T.Val>} ->
-        M13.tp.Then(r0, he, List.append(&2, T.Val, mm, D2.canon.tabs(T.VStr{a1} <> t)), rest,
-          PP) -> PP(T.doc.read(String.append(T.render.pass(T.VStr{a1} <> t, "\n", True{}, True{}), rest),
-          T.MScan{M3.dl(D1.tb.set(he, "", r0, cs), hs, cur, bk, qk, un, lf, ab)})), hw)
+      tp.no(False{}, T.VStr{a1} <> t, hp, r0, he, cs, mm, nn, ee, hs, cur, bk, qk, un, lf, ab, rest, PP, {==})
     case T.VSpan{+a1, +a2} <> +t False{}:
-      _ej => hw => Eq.bit.absurd(&1, {D4.short.rows(T.VSpan{a1, a2} <> t) == True{} : Bool} -> {M5.cv.fr(cs,
-        D2.canon.tabs(T.VSpan{a1, a2} <> t))
-        == True{} : Bool} -> {M5.nd(D2.canon.tabs(T.VSpan{a1,
-          a2} <> t)) == True{} : Bool} -> {D1.own.rows(T.rows.seal(cs)) == D1.own.rows(mm) : List<&2, T.Val>} ->
-        M13.tp.Then(r0, he, List.append(&2, T.Val, mm, D2.canon.tabs(T.VSpan{a1, a2} <> t)), rest,
-          PP) -> PP(T.doc.read(String.append(T.render.pass(T.VSpan{a1, a2} <> t, "\n", True{}, True{}), rest),
-          T.MScan{M3.dl(D1.tb.set(he, "", r0, cs), hs, cur, bk, qk, un, lf, ab)})), hw)
+      tp.no(False{}, T.VSpan{a1, a2} <> t, hp, r0, he, cs, mm, nn, ee, hs, cur, bk, qk, un, lf, ab, rest, PP, {==})
     case T.VInt{+a1, +a2} <> +t False{}:
-      _ej => hw => Eq.bit.absurd(&1, {D4.short.rows(T.VInt{a1, a2} <> t) == True{} : Bool} -> {M5.cv.fr(cs,
-        D2.canon.tabs(T.VInt{a1, a2} <> t))
-        == True{} : Bool} -> {M5.nd(D2.canon.tabs(T.VInt{a1,
-          a2} <> t)) == True{} : Bool} -> {D1.own.rows(T.rows.seal(cs)) == D1.own.rows(mm) : List<&2, T.Val>} ->
-        M13.tp.Then(r0, he, List.append(&2, T.Val, mm, D2.canon.tabs(T.VInt{a1, a2} <> t)), rest,
-          PP) -> PP(T.doc.read(String.append(T.render.pass(T.VInt{a1, a2} <> t, "\n", True{}, True{}), rest),
-          T.MScan{M3.dl(D1.tb.set(he, "", r0, cs), hs, cur, bk, qk, un, lf, ab)})), hw)
+      tp.no(False{}, T.VInt{a1, a2} <> t, hp, r0, he, cs, mm, nn, ee, hs, cur, bk, qk, un, lf, ab, rest, PP, {==})
     case T.VFlo{+a1, +a2} <> +t False{}:
-      _ej => hw => Eq.bit.absurd(&1, {D4.short.rows(T.VFlo{a1, a2} <> t) == True{} : Bool} -> {M5.cv.fr(cs,
-        D2.canon.tabs(T.VFlo{a1, a2} <> t))
-        == True{} : Bool} -> {M5.nd(D2.canon.tabs(T.VFlo{a1,
-          a2} <> t)) == True{} : Bool} -> {D1.own.rows(T.rows.seal(cs)) == D1.own.rows(mm) : List<&2, T.Val>} ->
-        M13.tp.Then(r0, he, List.append(&2, T.Val, mm, D2.canon.tabs(T.VFlo{a1, a2} <> t)), rest,
-          PP) -> PP(T.doc.read(String.append(T.render.pass(T.VFlo{a1, a2} <> t, "\n", True{}, True{}), rest),
-          T.MScan{M3.dl(D1.tb.set(he, "", r0, cs), hs, cur, bk, qk, un, lf, ab)})), hw)
+      tp.no(False{}, T.VFlo{a1, a2} <> t, hp, r0, he, cs, mm, nn, ee, hs, cur, bk, qk, un, lf, ab, rest, PP, {==})
     case T.VBool{+a1} <> +t False{}:
-      _ej => hw => Eq.bit.absurd(&1, {D4.short.rows(T.VBool{a1} <> t) == True{} : Bool} -> {M5.cv.fr(cs,
-        D2.canon.tabs(T.VBool{a1} <> t))
-        == True{} : Bool} -> {M5.nd(D2.canon.tabs(T.VBool{a1} <> t)) == True{} : Bool} ->
-          {D1.own.rows(T.rows.seal(cs)) == D1.own.rows(mm) : List<&2, T.Val>} ->
-        M13.tp.Then(r0, he, List.append(&2, T.Val, mm, D2.canon.tabs(T.VBool{a1} <> t)), rest,
-          PP) -> PP(T.doc.read(String.append(T.render.pass(T.VBool{a1} <> t, "\n", True{}, True{}), rest),
-          T.MScan{M3.dl(D1.tb.set(he, "", r0, cs), hs, cur, bk, qk, un, lf, ab)})), hw)
+      tp.no(False{}, T.VBool{a1} <> t, hp, r0, he, cs, mm, nn, ee, hs, cur, bk, qk, un, lf, ab, rest, PP, {==})
     case T.VWhen{+a1} <> +t False{}:
-      _ej => hw => Eq.bit.absurd(&1, {D4.short.rows(T.VWhen{a1} <> t) == True{} : Bool} -> {M5.cv.fr(cs,
-        D2.canon.tabs(T.VWhen{a1} <> t))
-        == True{} : Bool} -> {M5.nd(D2.canon.tabs(T.VWhen{a1} <> t)) == True{} : Bool} ->
-          {D1.own.rows(T.rows.seal(cs)) == D1.own.rows(mm) : List<&2, T.Val>} ->
-        M13.tp.Then(r0, he, List.append(&2, T.Val, mm, D2.canon.tabs(T.VWhen{a1} <> t)), rest,
-          PP) -> PP(T.doc.read(String.append(T.render.pass(T.VWhen{a1} <> t, "\n", True{}, True{}), rest),
-          T.MScan{M3.dl(D1.tb.set(he, "", r0, cs), hs, cur, bk, qk, un, lf, ab)})), hw)
+      tp.no(False{}, T.VWhen{a1} <> t, hp, r0, he, cs, mm, nn, ee, hs, cur, bk, qk, un, lf, ab, rest, PP, {==})
     case T.VArr{+a1} <> +t False{}:
-      _ej => hw => Eq.bit.absurd(&1, {D4.short.rows(T.VArr{a1} <> t) == True{} : Bool} -> {M5.cv.fr(cs,
-        D2.canon.tabs(T.VArr{a1} <> t))
-        == True{} : Bool} -> {M5.nd(D2.canon.tabs(T.VArr{a1} <> t)) == True{} : Bool} ->
-          {D1.own.rows(T.rows.seal(cs)) == D1.own.rows(mm) : List<&2, T.Val>} ->
-        M13.tp.Then(r0, he, List.append(&2, T.Val, mm, D2.canon.tabs(T.VArr{a1} <> t)), rest,
-          PP) -> PP(T.doc.read(String.append(T.render.pass(T.VArr{a1} <> t, "\n", True{}, True{}), rest),
-          T.MScan{M3.dl(D1.tb.set(he, "", r0, cs), hs, cur, bk, qk, un, lf, ab)})), hw)
+      tp.no(False{}, T.VArr{a1} <> t, hp, r0, he, cs, mm, nn, ee, hs, cur, bk, qk, un, lf, ab, rest, PP, {==})
     case T.VInl{+a1} <> +t False{}:
-      _ej => hw => Eq.bit.absurd(&1, {D4.short.rows(T.VInl{a1} <> t) == True{} : Bool} -> {M5.cv.fr(cs,
-        D2.canon.tabs(T.VInl{a1} <> t))
-        == True{} : Bool} -> {M5.nd(D2.canon.tabs(T.VInl{a1} <> t)) == True{} : Bool} ->
-          {D1.own.rows(T.rows.seal(cs)) == D1.own.rows(mm) : List<&2, T.Val>} ->
-        M13.tp.Then(r0, he, List.append(&2, T.Val, mm, D2.canon.tabs(T.VInl{a1} <> t)), rest,
-          PP) -> PP(T.doc.read(String.append(T.render.pass(T.VInl{a1} <> t, "\n", True{}, True{}), rest),
-          T.MScan{M3.dl(D1.tb.set(he, "", r0, cs), hs, cur, bk, qk, un, lf, ab)})), hw)
+      tp.no(False{}, T.VInl{a1} <> t, hp, r0, he, cs, mm, nn, ee, hs, cur, bk, qk, un, lf, ab, rest, PP, {==})
     case T.VHead{+a1, +a2} <> +t False{}:
-      _ej => hw => Eq.bit.absurd(&1, {D4.short.rows(T.VHead{a1, a2} <> t) == True{} : Bool} -> {M5.cv.fr(cs,
-        D2.canon.tabs(T.VHead{a1, a2} <> t))
-        == True{} : Bool} -> {M5.nd(D2.canon.tabs(T.VHead{a1,
-          a2} <> t)) == True{} : Bool} -> {D1.own.rows(T.rows.seal(cs)) == D1.own.rows(mm) : List<&2, T.Val>} ->
-        M13.tp.Then(r0, he, List.append(&2, T.Val, mm, D2.canon.tabs(T.VHead{a1, a2} <> t)), rest,
-          PP) -> PP(T.doc.read(String.append(T.render.pass(T.VHead{a1, a2} <> t, "\n", True{}, True{}), rest),
-          T.MScan{M3.dl(D1.tb.set(he, "", r0, cs), hs, cur, bk, qk, un, lf, ab)})), hw)
+      tp.no(False{}, T.VHead{a1, a2} <> t, hp, r0, he, cs, mm, nn, ee, hs, cur, bk, qk, un, lf, ab, rest, PP, {==})
     case T.VAot{+a1, +a2} <> +t False{}:
-      _ej => hw => Eq.bit.absurd(&1, {D4.short.rows(T.VAot{a1, a2} <> t) == True{} : Bool} -> {M5.cv.fr(cs,
-        D2.canon.tabs(T.VAot{a1, a2} <> t))
-        == True{} : Bool} -> {M5.nd(D2.canon.tabs(T.VAot{a1,
-          a2} <> t)) == True{} : Bool} -> {D1.own.rows(T.rows.seal(cs)) == D1.own.rows(mm) : List<&2, T.Val>} ->
-        M13.tp.Then(r0, he, List.append(&2, T.Val, mm, D2.canon.tabs(T.VAot{a1, a2} <> t)), rest,
-          PP) -> PP(T.doc.read(String.append(T.render.pass(T.VAot{a1, a2} <> t, "\n", True{}, True{}), rest),
-          T.MScan{M3.dl(D1.tb.set(he, "", r0, cs), hs, cur, bk, qk, un, lf, ab)})), hw)
+      tp.no(False{}, T.VAot{a1, a2} <> t, hp, r0, he, cs, mm, nn, ee, hs, cur, bk, qk, un, lf, ab, rest, PP, {==})
     case T.VAots{+a1, +a2} <> +t False{}:
-      _ej => hw => Eq.bit.absurd(&1, {D4.short.rows(T.VAots{a1, a2} <> t) == True{} : Bool} -> {M5.cv.fr(cs,
-        D2.canon.tabs(T.VAots{a1, a2} <> t))
-        == True{} : Bool} -> {M5.nd(D2.canon.tabs(T.VAots{a1,
-          a2} <> t)) == True{} : Bool} -> {D1.own.rows(T.rows.seal(cs)) == D1.own.rows(mm) : List<&2, T.Val>} ->
-        M13.tp.Then(r0, he, List.append(&2, T.Val, mm, D2.canon.tabs(T.VAots{a1, a2} <> t)), rest,
-          PP) -> PP(T.doc.read(String.append(T.render.pass(T.VAots{a1, a2} <> t, "\n", True{}, True{}), rest),
-          T.MScan{M3.dl(D1.tb.set(he, "", r0, cs), hs, cur, bk, qk, un, lf, ab)})), hw)
+      tp.no(False{}, T.VAots{a1, a2} <> t, hp, r0, he, cs, mm, nn, ee, hs, cur, bk, qk, un, lf, ab, rest, PP, {==})
     case T.VAot{+q, +r} <> +t True{}:
       +ep => +em => +shp => +hw => +hl => +ho => ih =>
         +h1 = {M9.wt.more(T.str.eq(q, hp), _u => T.wf.then(T.wf.go(r, T.WfRows{q}), _v => T.wf.go(t, T.WfElems{hp})),
@@ -2792,153 +2398,58 @@ def tp(
                         D2.canon.go(t,
                       D2.CElems{hp})))))))))
     case T.VStr{+a1} <> +t True{}:
-      _ep => _em => _sh => hw => Eq.bit.absurd(&1, {D4.short.rows(T.VStr{a1} <> t) == True{} : Bool} ->
-        {D1.own.rows(T.rows.seal(ee)) == D1.own.rows(mm) : List<&2, T.Val>} -> tp.ThenE(r0, he, cs, nn, hp,
-          List.append(&2, T.Val, mm, D2.canon.go(T.VStr{a1} <> t, D2.CElems{hp})),
-        rest, PP) -> PP(T.doc.read(String.append(T.render.pass(T.VStr{a1} <> t, "\n", True{}, True{}), rest),
-          T.MScan{M3.dl(D1.tb.set(he, "", r0, T.VPair{nn, T.VAots{hp, ee}} <> cs), hs, cur, bk, qk, un, lf, ab)})), hw)
+      tp.no(True{}, T.VStr{a1} <> t, hp, r0, he, cs, mm, nn, ee, hs, cur, bk, qk, un, lf, ab, rest, PP, {==})
     case T.VSpan{+a1, +a2} <> +t True{}:
-      _ep => _em => _sh => hw => Eq.bit.absurd(&1, {D4.short.rows(T.VSpan{a1, a2} <> t) == True{} : Bool} ->
-        {D1.own.rows(T.rows.seal(ee)) == D1.own.rows(mm) : List<&2, T.Val>} -> tp.ThenE(r0, he, cs, nn, hp,
-          List.append(&2, T.Val, mm, D2.canon.go(T.VSpan{a1, a2} <> t, D2.CElems{hp})),
-        rest, PP) -> PP(T.doc.read(String.append(T.render.pass(T.VSpan{a1, a2} <> t, "\n", True{}, True{}), rest),
-          T.MScan{M3.dl(D1.tb.set(he, "", r0, T.VPair{nn, T.VAots{hp, ee}} <> cs), hs, cur, bk, qk, un, lf, ab)})), hw)
+      tp.no(True{}, T.VSpan{a1, a2} <> t, hp, r0, he, cs, mm, nn, ee, hs, cur, bk, qk, un, lf, ab, rest, PP, {==})
     case T.VInt{+a1, +a2} <> +t True{}:
-      _ep => _em => _sh => hw => Eq.bit.absurd(&1, {D4.short.rows(T.VInt{a1, a2} <> t) == True{} : Bool} ->
-        {D1.own.rows(T.rows.seal(ee)) == D1.own.rows(mm) : List<&2, T.Val>} -> tp.ThenE(r0, he, cs, nn, hp,
-          List.append(&2, T.Val, mm, D2.canon.go(T.VInt{a1, a2} <> t, D2.CElems{hp})),
-        rest, PP) -> PP(T.doc.read(String.append(T.render.pass(T.VInt{a1, a2} <> t, "\n", True{}, True{}), rest),
-          T.MScan{M3.dl(D1.tb.set(he, "", r0, T.VPair{nn, T.VAots{hp, ee}} <> cs), hs, cur, bk, qk, un, lf, ab)})), hw)
+      tp.no(True{}, T.VInt{a1, a2} <> t, hp, r0, he, cs, mm, nn, ee, hs, cur, bk, qk, un, lf, ab, rest, PP, {==})
     case T.VFlo{+a1, +a2} <> +t True{}:
-      _ep => _em => _sh => hw => Eq.bit.absurd(&1, {D4.short.rows(T.VFlo{a1, a2} <> t) == True{} : Bool} ->
-        {D1.own.rows(T.rows.seal(ee)) == D1.own.rows(mm) : List<&2, T.Val>} -> tp.ThenE(r0, he, cs, nn, hp,
-          List.append(&2, T.Val, mm, D2.canon.go(T.VFlo{a1, a2} <> t, D2.CElems{hp})),
-        rest, PP) -> PP(T.doc.read(String.append(T.render.pass(T.VFlo{a1, a2} <> t, "\n", True{}, True{}), rest),
-          T.MScan{M3.dl(D1.tb.set(he, "", r0, T.VPair{nn, T.VAots{hp, ee}} <> cs), hs, cur, bk, qk, un, lf, ab)})), hw)
+      tp.no(True{}, T.VFlo{a1, a2} <> t, hp, r0, he, cs, mm, nn, ee, hs, cur, bk, qk, un, lf, ab, rest, PP, {==})
     case T.VBool{+a1} <> +t True{}:
-      _ep => _em => _sh => hw => Eq.bit.absurd(&1, {D4.short.rows(T.VBool{a1} <> t) == True{} : Bool} ->
-        {D1.own.rows(T.rows.seal(ee)) == D1.own.rows(mm) : List<&2, T.Val>} -> tp.ThenE(r0, he, cs, nn, hp,
-          List.append(&2, T.Val, mm, D2.canon.go(T.VBool{a1} <> t, D2.CElems{hp})),
-        rest, PP) -> PP(T.doc.read(String.append(T.render.pass(T.VBool{a1} <> t, "\n", True{}, True{}), rest),
-          T.MScan{M3.dl(D1.tb.set(he, "", r0, T.VPair{nn, T.VAots{hp, ee}} <> cs), hs, cur, bk, qk, un, lf, ab)})), hw)
+      tp.no(True{}, T.VBool{a1} <> t, hp, r0, he, cs, mm, nn, ee, hs, cur, bk, qk, un, lf, ab, rest, PP, {==})
     case T.VWhen{+a1} <> +t True{}:
-      _ep => _em => _sh => hw => Eq.bit.absurd(&1, {D4.short.rows(T.VWhen{a1} <> t) == True{} : Bool} ->
-        {D1.own.rows(T.rows.seal(ee)) == D1.own.rows(mm) : List<&2, T.Val>} -> tp.ThenE(r0, he, cs, nn, hp,
-          List.append(&2, T.Val, mm, D2.canon.go(T.VWhen{a1} <> t, D2.CElems{hp})),
-        rest, PP) -> PP(T.doc.read(String.append(T.render.pass(T.VWhen{a1} <> t, "\n", True{}, True{}), rest),
-          T.MScan{M3.dl(D1.tb.set(he, "", r0, T.VPair{nn, T.VAots{hp, ee}} <> cs), hs, cur, bk, qk, un, lf, ab)})), hw)
+      tp.no(True{}, T.VWhen{a1} <> t, hp, r0, he, cs, mm, nn, ee, hs, cur, bk, qk, un, lf, ab, rest, PP, {==})
     case T.VArr{+a1} <> +t True{}:
-      _ep => _em => _sh => hw => Eq.bit.absurd(&1, {D4.short.rows(T.VArr{a1} <> t) == True{} : Bool} ->
-        {D1.own.rows(T.rows.seal(ee)) == D1.own.rows(mm) : List<&2, T.Val>} -> tp.ThenE(r0, he, cs, nn, hp,
-          List.append(&2, T.Val, mm, D2.canon.go(T.VArr{a1} <> t, D2.CElems{hp})),
-        rest, PP) -> PP(T.doc.read(String.append(T.render.pass(T.VArr{a1} <> t, "\n", True{}, True{}), rest),
-          T.MScan{M3.dl(D1.tb.set(he, "", r0, T.VPair{nn, T.VAots{hp, ee}} <> cs), hs, cur, bk, qk, un, lf, ab)})), hw)
+      tp.no(True{}, T.VArr{a1} <> t, hp, r0, he, cs, mm, nn, ee, hs, cur, bk, qk, un, lf, ab, rest, PP, {==})
     case T.VInl{+a1} <> +t True{}:
-      _ep => _em => _sh => hw => Eq.bit.absurd(&1, {D4.short.rows(T.VInl{a1} <> t) == True{} : Bool} ->
-        {D1.own.rows(T.rows.seal(ee)) == D1.own.rows(mm) : List<&2, T.Val>} -> tp.ThenE(r0, he, cs, nn, hp,
-          List.append(&2, T.Val, mm, D2.canon.go(T.VInl{a1} <> t, D2.CElems{hp})),
-        rest, PP) -> PP(T.doc.read(String.append(T.render.pass(T.VInl{a1} <> t, "\n", True{}, True{}), rest),
-          T.MScan{M3.dl(D1.tb.set(he, "", r0, T.VPair{nn, T.VAots{hp, ee}} <> cs), hs, cur, bk, qk, un, lf, ab)})), hw)
+      tp.no(True{}, T.VInl{a1} <> t, hp, r0, he, cs, mm, nn, ee, hs, cur, bk, qk, un, lf, ab, rest, PP, {==})
     case T.VHead{+a1, +a2} <> +t True{}:
-      _ep => _em => _sh => hw => Eq.bit.absurd(&1, {D4.short.rows(T.VHead{a1, a2} <> t) == True{} : Bool} ->
-        {D1.own.rows(T.rows.seal(ee)) == D1.own.rows(mm) : List<&2, T.Val>} -> tp.ThenE(r0, he, cs, nn, hp,
-          List.append(&2, T.Val, mm, D2.canon.go(T.VHead{a1, a2} <> t, D2.CElems{hp})),
-        rest, PP) -> PP(T.doc.read(String.append(T.render.pass(T.VHead{a1, a2} <> t, "\n", True{}, True{}), rest),
-          T.MScan{M3.dl(D1.tb.set(he, "", r0, T.VPair{nn, T.VAots{hp, ee}} <> cs), hs, cur, bk, qk, un, lf, ab)})), hw)
+      tp.no(True{}, T.VHead{a1, a2} <> t, hp, r0, he, cs, mm, nn, ee, hs, cur, bk, qk, un, lf, ab, rest, PP, {==})
     case T.VAots{+a1, +a2} <> +t True{}:
-      _ep => _em => _sh => hw => Eq.bit.absurd(&1, {D4.short.rows(T.VAots{a1, a2} <> t) == True{} : Bool} ->
-        {D1.own.rows(T.rows.seal(ee)) == D1.own.rows(mm) : List<&2, T.Val>} -> tp.ThenE(r0, he, cs, nn, hp,
-          List.append(&2, T.Val, mm, D2.canon.go(T.VAots{a1, a2} <> t, D2.CElems{hp})),
-        rest, PP) -> PP(T.doc.read(String.append(T.render.pass(T.VAots{a1, a2} <> t, "\n", True{}, True{}), rest),
-          T.MScan{M3.dl(D1.tb.set(he, "", r0, T.VPair{nn, T.VAots{hp, ee}} <> cs), hs, cur, bk, qk, un, lf, ab)})), hw)
-    case T.VPair{+a1, T.VStr{+b1}} <> +t True{}:
-      _ep => _em => _sh => hw => Eq.bit.absurd(&1, {D4.short.rows(T.VPair{a1, T.VStr{b1}} <> t) == True{} : Bool} ->
-        {D1.own.rows(T.rows.seal(ee)) == D1.own.rows(mm) : List<&2, T.Val>} -> tp.ThenE(r0, he, cs, nn, hp,
-          List.append(&2, T.Val, mm, D2.canon.go(T.VPair{a1, T.VStr{b1}} <> t, D2.CElems{hp})),
-        rest, PP) -> PP(T.doc.read(String.append(T.render.pass(T.VPair{a1, T.VStr{b1}} <> t, "\n", True{}, True{}),
-          rest), T.MScan{M3.dl(D1.tb.set(he, "", r0, T.VPair{nn, T.VAots{hp, ee}} <> cs), hs, cur, bk, qk, un, lf,
-          ab)})), hw)
-    case T.VPair{+a1, T.VSpan{+b1, +b2}} <> +t True{}:
-      _ep => _em => _sh => hw => Eq.bit.absurd(&1, {D4.short.rows(T.VPair{a1, T.VSpan{b1,
-        b2}} <> t) == True{} : Bool} ->
-        {D1.own.rows(T.rows.seal(ee)) == D1.own.rows(mm) : List<&2, T.Val>} -> tp.ThenE(r0, he, cs, nn, hp,
-          List.append(&2, T.Val, mm, D2.canon.go(T.VPair{a1, T.VSpan{b1, b2}} <> t, D2.CElems{hp})),
-        rest, PP) -> PP(T.doc.read(String.append(T.render.pass(T.VPair{a1, T.VSpan{b1, b2}} <> t, "\n", True{}, True{}),
-          rest), T.MScan{M3.dl(D1.tb.set(he, "", r0, T.VPair{nn, T.VAots{hp, ee}} <> cs), hs, cur, bk, qk, un, lf,
-          ab)})), hw)
-    case T.VPair{+a1, T.VInt{+b1, +b2}} <> +t True{}:
-      _ep => _em => _sh => hw => Eq.bit.absurd(&1, {D4.short.rows(T.VPair{a1, T.VInt{b1,
-        b2}} <> t) == True{} : Bool} ->
-        {D1.own.rows(T.rows.seal(ee)) == D1.own.rows(mm) : List<&2, T.Val>} -> tp.ThenE(r0, he, cs, nn, hp,
-          List.append(&2, T.Val, mm, D2.canon.go(T.VPair{a1, T.VInt{b1, b2}} <> t, D2.CElems{hp})),
-        rest, PP) -> PP(T.doc.read(String.append(T.render.pass(T.VPair{a1, T.VInt{b1, b2}} <> t, "\n", True{}, True{}),
-          rest), T.MScan{M3.dl(D1.tb.set(he, "", r0, T.VPair{nn, T.VAots{hp, ee}} <> cs), hs, cur, bk, qk, un, lf,
-          ab)})), hw)
-    case T.VPair{+a1, T.VFlo{+b1, +b2}} <> +t True{}:
-      _ep => _em => _sh => hw => Eq.bit.absurd(&1, {D4.short.rows(T.VPair{a1, T.VFlo{b1,
-        b2}} <> t) == True{} : Bool} ->
-        {D1.own.rows(T.rows.seal(ee)) == D1.own.rows(mm) : List<&2, T.Val>} -> tp.ThenE(r0, he, cs, nn, hp,
-          List.append(&2, T.Val, mm, D2.canon.go(T.VPair{a1, T.VFlo{b1, b2}} <> t, D2.CElems{hp})),
-        rest, PP) -> PP(T.doc.read(String.append(T.render.pass(T.VPair{a1, T.VFlo{b1, b2}} <> t, "\n", True{}, True{}),
-          rest), T.MScan{M3.dl(D1.tb.set(he, "", r0, T.VPair{nn, T.VAots{hp, ee}} <> cs), hs, cur, bk, qk, un, lf,
-          ab)})), hw)
-    case T.VPair{+a1, T.VBool{+b1}} <> +t True{}:
-      _ep => _em => _sh => hw => Eq.bit.absurd(&1, {D4.short.rows(T.VPair{a1, T.VBool{b1}} <> t) == True{} : Bool} ->
-        {D1.own.rows(T.rows.seal(ee)) == D1.own.rows(mm) : List<&2, T.Val>} -> tp.ThenE(r0, he, cs, nn, hp,
-          List.append(&2, T.Val, mm, D2.canon.go(T.VPair{a1, T.VBool{b1}} <> t, D2.CElems{hp})),
-        rest, PP) -> PP(T.doc.read(String.append(T.render.pass(T.VPair{a1, T.VBool{b1}} <> t, "\n", True{}, True{}),
-          rest), T.MScan{M3.dl(D1.tb.set(he, "", r0, T.VPair{nn, T.VAots{hp, ee}} <> cs), hs, cur, bk, qk, un, lf,
-          ab)})), hw)
-    case T.VPair{+a1, T.VWhen{+b1}} <> +t True{}:
-      _ep => _em => _sh => hw => Eq.bit.absurd(&1, {D4.short.rows(T.VPair{a1, T.VWhen{b1}} <> t) == True{} : Bool} ->
-        {D1.own.rows(T.rows.seal(ee)) == D1.own.rows(mm) : List<&2, T.Val>} -> tp.ThenE(r0, he, cs, nn, hp,
-          List.append(&2, T.Val, mm, D2.canon.go(T.VPair{a1, T.VWhen{b1}} <> t, D2.CElems{hp})),
-        rest, PP) -> PP(T.doc.read(String.append(T.render.pass(T.VPair{a1, T.VWhen{b1}} <> t, "\n", True{}, True{}),
-          rest), T.MScan{M3.dl(D1.tb.set(he, "", r0, T.VPair{nn, T.VAots{hp, ee}} <> cs), hs, cur, bk, qk, un, lf,
-          ab)})), hw)
-    case T.VPair{+a1, T.VArr{+b1}} <> +t True{}:
-      _ep => _em => _sh => hw => Eq.bit.absurd(&1, {D4.short.rows(T.VPair{a1, T.VArr{b1}} <> t) == True{} : Bool} ->
-        {D1.own.rows(T.rows.seal(ee)) == D1.own.rows(mm) : List<&2, T.Val>} -> tp.ThenE(r0, he, cs, nn, hp,
-          List.append(&2, T.Val, mm, D2.canon.go(T.VPair{a1, T.VArr{b1}} <> t, D2.CElems{hp})),
-        rest, PP) -> PP(T.doc.read(String.append(T.render.pass(T.VPair{a1, T.VArr{b1}} <> t, "\n", True{}, True{}),
-          rest), T.MScan{M3.dl(D1.tb.set(he, "", r0, T.VPair{nn, T.VAots{hp, ee}} <> cs), hs, cur, bk, qk, un, lf,
-          ab)})), hw)
-    case T.VPair{+a1, T.VInl{+b1}} <> +t True{}:
-      _ep => _em => _sh => hw => Eq.bit.absurd(&1, {D4.short.rows(T.VPair{a1, T.VInl{b1}} <> t) == True{} : Bool} ->
-        {D1.own.rows(T.rows.seal(ee)) == D1.own.rows(mm) : List<&2, T.Val>} -> tp.ThenE(r0, he, cs, nn, hp,
-          List.append(&2, T.Val, mm, D2.canon.go(T.VPair{a1, T.VInl{b1}} <> t, D2.CElems{hp})),
-        rest, PP) -> PP(T.doc.read(String.append(T.render.pass(T.VPair{a1, T.VInl{b1}} <> t, "\n", True{}, True{}),
-          rest), T.MScan{M3.dl(D1.tb.set(he, "", r0, T.VPair{nn, T.VAots{hp, ee}} <> cs), hs, cur, bk, qk, un, lf,
-          ab)})), hw)
-    case T.VPair{+a1, T.VHead{+b1, +b2}} <> +t True{}:
-      _ep => _em => _sh => hw => Eq.bit.absurd(&1, {D4.short.rows(T.VPair{a1, T.VHead{b1,
-        b2}} <> t) == True{} : Bool} ->
-        {D1.own.rows(T.rows.seal(ee)) == D1.own.rows(mm) : List<&2, T.Val>} -> tp.ThenE(r0, he, cs, nn, hp,
-          List.append(&2, T.Val, mm, D2.canon.go(T.VPair{a1, T.VHead{b1, b2}} <> t, D2.CElems{hp})),
-        rest, PP) -> PP(T.doc.read(String.append(T.render.pass(T.VPair{a1, T.VHead{b1, b2}} <> t, "\n", True{}, True{}),
-          rest), T.MScan{M3.dl(D1.tb.set(he, "", r0, T.VPair{nn, T.VAots{hp, ee}} <> cs), hs, cur, bk, qk, un, lf,
-          ab)})), hw)
-    case T.VPair{+a1, T.VAot{+b1, +b2}} <> +t True{}:
-      _ep => _em => _sh => hw => Eq.bit.absurd(&1, {D4.short.rows(T.VPair{a1, T.VAot{b1,
-        b2}} <> t) == True{} : Bool} ->
-        {D1.own.rows(T.rows.seal(ee)) == D1.own.rows(mm) : List<&2, T.Val>} -> tp.ThenE(r0, he, cs, nn, hp,
-          List.append(&2, T.Val, mm, D2.canon.go(T.VPair{a1, T.VAot{b1, b2}} <> t, D2.CElems{hp})),
-        rest, PP) -> PP(T.doc.read(String.append(T.render.pass(T.VPair{a1, T.VAot{b1, b2}} <> t, "\n", True{}, True{}),
-          rest), T.MScan{M3.dl(D1.tb.set(he, "", r0, T.VPair{nn, T.VAots{hp, ee}} <> cs), hs, cur, bk, qk, un, lf,
-          ab)})), hw)
-    case T.VPair{+a1, T.VAots{+b1, +b2}} <> +t True{}:
-      _ep => _em => _sh => hw => Eq.bit.absurd(&1, {D4.short.rows(T.VPair{a1, T.VAots{b1,
-        b2}} <> t) == True{} : Bool} ->
-        {D1.own.rows(T.rows.seal(ee)) == D1.own.rows(mm) : List<&2, T.Val>} -> tp.ThenE(r0, he, cs, nn, hp,
-          List.append(&2, T.Val, mm, D2.canon.go(T.VPair{a1, T.VAots{b1, b2}} <> t, D2.CElems{hp})),
-        rest, PP) -> PP(T.doc.read(String.append(T.render.pass(T.VPair{a1, T.VAots{b1, b2}} <> t, "\n", True{}, True{}),
-          rest), T.MScan{M3.dl(D1.tb.set(he, "", r0, T.VPair{nn, T.VAots{hp, ee}} <> cs), hs, cur, bk, qk, un, lf,
-          ab)})), hw)
-    case T.VPair{+a1, T.VPair{+b1, +b2}} <> +t True{}:
-      _ep => _em => _sh => hw => Eq.bit.absurd(&1, {D4.short.rows(T.VPair{a1, T.VPair{b1,
-        b2}} <> t) == True{} : Bool} ->
-        {D1.own.rows(T.rows.seal(ee)) == D1.own.rows(mm) : List<&2, T.Val>} -> tp.ThenE(r0, he, cs, nn, hp,
-          List.append(&2, T.Val, mm, D2.canon.go(T.VPair{a1, T.VPair{b1, b2}} <> t, D2.CElems{hp})),
-        rest, PP) -> PP(T.doc.read(String.append(T.render.pass(T.VPair{a1, T.VPair{b1, b2}} <> t, "\n", True{}, True{}),
-          rest), T.MScan{M3.dl(D1.tb.set(he, "", r0, T.VPair{nn, T.VAots{hp, ee}} <> cs), hs, cur, bk, qk, un, lf,
-          ab)})), hw)
+      tp.no(True{}, T.VAots{a1, a2} <> t, hp, r0, he, cs, mm, nn, ee, hs, cur, bk, qk, un, lf, ab, rest, PP, {==})
+    case T.VPair{+kk, T.VStr{+a1}} <> +t True{}:
+      tp.no(True{}, T.VPair{kk, T.VStr{a1}} <> t, hp, r0, he, cs, mm, nn, ee, hs, cur, bk, qk, un, lf, ab, rest, PP,
+        {==})
+    case T.VPair{+kk, T.VSpan{+a1, +a2}} <> +t True{}:
+      tp.no(True{}, T.VPair{kk, T.VSpan{a1, a2}} <> t, hp, r0, he, cs, mm, nn, ee, hs, cur, bk, qk, un, lf, ab, rest,
+        PP, {==})
+    case T.VPair{+kk, T.VInt{+a1, +a2}} <> +t True{}:
+      tp.no(True{}, T.VPair{kk, T.VInt{a1, a2}} <> t, hp, r0, he, cs, mm, nn, ee, hs, cur, bk, qk, un, lf, ab, rest,
+        PP, {==})
+    case T.VPair{+kk, T.VFlo{+a1, +a2}} <> +t True{}:
+      tp.no(True{}, T.VPair{kk, T.VFlo{a1, a2}} <> t, hp, r0, he, cs, mm, nn, ee, hs, cur, bk, qk, un, lf, ab, rest,
+        PP, {==})
+    case T.VPair{+kk, T.VBool{+a1}} <> +t True{}:
+      tp.no(True{}, T.VPair{kk, T.VBool{a1}} <> t, hp, r0, he, cs, mm, nn, ee, hs, cur, bk, qk, un, lf, ab, rest, PP,
+        {==})
+    case T.VPair{+kk, T.VWhen{+a1}} <> +t True{}:
+      tp.no(True{}, T.VPair{kk, T.VWhen{a1}} <> t, hp, r0, he, cs, mm, nn, ee, hs, cur, bk, qk, un, lf, ab, rest, PP,
+        {==})
+    case T.VPair{+kk, T.VArr{+a1}} <> +t True{}:
+      tp.no(True{}, T.VPair{kk, T.VArr{a1}} <> t, hp, r0, he, cs, mm, nn, ee, hs, cur, bk, qk, un, lf, ab, rest, PP,
+        {==})
+    case T.VPair{+kk, T.VInl{+a1}} <> +t True{}:
+      tp.no(True{}, T.VPair{kk, T.VInl{a1}} <> t, hp, r0, he, cs, mm, nn, ee, hs, cur, bk, qk, un, lf, ab, rest, PP,
+        {==})
+    case T.VPair{+kk, T.VHead{+a1, +a2}} <> +t True{}:
+      tp.no(True{}, T.VPair{kk, T.VHead{a1, a2}} <> t, hp, r0, he, cs, mm, nn, ee, hs, cur, bk, qk, un, lf, ab, rest,
+        PP, {==})
+    case T.VPair{+kk, T.VAot{+a1, +a2}} <> +t True{}:
+      tp.no(True{}, T.VPair{kk, T.VAot{a1, a2}} <> t, hp, r0, he, cs, mm, nn, ee, hs, cur, bk, qk, un, lf, ab, rest,
+        PP, {==})
+    case T.VPair{+kk, T.VAots{+a1, +a2}} <> +t True{}:
+      tp.no(True{}, T.VPair{kk, T.VAots{a1, a2}} <> t, hp, r0, he, cs, mm, nn, ee, hs, cur, bk, qk, un, lf, ab, rest,
+        PP, {==})
+    case T.VPair{+kk, T.VPair{+a1, +a2}} <> +t True{}:
+      tp.no(True{}, T.VPair{kk, T.VPair{a1, a2}} <> t, hp, r0, he, cs, mm, nn, ee, hs, cur, bk, qk, un, lf, ab, rest,
+        PP, {==})
