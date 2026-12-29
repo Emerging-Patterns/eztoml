@@ -5,11 +5,136 @@ import ../../src/eq.bend as Eq
 import ../../laws/StringRenderEscapes.bend as L1
 import ../../laws/defs/BlankAndControlChars.bend as D1
 
+# Division by sixteen. U32.div and U32.mod divide bit by bit, and each step
+# compares and subtracts whole words. By sixteen, every step only moves bits:
+# six says so once for all words, and a quotient or a remainder is then read
+# off the bits.
+
+# four bits, low bit first
+type Nib is Data:
+  Nib{b0: Bool, b1: Bool, b2: Bool, b3: Bool}
+
+# four bits as a U32
+def nib.u(nb: Nib) -> U32:
+  match nb:
+    case Nib{b0, b1, b2, b3}:
+      U32{WCon{b0, WCon{b1, WCon{b2, WCon{b3, Word.zero(28n)}}}}}
+
+# a word one bit longer over sixteen, from the shorter one's: the high bit of
+# the remainder goes to the quotient
+def six.up(-pp: Nat, a0: Bool, qn: Word(pp) & Nib) -> Word(1n+pp) & Nib:
+  (qq, nb) = qn
+  match nb:
+    case Nib{b0, b1, b2, b3}:
+      (WCon{b3, qq}, Nib{a0, b0, b1, b2})
+
+# a word over sixteen, and its low four bits
+def six(mm: Nat, aa: Word(mm)) -> Word(mm) & Nib:
+  match mm aa:
+    case 0n WNil{}:
+      (WNil{}, Nib{False{}, False{}, False{}, False{}})
+    case 1n+pp WCon{a0, hi}:
+      six.up(pp, a0, six(pp, hi))
+
+# the pair as division leaves it
+def six.u(-pp: Nat, qn: Word(pp) & Nib) -> Word(pp) & U32:
+  (qq, nb) = qn
+  (qq, nib.u(nb))
+
+# one step of the long division by sixteen moves one bit
+def six.step(
+  -pp: Nat,
+  a0: Bool,
+  qq: Word(pp),
+  nb: Nib
+) -> {U32.divmod.go.rec(pp, a0, 16, six.u(pp, (qq, nb))) == six.u(1n+pp, six.up(pp, a0, (qq, nb))) : Word(1n+pp) & U32}:
+  match a0 nb:
+    case _a0 Nib{_b0, _b1, _b2, False{}}:
+      {==}
+    case False{} Nib{False{}, False{}, False{}, True{}}:
+      {==}
+    case True{} Nib{False{}, False{}, False{}, True{}}:
+      {==}
+    case False{} Nib{True{}, False{}, False{}, True{}}:
+      {==}
+    case True{} Nib{True{}, False{}, False{}, True{}}:
+      {==}
+    case False{} Nib{False{}, True{}, False{}, True{}}:
+      {==}
+    case True{} Nib{False{}, True{}, False{}, True{}}:
+      {==}
+    case False{} Nib{True{}, True{}, False{}, True{}}:
+      {==}
+    case True{} Nib{True{}, True{}, False{}, True{}}:
+      {==}
+    case False{} Nib{False{}, False{}, True{}, True{}}:
+      {==}
+    case True{} Nib{False{}, False{}, True{}, True{}}:
+      {==}
+    case False{} Nib{True{}, False{}, True{}, True{}}:
+      {==}
+    case True{} Nib{True{}, False{}, True{}, True{}}:
+      {==}
+    case False{} Nib{False{}, True{}, True{}, True{}}:
+      {==}
+    case True{} Nib{False{}, True{}, True{}, True{}}:
+      {==}
+    case False{} Nib{True{}, True{}, True{}, True{}}:
+      {==}
+    case True{} Nib{True{}, True{}, True{}, True{}}:
+      {==}
+
+# the pair put together again
+def six.eta(
+  -pp: Nat,
+  a0: Bool,
+  qn: Word(pp) & Nib
+) -> {U32.divmod.go.rec(pp, a0, 16, six.u(pp, qn)) == six.u(1n+pp, six.up(pp, a0, qn)) : Word(1n+pp) & U32}:
+  (qq, nb) = qn
+  six.step(pp, a0, qq, nb)
+
+# the long division by sixteen moves the bits
+def six.go(mm: Nat, aa: Word(mm)) -> {U32.divmod.go(mm, aa, 16) == six.u(mm, six(mm, aa)) : Word(mm) & U32}:
+  match mm aa:
+    case 0n WNil{}:
+      {==}
+    case 1n+(+pp) WCon{+a0, +hi}:
+      Equal.trans(Word(1n+pp) & U32, U32.divmod.go.rec(pp, a0, 16, U32.divmod.go(pp, hi, 16)),
+        U32.divmod.go.rec(pp, a0, 16, six.u(pp, six(pp, hi))), six.u(1n+pp, six.up(pp, a0, six(pp, hi))),
+        Equal.cong(Word(pp) & U32, Word(1n+pp) & U32, zz => U32.divmod.go.rec(pp, a0, 16, zz),
+          U32.divmod.go(pp, hi, 16), six.u(pp, six(pp, hi)), six.go(pp, hi)),
+        six.eta(pp, a0, six(pp, hi)))
+
+# a U32 over sixteen, read off its bits
+def u.div16(uu: U32) -> U32:
+  match uu:
+    case U32{ww}:
+      U32.div.fin(six.u(32n, six(32n, ww)))
+
+# and its low four bits
+def u.mod16(uu: U32) -> U32:
+  match uu:
+    case U32{ww}:
+      U32.mod.fin(six.u(32n, six(32n, ww)))
+
+# U32.div by sixteen is that
+def div16(uu: U32) -> {U32.div(uu, 16) == u.div16(uu) : U32}:
+  match uu:
+    case U32{+ww}:
+      Equal.cong(Word(32n) & U32, U32, zz => U32.div.fin(zz), U32.divmod.go(32n, ww, 16), six.u(32n, six(32n, ww)),
+        six.go(32n, ww))
+
+# and U32.mod
+def mod16(uu: U32) -> {U32.mod(uu, 16) == u.mod16(uu) : U32}:
+  match uu:
+    case U32{+ww}:
+      Equal.cong(Word(32n) & U32, U32, zz => U32.mod.fin(zz), U32.divmod.go(32n, ww, 16), six.u(32n, six(32n, ww)),
+        six.go(32n, ww))
+
 # CTL: the escape of each control, computed once. Laws.esc runs basic.hex,
-# four U32 divisions by 16, so computing a control's escape is the costly
-# part of every proof that takes the controls one at a time. ctl.esc.lit
-# computes it once per control, as ctl.txt, which reads the escape straight
-# off the code point's bits; ctl.esc.all then hands each family that text.
+# four U32 divisions by 16, which mod16 reads off the bits. ctl.esc.lit
+# computes it once per control, as ctl.txt, which reads the whole escape off
+# the code point's bits; ctl.esc.all then hands each family that text.
 
 # one lowercase hex digit, from its four bits, low bit first
 def ctl.hx(b0: Bool, b1: Bool, b2: Bool, b3: Bool) -> Char:
@@ -96,13 +221,56 @@ def ctl.tl(uu: U32) -> String:
 def ctl.txt(uu: U32) -> String:
   SCon{'\\', ctl.tl(uu)}
 
+# what basic.hex writes, from its four digits, low digit first
+def hex.four(d0: U32, d1: U32, d2: U32, d3: U32) -> List<&2, Char>:
+  [T.hex.char(d0), T.hex.char(d1), T.hex.char(d2), T.hex.char(d3), 'u', '\\']
+
+# basic.hex, with its digits read off the bits
+def hex.bits(
+  +uu: U32
+) -> {T.basic.hex(uu, []) == hex.four(u.mod16(uu), u.mod16(U32.shrn(uu, 4n)),
+  u.mod16(U32.shrn(uu, 8n)), u.mod16(U32.shrn(uu, 12n))) : List<&2, Char>}:
+  +u1 = {U32.shrn(uu, 4n) : U32}
+  +u2 = {U32.shrn(uu, 8n) : U32}
+  +u3 = {U32.shrn(uu, 12n) : U32}
+  %mod16(uu) : {T.basic.hex(uu, []) == hex.four(_, u.mod16(u1), u.mod16(u2), u.mod16(u3)) : List<&2, Char>}
+  %mod16(u1) : {T.basic.hex(uu, []) == hex.four(U32.mod(uu, 16), _, u.mod16(u2), u.mod16(u3)) : List<&2, Char>}
+  %mod16(u2) : {T.basic.hex(uu, []) == hex.four(U32.mod(uu, 16), U32.mod(u1, 16), _, u.mod16(u3)) : List<&2, Char>}
+  %mod16(u3) : {T.basic.hex(uu, []) == hex.four(U32.mod(uu, 16), U32.mod(u1, 16), U32.mod(u2, 16), _) :
+    List<&2, Char>}
+  {==}
+
+# what render writes for a character by its class, a control's digits read
+# off the bits
+def esc.by(kk: T.BK, cc: Char, +uu: U32) -> List<&2, Char>:
+  match kk:
+    case T.BKCh{}:
+      [cc]
+    case T.BKEsc{mark}:
+      [mark, '\\']
+    case T.BKHex{}:
+      hex.four(u.mod16(uu), u.mod16(U32.shrn(uu, 4n)), u.mod16(U32.shrn(uu, 8n)), u.mod16(U32.shrn(uu, 12n)))
+
+# and that is what it writes
+def esc.is(kk: T.BK, cc: Char, +uu: U32) -> {T.basic.disp(kk, cc, uu, []) == esc.by(kk, cc, uu) : List<&2, Char>}:
+  match kk:
+    case T.BKCh{}:
+      {==}
+    case T.BKEsc{_mark}:
+      {==}
+    case T.BKHex{}:
+      hex.bits(uu)
+
 # the escape of each control is ctl.txt: the only place a control's escape
 # is computed
 def ctl.esc.lit(
   +uu: U32,
   h_c: {Bool.or(U32.is_lt(uu, 32), U32.is_eq(uu, 127)) == True{} : Bool}
 ) -> {ctl.txt(uu) == L1.esc(Chr{uu}) : String}:
-  Eq.ctl.all(kk => {ctl.txt(kk) == L1.esc(Chr{kk}) : String}, uu, h_c,
+  %Equal.sym(List<&2, Char>, T.basic.one(Chr{uu}, []), esc.by(T.basic.cls(uu), Chr{uu}, uu),
+    esc.is(T.basic.cls(uu), Chr{uu}, uu)) : {ctl.txt(uu) == String.from_list(List.reverse(&2, Char, _)) : String}
+  Eq.ctl.all(kk => {ctl.txt(kk)
+    == String.from_list(List.reverse(&2, Char, esc.by(T.basic.cls(kk), Chr{kk}, kk))) : String}, uu, h_c,
     {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==},
     {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==},
     {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==},
