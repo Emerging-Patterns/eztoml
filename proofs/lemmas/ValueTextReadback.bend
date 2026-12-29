@@ -33,6 +33,7 @@ import ./DateClockText.bend as M4
 import ./DecimalArithmetic.bend as M5
 import ./DigitsNotDelimiters.bend as M6
 import ./DigitsWrittenBack.bend as M19
+import ./EscapeReadback.bend as M20
 import ./FailedWalkNameCompare.bend as M7
 import ./FreshNamesInRows.bend as M8
 import ./HeldCharacterSteps.bend as M9
@@ -1020,30 +1021,8 @@ def ls.q92(
 ) -> ls.Goal(92, bd, rw, hs, he, ps, sk, ab, un, lf, buf, rest, PP):
   ih => ih(un, lf)
 
-# CTL: ls.Goal with the escape's text as ss, for ctl.esc.all
-def ls.GoalS(
-  +uu: U32,
-  ss: String,
-  +bd: String,
-  +rw: List<&2, T.Val>,
-  +hs: List<&2, String>,
-  +he: List<&2, String>,
-  +ps: List<&2, String>,
-  +sk: List<&2, T.Ctx>,
-  +ab: Bool,
-  +un: U32,
-  +lf: U32,
-  +buf: List<&2, Char>,
-  +rest: String,
-  -PP: T.Doc -> Type
-) -> Type:
-  (@u2: U32 -> @l2: U32 ->
-    PP(T.doc.read(rest, T.MScan{M11.ls(bd, rw, hs, he, ps, sk, ab, u2, l2, Chr{uu} <> buf)}))) ->
-    PP(T.doc.read(String.append(ss, rest), T.MScan{M11.ls(bd, rw, hs, he, ps, sk, ab, un, lf, buf)}))
-
-# a control: each of the thirty-three escapes reads back by computation. The
-# five with a letter (\b, \t, \n, \f, \r) leave uni and left as they were; a
-# \u escape leaves both at 0
+# a control's escape reads back as the control. A \u one leaves uni and left
+# at 0, and one with a letter leaves them as they were
 def ls.ctl(
   +uu: U32,
   +bd: String,
@@ -1060,40 +1039,8 @@ def ls.ctl(
   -PP: T.Doc -> Type,
   h_c: {Bool.or(U32.is_lt(uu, 32), U32.is_eq(uu, 127)) == True{} : Bool}
 ) -> ls.Goal(uu, bd, rw, hs, he, ps, sk, ab, un, lf, buf, rest, PP):
-  M3.ctl.esc.all(kk => ss => ls.GoalS(kk, ss, bd, rw, hs, he, ps, sk, ab, un, lf, buf, rest, PP), uu, h_c,
-    ih => ih(0, 0),
-    ih => ih(0, 0),
-    ih => ih(0, 0),
-    ih => ih(0, 0),
-    ih => ih(0, 0),
-    ih => ih(0, 0),
-    ih => ih(0, 0),
-    ih => ih(0, 0),
-    ih => ih(un, lf),
-    ih => ih(un, lf),
-    ih => ih(un, lf),
-    ih => ih(0, 0),
-    ih => ih(un, lf),
-    ih => ih(un, lf),
-    ih => ih(0, 0),
-    ih => ih(0, 0),
-    ih => ih(0, 0),
-    ih => ih(0, 0),
-    ih => ih(0, 0),
-    ih => ih(0, 0),
-    ih => ih(0, 0),
-    ih => ih(0, 0),
-    ih => ih(0, 0),
-    ih => ih(0, 0),
-    ih => ih(0, 0),
-    ih => ih(0, 0),
-    ih => ih(0, 0),
-    ih => ih(0, 0),
-    ih => ih(0, 0),
-    ih => ih(0, 0),
-    ih => ih(0, 0),
-    ih => ih(0, 0),
-    ih => ih(0, 0))
+  ih => M20.es.ctl(M20.PStr{False{}}, M20.Keep{bd, rw, hs, he, ps, sk, ab}, uu, T.LStr{}, un, lf, buf, rest, PP, h_c,
+    +zz => ih(M20.es.n(zz, un), M20.es.n(zz, lf)))
 
 # one code point k that the test found: its answer answers for the character
 def ls.is(
@@ -5100,29 +5047,9 @@ def qu.q92(
 ) -> qu.Goal(92, rw, hs, he, ps, sk, ab, bk, un, lf, buf, rest, PP):
   ih => ih(T.LKeyQ{}, un, lf)
 
-# CTL: qu.Goal with the escape's text as ss, for ctl.esc.all
-def qu.GoalS(
-  +uu: U32,
-  ss: String,
-  +rw: List<&2, T.Val>,
-  +hs: List<&2, String>,
-  +he: List<&2, String>,
-  +ps: List<&2, String>,
-  +sk: List<&2, T.Ctx>,
-  +ab: Bool,
-  +bk: T.Lex,
-  +un: U32,
-  +lf: U32,
-  +buf: List<&2, Char>,
-  +rest: String,
-  -PP: T.Doc -> Type
-) -> Type:
-  qu.Then(rw, hs, he, ps, sk, ab, Chr{uu} <> buf, rest, PP) ->
-    PP(T.doc.read(String.append(ss, rest), T.MScan{qu(rw, hs, he, ps, sk, ab, bk, un, lf, buf)}))
-
-# a control: each of the thirty-three escapes reads back by computation and
-# leaves back at the key's state. The five with a letter (\b, \t, \n, \f,
-# \r) leave uni and left as they were; a \u escape leaves both at 0
+# a control's escape reads back as the control, and leaves back at the key's
+# state. A \u one leaves uni and left at 0, and one with a letter leaves them
+# as they were
 def qu.ctl(
   +uu: U32,
   +rw: List<&2, T.Val>,
@@ -5139,40 +5066,8 @@ def qu.ctl(
   -PP: T.Doc -> Type,
   h_c: {Bool.or(U32.is_lt(uu, 32), U32.is_eq(uu, 127)) == True{} : Bool}
 ) -> qu.Goal(uu, rw, hs, he, ps, sk, ab, bk, un, lf, buf, rest, PP):
-  M3.ctl.esc.all(kk => ss => qu.GoalS(kk, ss, rw, hs, he, ps, sk, ab, bk, un, lf, buf, rest, PP), uu, h_c,
-    ih => ih(T.LKeyQ{}, 0, 0),
-    ih => ih(T.LKeyQ{}, 0, 0),
-    ih => ih(T.LKeyQ{}, 0, 0),
-    ih => ih(T.LKeyQ{}, 0, 0),
-    ih => ih(T.LKeyQ{}, 0, 0),
-    ih => ih(T.LKeyQ{}, 0, 0),
-    ih => ih(T.LKeyQ{}, 0, 0),
-    ih => ih(T.LKeyQ{}, 0, 0),
-    ih => ih(T.LKeyQ{}, un, lf),
-    ih => ih(T.LKeyQ{}, un, lf),
-    ih => ih(T.LKeyQ{}, un, lf),
-    ih => ih(T.LKeyQ{}, 0, 0),
-    ih => ih(T.LKeyQ{}, un, lf),
-    ih => ih(T.LKeyQ{}, un, lf),
-    ih => ih(T.LKeyQ{}, 0, 0),
-    ih => ih(T.LKeyQ{}, 0, 0),
-    ih => ih(T.LKeyQ{}, 0, 0),
-    ih => ih(T.LKeyQ{}, 0, 0),
-    ih => ih(T.LKeyQ{}, 0, 0),
-    ih => ih(T.LKeyQ{}, 0, 0),
-    ih => ih(T.LKeyQ{}, 0, 0),
-    ih => ih(T.LKeyQ{}, 0, 0),
-    ih => ih(T.LKeyQ{}, 0, 0),
-    ih => ih(T.LKeyQ{}, 0, 0),
-    ih => ih(T.LKeyQ{}, 0, 0),
-    ih => ih(T.LKeyQ{}, 0, 0),
-    ih => ih(T.LKeyQ{}, 0, 0),
-    ih => ih(T.LKeyQ{}, 0, 0),
-    ih => ih(T.LKeyQ{}, 0, 0),
-    ih => ih(T.LKeyQ{}, 0, 0),
-    ih => ih(T.LKeyQ{}, 0, 0),
-    ih => ih(T.LKeyQ{}, 0, 0),
-    ih => ih(T.LKeyQ{}, 0, 0))
+  ih => M20.es.ctl(M20.PSeg{False{}}, M20.Keep{"", rw, hs, he, ps, sk, ab}, uu, bk, un, lf, buf, rest, PP, h_c,
+    +zz => ih(T.LKeyQ{}, M20.es.n(zz, un), M20.es.n(zz, lf)))
 
 # one code point k that the test found: its answer answers for the character
 def qu.is(
@@ -10246,169 +10141,6 @@ def body(
                 []), c3),
                 slot(xx, c3), slot.ss(xx, [], c3)))),
           ih(c3, hs3, he3, b3, q3, u3, l3, a3, o3)))))
-
-# a hexadecimal digit's character is one dig.val reads as the digit's value
-def k3.hx.dv(hx: D3.KHex) -> {D3.k3.hex.val(hx) == T.dig.val(D3.k3.hex.char(hx)) : U32}:
-  match hx:
-    case D3.Kx0{}:
-      {==}
-    case D3.Kx1{}:
-      {==}
-    case D3.Kx2{}:
-      {==}
-    case D3.Kx3{}:
-      {==}
-    case D3.Kx4{}:
-      {==}
-    case D3.Kx5{}:
-      {==}
-    case D3.Kx6{}:
-      {==}
-    case D3.Kx7{}:
-      {==}
-    case D3.Kx8{}:
-      {==}
-    case D3.Kx9{}:
-      {==}
-    case D3.KxA{True{}}:
-      {==}
-    case D3.KxA{False{}}:
-      {==}
-    case D3.KxB{True{}}:
-      {==}
-    case D3.KxB{False{}}:
-      {==}
-    case D3.KxC{True{}}:
-      {==}
-    case D3.KxC{False{}}:
-      {==}
-    case D3.KxD{True{}}:
-      {==}
-    case D3.KxD{False{}}:
-      {==}
-    case D3.KxE{True{}}:
-      {==}
-    case D3.KxE{False{}}:
-      {==}
-    case D3.KxF{True{}}:
-      {==}
-    case D3.KxF{False{}}:
-      {==}
-
-# and one dig.ok takes for a digit of base 16
-def k3.hx.ok(hx: D3.KHex) -> {True{} == T.dig.ok(T.dig.val(D3.k3.hex.char(hx)), 16) : Bool}:
-  match hx:
-    case D3.Kx0{}:
-      {==}
-    case D3.Kx1{}:
-      {==}
-    case D3.Kx2{}:
-      {==}
-    case D3.Kx3{}:
-      {==}
-    case D3.Kx4{}:
-      {==}
-    case D3.Kx5{}:
-      {==}
-    case D3.Kx6{}:
-      {==}
-    case D3.Kx7{}:
-      {==}
-    case D3.Kx8{}:
-      {==}
-    case D3.Kx9{}:
-      {==}
-    case D3.KxA{True{}}:
-      {==}
-    case D3.KxA{False{}}:
-      {==}
-    case D3.KxB{True{}}:
-      {==}
-    case D3.KxB{False{}}:
-      {==}
-    case D3.KxC{True{}}:
-      {==}
-    case D3.KxC{False{}}:
-      {==}
-    case D3.KxD{True{}}:
-      {==}
-    case D3.KxD{False{}}:
-      {==}
-    case D3.KxE{True{}}:
-      {==}
-    case D3.KxE{False{}}:
-      {==}
-    case D3.KxF{True{}}:
-      {==}
-    case D3.KxF{False{}}:
-      {==}
-
-# the scan mode sends a hexadecimal digit to the fast step
-def k3.hx.scan(
-  hx: D3.KHex,
-  st: T.St
-) -> {T.MScan{T.read.fast(st, D3.k3.hex.char(hx))} == T.doc.scan(st, D3.k3.hex.char(hx)) : T.Mode}:
-  match hx:
-    case D3.Kx0{}:
-      {==}
-    case D3.Kx1{}:
-      {==}
-    case D3.Kx2{}:
-      {==}
-    case D3.Kx3{}:
-      {==}
-    case D3.Kx4{}:
-      {==}
-    case D3.Kx5{}:
-      {==}
-    case D3.Kx6{}:
-      {==}
-    case D3.Kx7{}:
-      {==}
-    case D3.Kx8{}:
-      {==}
-    case D3.Kx9{}:
-      {==}
-    case D3.KxA{True{}}:
-      {==}
-    case D3.KxA{False{}}:
-      {==}
-    case D3.KxB{True{}}:
-      {==}
-    case D3.KxB{False{}}:
-      {==}
-    case D3.KxC{True{}}:
-      {==}
-    case D3.KxC{False{}}:
-      {==}
-    case D3.KxD{True{}}:
-      {==}
-    case D3.KxD{False{}}:
-      {==}
-    case D3.KxE{True{}}:
-      {==}
-    case D3.KxE{False{}}:
-      {==}
-    case D3.KxF{True{}}:
-      {==}
-    case D3.KxF{False{}}:
-      {==}
-
-# the digits an escape reads: eight when lg, four otherwise
-def k3.hx.n(lg: Bool) -> U32:
-  match lg:
-    case True{}:
-      8
-    case False{}:
-      4
-
-# the letter after its backslash
-def k3.hx.u(lg: Bool) -> Char:
-  match lg:
-    case True{}:
-      'U'
-    case False{}:
-      'u'
 
 # a name's characters pushed onto an empty buffer read back as the name
 def k3.nm(+ss: String) -> {ss == T.buf.str.go(M8.rev.onto(ss, []), "") : String}:

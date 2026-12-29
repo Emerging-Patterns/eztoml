@@ -7,6 +7,7 @@ import ../../laws/defs/BareValueGrammar.bend as D1
 import ../../laws/defs/BlankAndControlChars.bend as D2
 import ../../laws/defs/KeySegmentSpelling.bend as D3
 import ./ControlEscapeText.bend as M1
+import ./EscapeReadback.bend as M8
 import ./FreshNamesInRows.bend as M2
 import ./HeaderSegmentWalk.bend as M3
 import ./PickAndDigitSteps.bend as M4
@@ -205,56 +206,6 @@ def k3.Then(
   @b2: T.Lex -> @u2: U32 -> @l2: U32 ->
     {T.doc.read(rest, T.MScan{k3.q(hd, rw, hs, he, ps, sk, ab, b2, u2, l2, buf)}) == goal : T.Doc}
 
-# a two-character escape pushes the character it stands for and leaves back
-# at the segment's state
-def k3.esc(
-  mm: D3.KMark,
-  +hd: Bool,
-  +rw: List<&2, T.Val>,
-  +hs: List<&2, String>,
-  +he: List<&2, String>,
-  +ps: List<&2, String>,
-  +sk: List<&2, T.Ctx>,
-  +ab: Bool,
-  +bk: T.Lex,
-  +un: U32,
-  +lf: U32,
-  +buf: List<&2, Char>,
-  +rest: String,
-  +goal: T.Doc,
-  ih: k3.Then(hd, rw, hs, he, ps, sk, ab, D3.k3.mark.dec(mm) <> buf, rest, goal)
-) -> {T.doc.read(SCon{'\\', SCon{D3.k3.mark.char(mm), rest}}, T.MScan{k3.q(hd, rw, hs, he, ps, sk, ab, bk, un,
-  lf, buf)}) == goal : T.Doc}:
-  match mm hd:
-    case D3.KmQuote{} False{}:
-      ih(T.LKeyQ{}, un, lf)
-    case D3.KmQuote{} True{}:
-      ih(T.LHeadQ{}, un, lf)
-    case D3.KmBack{} False{}:
-      ih(T.LKeyQ{}, un, lf)
-    case D3.KmBack{} True{}:
-      ih(T.LHeadQ{}, un, lf)
-    case D3.KmB{} False{}:
-      ih(T.LKeyQ{}, un, lf)
-    case D3.KmB{} True{}:
-      ih(T.LHeadQ{}, un, lf)
-    case D3.KmF{} False{}:
-      ih(T.LKeyQ{}, un, lf)
-    case D3.KmF{} True{}:
-      ih(T.LHeadQ{}, un, lf)
-    case D3.KmN{} False{}:
-      ih(T.LKeyQ{}, un, lf)
-    case D3.KmN{} True{}:
-      ih(T.LHeadQ{}, un, lf)
-    case D3.KmR{} False{}:
-      ih(T.LKeyQ{}, un, lf)
-    case D3.KmR{} True{}:
-      ih(T.LHeadQ{}, un, lf)
-    case D3.KmT{} False{}:
-      ih(T.LKeyQ{}, un, lf)
-    case D3.KmT{} True{}:
-      ih(T.LHeadQ{}, un, lf)
-
 # a raw tab is pushed as itself
 def k3.tab(
   +hd: Bool,
@@ -271,8 +222,7 @@ def k3.tab(
   +rest: String,
   +goal: T.Doc,
   ih: k3.Then(hd, rw, hs, he, ps, sk, ab, Chr{9} <> buf, rest, goal)
-) -> {T.doc.read(SCon{Chr{9}, rest}, T.MScan{k3.q(hd, rw, hs, he, ps, sk, ab, bk, un, lf, buf)}) == goal
-  : T.Doc}:
+) -> {T.doc.read(SCon{Chr{9}, rest}, T.MScan{k3.q(hd, rw, hs, he, ps, sk, ab, bk, un, lf, buf)}) == goal : T.Doc}:
   match hd:
     case False{}:
       ih(bk, un, lf)
@@ -490,303 +440,6 @@ def k3.plain(
     e34, e13, fast) : {T.doc.read(rest, _) == goal : T.Doc}
   ih(bk, un, lf)
 
-# KEY-3: a \u or \U escape's digits, read for every digit at once. dig.val
-# is computed on a digit's character alone (k3.hx.dv, k3.hx.ok, one case per
-# digit), and the number read so far and the digits left stay symbolic, so
-# every code point goes through the same few lemmas.
-
-# the state that reads an escape's hexadecimal digits: a key's LKeyU, or a
-# header's LHeadU
-def k3.ulex(hd: Bool) -> T.Lex:
-  match hd:
-    case False{}:
-      T.LKeyU{}
-    case True{}:
-      T.LHeadU{}
-
-# a scanner reading an escape's digits: the number read so far in uni, the
-# digits still to read in left
-def k3.u(
-  hd: Bool,
-  rw: List<&2, T.Val>,
-  hs: List<&2, String>,
-  he: List<&2, String>,
-  ps: List<&2, String>,
-  sk: List<&2, T.Ctx>,
-  ab: Bool,
-  bk: T.Lex,
-  un: U32,
-  lf: U32,
-  buf: List<&2, Char>
-) -> T.St:
-  T.St{"", rw, hs, he, ps, buf, k3.ulex(hd), bk, T.QBasic{}, sk, T.HNone{}, un, lf, ab, False{}}
-
-# a digit that is not the last one: it joins the number, and one digit fewer
-# is left
-def k3.hx.mid(
-  +hx: D3.KHex,
-  +hd: Bool,
-  +rw: List<&2, T.Val>,
-  +hs: List<&2, String>,
-  +he: List<&2, String>,
-  +ps: List<&2, String>,
-  +sk: List<&2, T.Ctx>,
-  +ab: Bool,
-  +bk: T.Lex,
-  +un: U32,
-  +lf: U32,
-  +buf: List<&2, Char>,
-  el: {U32.is_eq(lf, 1) == False{} : Bool}
-) -> {k3.u(hd, rw, hs, he, ps, sk, ab, bk, D3.k3.hex.acc(un, hx), U32.sub(lf, 1), buf)
-  == T.read.fast(k3.u(hd, rw, hs, he, ps, sk, ab, bk, un, lf, buf), D3.k3.hex.char(hx)) : T.St}:
-  match hd:
-    case False{}:
-      %M7.k3.hx.ok(hx) : {k3.u(False{}, rw, hs, he, ps, sk, ab, bk, D3.k3.hex.acc(un, hx), U32.sub(lf, 1), buf)
-        == T.read.once2(T.uni.go(_, k3.u(False{}, rw, hs, he, ps, sk, ab, bk, un, lf, buf), D3.k3.hex.char(hx),
-        T.LKeyQ{}, un, lf)) : T.St}
-      %M7.k3.hx.dv(hx) : {k3.u(False{}, rw, hs, he, ps, sk, ab, bk, D3.k3.hex.acc(un, hx), U32.sub(lf, 1), buf)
-        == T.read.once2(T.uni.next(U32.is_eq(lf, 1), k3.u(False{}, rw, hs, he, ps, sk, ab, bk, un, lf, buf),
-        U32.add(U32.mul(un, 16), _), T.LKeyQ{}, lf)) : T.St}
-      %Equal.sym(Bool, U32.is_eq(lf, 1), False{}, el) : {k3.u(False{}, rw, hs, he, ps, sk, ab, bk,
-        D3.k3.hex.acc(un, hx), U32.sub(lf, 1), buf) == T.read.once2(T.uni.next(_, k3.u(False{}, rw, hs, he, ps,
-        sk, ab, bk, un, lf, buf), D3.k3.hex.acc(un, hx), T.LKeyQ{}, lf)) : T.St}
-      {==}
-    case True{}:
-      %M7.k3.hx.ok(hx) : {k3.u(True{}, rw, hs, he, ps, sk, ab, bk, D3.k3.hex.acc(un, hx), U32.sub(lf, 1), buf)
-        == T.read.once2(T.uni.go(_, k3.u(True{}, rw, hs, he, ps, sk, ab, bk, un, lf, buf), D3.k3.hex.char(hx),
-        T.LHeadQ{}, un, lf)) : T.St}
-      %M7.k3.hx.dv(hx) : {k3.u(True{}, rw, hs, he, ps, sk, ab, bk, D3.k3.hex.acc(un, hx), U32.sub(lf, 1), buf)
-        == T.read.once2(T.uni.next(U32.is_eq(lf, 1), k3.u(True{}, rw, hs, he, ps, sk, ab, bk, un, lf, buf),
-        U32.add(U32.mul(un, 16), _), T.LHeadQ{}, lf)) : T.St}
-      %Equal.sym(Bool, U32.is_eq(lf, 1), False{}, el) : {k3.u(True{}, rw, hs, he, ps, sk, ab, bk,
-        D3.k3.hex.acc(un, hx), U32.sub(lf, 1), buf) == T.read.once2(T.uni.next(_, k3.u(True{}, rw, hs, he, ps,
-        sk, ab, bk, un, lf, buf), D3.k3.hex.acc(un, hx), T.LHeadQ{}, lf)) : T.St}
-      {==}
-
-# the last digit: the number is a Unicode scalar value, pushed as the
-# character, and the segment's state is back with uni and left at 0
-def k3.hx.last(
-  +hx: D3.KHex,
-  +hd: Bool,
-  +rw: List<&2, T.Val>,
-  +hs: List<&2, String>,
-  +he: List<&2, String>,
-  +ps: List<&2, String>,
-  +sk: List<&2, T.Ctx>,
-  +ab: Bool,
-  +bk: T.Lex,
-  +un: U32,
-  +lf: U32,
-  +buf: List<&2, Char>,
-  el: {U32.is_eq(lf, 1) == True{} : Bool},
-  eo: {D3.k3.scalar(D3.k3.hex.acc(un, hx)) == True{} : Bool}
-) -> {k3.q(hd, rw, hs, he, ps, sk, ab, bk, 0, 0, Chr{D3.k3.hex.acc(un, hx)} <> buf)
-  == T.read.fast(k3.u(hd, rw, hs, he, ps, sk, ab, bk, un, lf, buf), D3.k3.hex.char(hx)) : T.St}:
-  match hd:
-    case False{}:
-      %M7.k3.hx.ok(hx) : {k3.q(False{}, rw, hs, he, ps, sk, ab, bk, 0, 0, Chr{D3.k3.hex.acc(un, hx)} <> buf)
-        == T.read.once2(T.uni.go(_, k3.u(False{}, rw, hs, he, ps, sk, ab, bk, un, lf, buf), D3.k3.hex.char(hx),
-        T.LKeyQ{}, un, lf)) : T.St}
-      %M7.k3.hx.dv(hx) : {k3.q(False{}, rw, hs, he, ps, sk, ab, bk, 0, 0, Chr{D3.k3.hex.acc(un, hx)} <> buf)
-        == T.read.once2(T.uni.next(U32.is_eq(lf, 1), k3.u(False{}, rw, hs, he, ps, sk, ab, bk, un, lf, buf),
-        U32.add(U32.mul(un, 16), _), T.LKeyQ{}, lf)) : T.St}
-      %Equal.sym(Bool, U32.is_eq(lf, 1), True{}, el) : {k3.q(False{}, rw, hs, he, ps, sk, ab, bk, 0, 0,
-        Chr{D3.k3.hex.acc(un, hx)} <> buf) == T.read.once2(T.uni.next(_, k3.u(False{}, rw, hs, he, ps, sk, ab, bk,
-        un, lf, buf), D3.k3.hex.acc(un, hx), T.LKeyQ{}, lf)) : T.St}
-      %Equal.sym(Bool, T.uni.ok(D3.k3.hex.acc(un, hx)), True{}, eo) : {k3.q(False{}, rw, hs, he, ps, sk, ab, bk,
-        0, 0, Chr{D3.k3.hex.acc(un, hx)} <> buf) == T.read.once2(T.uni.finish(_, k3.u(False{}, rw, hs, he, ps, sk,
-        ab, bk, un, lf, buf), D3.k3.hex.acc(un, hx), T.LKeyQ{})) : T.St}
-      {==}
-    case True{}:
-      %M7.k3.hx.ok(hx) : {k3.q(True{}, rw, hs, he, ps, sk, ab, bk, 0, 0, Chr{D3.k3.hex.acc(un, hx)} <> buf)
-        == T.read.once2(T.uni.go(_, k3.u(True{}, rw, hs, he, ps, sk, ab, bk, un, lf, buf), D3.k3.hex.char(hx),
-        T.LHeadQ{}, un, lf)) : T.St}
-      %M7.k3.hx.dv(hx) : {k3.q(True{}, rw, hs, he, ps, sk, ab, bk, 0, 0, Chr{D3.k3.hex.acc(un, hx)} <> buf)
-        == T.read.once2(T.uni.next(U32.is_eq(lf, 1), k3.u(True{}, rw, hs, he, ps, sk, ab, bk, un, lf, buf),
-        U32.add(U32.mul(un, 16), _), T.LHeadQ{}, lf)) : T.St}
-      %Equal.sym(Bool, U32.is_eq(lf, 1), True{}, el) : {k3.q(True{}, rw, hs, he, ps, sk, ab, bk, 0, 0,
-        Chr{D3.k3.hex.acc(un, hx)} <> buf) == T.read.once2(T.uni.next(_, k3.u(True{}, rw, hs, he, ps, sk, ab, bk,
-        un, lf, buf), D3.k3.hex.acc(un, hx), T.LHeadQ{}, lf)) : T.St}
-      %Equal.sym(Bool, T.uni.ok(D3.k3.hex.acc(un, hx)), True{}, eo) : {k3.q(True{}, rw, hs, he, ps, sk, ab, bk,
-        0, 0, Chr{D3.k3.hex.acc(un, hx)} <> buf) == T.read.once2(T.uni.finish(_, k3.u(True{}, rw, hs, he, ps, sk,
-        ab, bk, un, lf, buf), D3.k3.hex.acc(un, hx), T.LHeadQ{})) : T.St}
-      {==}
-
-# a digit that is not the last one, read from the text
-def k3.hx.rmid(
-  +hx: D3.KHex,
-  +hd: Bool,
-  +rw: List<&2, T.Val>,
-  +hs: List<&2, String>,
-  +he: List<&2, String>,
-  +ps: List<&2, String>,
-  +sk: List<&2, T.Ctx>,
-  +ab: Bool,
-  +bk: T.Lex,
-  +un: U32,
-  +lf: U32,
-  +buf: List<&2, Char>,
-  +rest: String,
-  el: {U32.is_eq(lf, 1) == False{} : Bool}
-) -> {T.doc.read(rest, T.MScan{k3.u(hd, rw, hs, he, ps, sk, ab, bk, D3.k3.hex.acc(un, hx), U32.sub(lf, 1), buf)})
-  == T.doc.read(SCon{D3.k3.hex.char(hx), rest}, T.MScan{k3.u(hd, rw, hs, he, ps, sk, ab, bk, un, lf, buf)})
-  : T.Doc}:
-  %M7.k3.hx.scan(hx, k3.u(hd, rw, hs, he, ps, sk, ab, bk, un, lf, buf)) : {T.doc.read(rest, T.MScan{k3.u(hd, rw, hs, he,
-    ps, sk, ab, bk, D3.k3.hex.acc(un, hx), U32.sub(lf, 1), buf)}) == T.doc.read(rest, _) : T.Doc}
-  %k3.hx.mid(hx, hd, rw, hs, he, ps, sk, ab, bk, un, lf, buf, el) : {T.doc.read(rest, T.MScan{k3.u(hd, rw, hs, he,
-    ps, sk, ab, bk, D3.k3.hex.acc(un, hx), U32.sub(lf, 1), buf)}) == T.doc.read(rest, T.MScan{_}) : T.Doc}
-  {==}
-
-# the last digit, read from the text
-def k3.hx.rlast(
-  +hx: D3.KHex,
-  +hd: Bool,
-  +rw: List<&2, T.Val>,
-  +hs: List<&2, String>,
-  +he: List<&2, String>,
-  +ps: List<&2, String>,
-  +sk: List<&2, T.Ctx>,
-  +ab: Bool,
-  +bk: T.Lex,
-  +un: U32,
-  +lf: U32,
-  +buf: List<&2, Char>,
-  +rest: String,
-  el: {U32.is_eq(lf, 1) == True{} : Bool},
-  eo: {D3.k3.scalar(D3.k3.hex.acc(un, hx)) == True{} : Bool}
-) -> {T.doc.read(rest, T.MScan{k3.q(hd, rw, hs, he, ps, sk, ab, bk, 0, 0, Chr{D3.k3.hex.acc(un, hx)} <> buf)})
-  == T.doc.read(SCon{D3.k3.hex.char(hx), rest}, T.MScan{k3.u(hd, rw, hs, he, ps, sk, ab, bk, un, lf, buf)})
-  : T.Doc}:
-  %M7.k3.hx.scan(hx, k3.u(hd, rw, hs, he, ps, sk, ab, bk, un, lf, buf)) : {T.doc.read(rest, T.MScan{k3.q(hd, rw, hs, he,
-    ps, sk, ab, bk, 0, 0, Chr{D3.k3.hex.acc(un, hx)} <> buf)}) == T.doc.read(rest, _) : T.Doc}
-  %k3.hx.last(hx, hd, rw, hs, he, ps, sk, ab, bk, un, lf, buf, el, eo) : {T.doc.read(rest, T.MScan{k3.q(hd, rw, hs,
-    he, ps, sk, ab, bk, 0, 0, Chr{D3.k3.hex.acc(un, hx)} <> buf)}) == T.doc.read(rest, T.MScan{_}) : T.Doc}
-  {==}
-
-# a backslash and u (U when lg) start an escape of four digits (eight),
-# with back at the segment's state
-def k3.hx.open(
-  +lg: Bool,
-  +hd: Bool,
-  +rw: List<&2, T.Val>,
-  +hs: List<&2, String>,
-  +he: List<&2, String>,
-  +ps: List<&2, String>,
-  +sk: List<&2, T.Ctx>,
-  +ab: Bool,
-  +bk: T.Lex,
-  +un: U32,
-  +lf: U32,
-  +buf: List<&2, Char>,
-  +rest: String
-) -> {T.doc.read(rest, T.MScan{k3.u(hd, rw, hs, he, ps, sk, ab, M4.qs.lex(hd), 0, M7.k3.hx.n(lg), buf)})
-  == T.doc.read(SCon{'\\', SCon{M7.k3.hx.u(lg), rest}}, T.MScan{k3.q(hd, rw, hs, he, ps, sk, ab, bk, un, lf, buf)})
-  : T.Doc}:
-  match lg:
-    case False{}:
-      match hd:
-        case False{}:
-          {==}
-        case True{}:
-          {==}
-    case True{}:
-      match hd:
-        case False{}:
-          {==}
-        case True{}:
-          {==}
-
-# `\u` and four digits push the character they name, and leave back at the
-# segment's state and uni and left at 0
-def k3.u4(
-  +dd: D3.KHex,
-  +cc: D3.KHex,
-  +bb: D3.KHex,
-  +aa: D3.KHex,
-  +hd: Bool,
-  +rw: List<&2, T.Val>,
-  +hs: List<&2, String>,
-  +he: List<&2, String>,
-  +ps: List<&2, String>,
-  +sk: List<&2, T.Ctx>,
-  +ab: Bool,
-  +bk: T.Lex,
-  +un: U32,
-  +lf: U32,
-  +buf: List<&2, Char>,
-  +rest: String,
-  +goal: T.Doc,
-  eo: {D3.k3.scalar(D3.k3.hex4(dd, cc, bb, aa)) == True{} : Bool},
-  ih: k3.Then(hd, rw, hs, he, ps, sk, ab, Chr{D3.k3.hex4(dd, cc, bb, aa)} <> buf, rest, goal)
-) -> {T.doc.read(D3.k3.pc.text(D3.KpU4{dd, cc, bb, aa}, rest), T.MScan{k3.q(hd, rw, hs, he, ps, sk, ab, bk, un,
-  lf, buf)}) == goal : T.Doc}:
-  %k3.hx.open(False{}, hd, rw, hs, he, ps, sk, ab, bk, un, lf, buf, D3.k3.hex4.text(dd, cc, bb, aa, rest))
-    : {_ == goal : T.Doc}
-  %k3.hx.rmid(dd, hd, rw, hs, he, ps, sk, ab, M4.qs.lex(hd), 0, 4, buf, SCon{D3.k3.hex.char(cc),
-    SCon{D3.k3.hex.char(bb), SCon{D3.k3.hex.char(aa), rest}}}, {==}) : {_ == goal : T.Doc}
-  %k3.hx.rmid(cc, hd, rw, hs, he, ps, sk, ab, M4.qs.lex(hd), D3.k3.hex.acc(0, dd), 3, buf,
-    SCon{D3.k3.hex.char(bb), SCon{D3.k3.hex.char(aa), rest}}, {==}) : {_ == goal : T.Doc}
-  %k3.hx.rmid(bb, hd, rw, hs, he, ps, sk, ab, M4.qs.lex(hd), D3.k3.hex.acc(D3.k3.hex.acc(0, dd), cc), 2, buf,
-    SCon{D3.k3.hex.char(aa), rest}, {==}) : {_ == goal : T.Doc}
-  %k3.hx.rlast(aa, hd, rw, hs, he, ps, sk, ab, M4.qs.lex(hd), D3.k3.hex.acc(D3.k3.hex.acc(D3.k3.hex.acc(0, dd),
-    cc), bb), 1, buf, rest, {==}, eo) : {_ == goal : T.Doc}
-  ih(M4.qs.lex(hd), 0, 0)
-
-# `\U` and eight digits push the character they name, and leave back at the
-# segment's state and uni and left at 0
-def k3.u8(
-  +hh: D3.KHex,
-  +gg: D3.KHex,
-  +ff: D3.KHex,
-  +ee: D3.KHex,
-  +dd: D3.KHex,
-  +cc: D3.KHex,
-  +bb: D3.KHex,
-  +aa: D3.KHex,
-  +hd: Bool,
-  +rw: List<&2, T.Val>,
-  +hs: List<&2, String>,
-  +he: List<&2, String>,
-  +ps: List<&2, String>,
-  +sk: List<&2, T.Ctx>,
-  +ab: Bool,
-  +bk: T.Lex,
-  +un: U32,
-  +lf: U32,
-  +buf: List<&2, Char>,
-  +rest: String,
-  +goal: T.Doc,
-  eo: {D3.k3.scalar(D3.k3.hex8(hh, gg, ff, ee, dd, cc, bb, aa)) == True{} : Bool},
-  ih: k3.Then(hd, rw, hs, he, ps, sk, ab, Chr{D3.k3.hex8(hh, gg, ff, ee, dd, cc, bb, aa)} <> buf, rest, goal)
-) -> {T.doc.read(D3.k3.pc.text(D3.KpU8{hh, gg, ff, ee, dd, cc, bb, aa}, rest), T.MScan{k3.q(hd, rw, hs, he, ps,
-  sk, ab, bk, un, lf, buf)}) == goal : T.Doc}:
-  +t4 = D3.k3.hex4.text(dd, cc, bb, aa, rest)
-  +a1 = D3.k3.hex.acc(0, hh)
-  +a2 = D3.k3.hex.acc(a1, gg)
-  +a3 = D3.k3.hex.acc(a2, ff)
-  +a4 = D3.k3.hex.acc(a3, ee)
-  +a5 = D3.k3.hex.acc(a4, dd)
-  +a6 = D3.k3.hex.acc(a5, cc)
-  +a7 = D3.k3.hex.acc(a6, bb)
-  +sl = M4.qs.lex(hd)
-  %k3.hx.open(True{}, hd, rw, hs, he, ps, sk, ab, bk, un, lf, buf, D3.k3.hex4.text(hh, gg, ff, ee, t4))
-    : {_ == goal : T.Doc}
-  %k3.hx.rmid(hh, hd, rw, hs, he, ps, sk, ab, sl, 0, 8, buf, SCon{D3.k3.hex.char(gg), SCon{D3.k3.hex.char(ff),
-    SCon{D3.k3.hex.char(ee), t4}}}, {==}) : {_ == goal : T.Doc}
-  %k3.hx.rmid(gg, hd, rw, hs, he, ps, sk, ab, sl, a1, 7, buf, SCon{D3.k3.hex.char(ff), SCon{D3.k3.hex.char(ee),
-    t4}}, {==}) : {_ == goal : T.Doc}
-  %k3.hx.rmid(ff, hd, rw, hs, he, ps, sk, ab, sl, a2, 6, buf, SCon{D3.k3.hex.char(ee), t4}, {==})
-    : {_ == goal : T.Doc}
-  %k3.hx.rmid(ee, hd, rw, hs, he, ps, sk, ab, sl, a3, 5, buf, t4, {==}) : {_ == goal : T.Doc}
-  %k3.hx.rmid(dd, hd, rw, hs, he, ps, sk, ab, sl, a4, 4, buf, SCon{D3.k3.hex.char(cc),
-    SCon{D3.k3.hex.char(bb), SCon{D3.k3.hex.char(aa), rest}}}, {==}) : {_ == goal : T.Doc}
-  %k3.hx.rmid(cc, hd, rw, hs, he, ps, sk, ab, sl, a5, 3, buf, SCon{D3.k3.hex.char(bb), SCon{D3.k3.hex.char(aa),
-    rest}}, {==}) : {_ == goal : T.Doc}
-  %k3.hx.rmid(bb, hd, rw, hs, he, ps, sk, ab, sl, a6, 2, buf, SCon{D3.k3.hex.char(aa), rest}, {==})
-    : {_ == goal : T.Doc}
-  %k3.hx.rlast(aa, hd, rw, hs, he, ps, sk, ab, sl, a7, 1, buf, rest, {==}, eo) : {_ == goal : T.Doc}
-  ih(sl, 0, 0)
-
 # a character written as itself read from the segment, then the rest
 def k3.PcG(
   +cc: Char,
@@ -910,19 +563,21 @@ def k3.pc(
   +goal: T.Doc,
   eo: {L1.k3.pc.ok(pp) == True{} : Bool},
   ih: k3.Then(hd, rw, hs, he, ps, sk, ab, D3.k3.pc.char(pp) <> buf, rest, goal)
-) -> {T.doc.read(D3.k3.pc.text(pp, rest), T.MScan{k3.q(hd, rw, hs, he, ps, sk, ab, bk, un, lf, buf)}) == goal
-  : T.Doc}:
+) -> {T.doc.read(D3.k3.pc.text(pp, rest), T.MScan{k3.q(hd, rw, hs, he, ps, sk, ab, bk, un, lf, buf)}) == goal : T.Doc}:
   match pp:
     case D3.KpChar{cc}:
       match cc:
         case Chr{+uu}:
           k3.chr(U32.is_eq(uu, 9), uu, {==}, hd, rw, hs, he, ps, sk, ab, bk, un, lf, buf, rest, goal, eo)(ih)
-    case D3.KpEsc{mm}:
-      k3.esc(mm, hd, rw, hs, he, ps, sk, ab, bk, un, lf, buf, rest, goal, ih)
+    case D3.KpEsc{+mm}:
+      M8.es.mark(M8.PSeg{hd}, M8.Keep{"", rw, hs, he, ps, sk, ab}, mm, bk, un, lf, buf, rest,
+        zz => {zz == goal : T.Doc}, ih(M4.qs.lex(hd), un, lf))
     case D3.KpU4{+dd, +cc, +bb, +aa}:
-      k3.u4(dd, cc, bb, aa, hd, rw, hs, he, ps, sk, ab, bk, un, lf, buf, rest, goal, eo, ih)
+      M8.es.u4(M8.PSeg{hd}, M8.Keep{"", rw, hs, he, ps, sk, ab}, dd, cc, bb, aa, bk, un, lf, buf,
+        rest, zz => {zz == goal : T.Doc}, eo, ih(M4.qs.lex(hd), 0, 0))
     case D3.KpU8{+hh, +gg, +ff, +ee, +dd, +cc, +bb, +aa}:
-      k3.u8(hh, gg, ff, ee, dd, cc, bb, aa, hd, rw, hs, he, ps, sk, ab, bk, un, lf, buf, rest, goal, eo, ih)
+      M8.es.u8(M8.PSeg{hd}, M8.Keep{"", rw, hs, he, ps, sk, ab}, hh, gg, ff, ee, dd, cc, bb, aa, bk, un, lf, buf,
+        rest, zz => {zz == goal : T.Doc}, eo, ih(M4.qs.lex(hd), 0, 0))
 
 # every piece of a list a basic string may hold, in order: the rest is read
 # with their characters pushed, from wherever the last piece left back, uni
@@ -944,8 +599,7 @@ def k3.pcs(
   +goal: T.Doc,
   +eo: {L1.k3.pcs.ok(pl) == True{} : Bool},
   ih: k3.Then(hd, rw, hs, he, ps, sk, ab, M2.rev.onto(D3.k3.pcs.name(pl), buf), rest, goal)
-) -> {T.doc.read(D3.k3.pcs.text(pl, rest), T.MScan{k3.q(hd, rw, hs, he, ps, sk, ab, bk, un, lf, buf)}) == goal
-  : T.Doc}:
+) -> {T.doc.read(D3.k3.pcs.text(pl, rest), T.MScan{k3.q(hd, rw, hs, he, ps, sk, ab, bk, un, lf, buf)}) == goal : T.Doc}:
   match pl:
     case []:
       ih(bk, un, lf)

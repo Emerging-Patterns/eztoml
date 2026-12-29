@@ -4,6 +4,7 @@ import ../../main.bend as T
 import ../../src/eq.bend as Eq
 import ../../laws/StringRenderEscapes.bend as L1
 import ./ControlEscapeText.bend as M1
+import ./EscapeReadback.bend as M5
 import ./FreshNamesInRows.bend as M2
 import ./PickAndDigitSteps.bend as M3
 import ./ValueTextReadback.bend as M4
@@ -299,10 +300,9 @@ def qs.q92(
     case True{}:
       ih => ih(T.LHeadQ{})
 
-# CTL: qs.Goal with the escape's text as ss, for ctl.esc.all
-def qs.GoalS(
-  +uu: U32,
-  ss: String,
+# uni and left are 0 after an escape, whatever it was, when they were before it
+def qs.zero(
+  zz: Bool,
   +hd: Bool,
   +rw: List<&2, T.Val>,
   +hs: List<&2, String>,
@@ -310,17 +310,20 @@ def qs.GoalS(
   +ps: List<&2, String>,
   +sk: List<&2, T.Ctx>,
   +ab: Bool,
-  +back: T.Lex,
   +buf: List<&2, Char>,
   +rest: String,
-  +goal: T.Doc
-) -> Type:
-  (@bk: T.Lex -> {T.doc.read(rest, T.MScan{M3.qs(hd, rw, hs, he, ps, sk, ab, bk, Chr{uu} <> buf)}) == goal
-    : T.Doc}) ->
-    {T.doc.read(String.append(ss, rest), T.MScan{M3.qs(hd, rw, hs, he, ps, sk, ab, back, buf)}) == goal : T.Doc}
+  +goal: T.Doc,
+  ih: {T.doc.read(rest, T.MScan{M3.qs(hd, rw, hs, he, ps, sk, ab, M3.qs.lex(hd), buf)}) == goal : T.Doc}
+) -> {T.doc.read(rest, T.MScan{M5.es.tx(M5.PSeg{hd}, M5.Keep{"", rw, hs, he, ps, sk, ab}, M3.qs.lex(hd),
+  M5.es.n(zz, 0), M5.es.n(zz, 0), buf)}) == goal : T.Doc}:
+  match zz:
+    case True{}:
+      ih
+    case False{}:
+      ih
 
-# a control: each of the thirty-three escapes reads back by computation, and
-# leaves back at the segment's state
+# a control's escape reads back as the control, and leaves back at the
+# segment's state
 def qs.ctl(
   +uu: U32,
   +hd: Bool,
@@ -336,79 +339,9 @@ def qs.ctl(
   +goal: T.Doc,
   h_c: {Bool.or(U32.is_lt(uu, 32), U32.is_eq(uu, 127)) == True{} : Bool}
 ) -> qs.Goal(uu, hd, rw, hs, he, ps, sk, ab, back, buf, rest, goal):
-  match hd:
-    case False{}:
-      M1.ctl.esc.all(kk => ss => qs.GoalS(kk, ss, False{}, rw, hs, he, ps, sk, ab, back, buf, rest, goal), uu,
-        h_c,
-        ih => ih(T.LKeyQ{}),
-        ih => ih(T.LKeyQ{}),
-        ih => ih(T.LKeyQ{}),
-        ih => ih(T.LKeyQ{}),
-        ih => ih(T.LKeyQ{}),
-        ih => ih(T.LKeyQ{}),
-        ih => ih(T.LKeyQ{}),
-        ih => ih(T.LKeyQ{}),
-        ih => ih(T.LKeyQ{}),
-        ih => ih(T.LKeyQ{}),
-        ih => ih(T.LKeyQ{}),
-        ih => ih(T.LKeyQ{}),
-        ih => ih(T.LKeyQ{}),
-        ih => ih(T.LKeyQ{}),
-        ih => ih(T.LKeyQ{}),
-        ih => ih(T.LKeyQ{}),
-        ih => ih(T.LKeyQ{}),
-        ih => ih(T.LKeyQ{}),
-        ih => ih(T.LKeyQ{}),
-        ih => ih(T.LKeyQ{}),
-        ih => ih(T.LKeyQ{}),
-        ih => ih(T.LKeyQ{}),
-        ih => ih(T.LKeyQ{}),
-        ih => ih(T.LKeyQ{}),
-        ih => ih(T.LKeyQ{}),
-        ih => ih(T.LKeyQ{}),
-        ih => ih(T.LKeyQ{}),
-        ih => ih(T.LKeyQ{}),
-        ih => ih(T.LKeyQ{}),
-        ih => ih(T.LKeyQ{}),
-        ih => ih(T.LKeyQ{}),
-        ih => ih(T.LKeyQ{}),
-        ih => ih(T.LKeyQ{}))
-    case True{}:
-      M1.ctl.esc.all(kk => ss => qs.GoalS(kk, ss, True{}, rw, hs, he, ps, sk, ab, back, buf, rest, goal), uu,
-        h_c,
-        ih => ih(T.LHeadQ{}),
-        ih => ih(T.LHeadQ{}),
-        ih => ih(T.LHeadQ{}),
-        ih => ih(T.LHeadQ{}),
-        ih => ih(T.LHeadQ{}),
-        ih => ih(T.LHeadQ{}),
-        ih => ih(T.LHeadQ{}),
-        ih => ih(T.LHeadQ{}),
-        ih => ih(T.LHeadQ{}),
-        ih => ih(T.LHeadQ{}),
-        ih => ih(T.LHeadQ{}),
-        ih => ih(T.LHeadQ{}),
-        ih => ih(T.LHeadQ{}),
-        ih => ih(T.LHeadQ{}),
-        ih => ih(T.LHeadQ{}),
-        ih => ih(T.LHeadQ{}),
-        ih => ih(T.LHeadQ{}),
-        ih => ih(T.LHeadQ{}),
-        ih => ih(T.LHeadQ{}),
-        ih => ih(T.LHeadQ{}),
-        ih => ih(T.LHeadQ{}),
-        ih => ih(T.LHeadQ{}),
-        ih => ih(T.LHeadQ{}),
-        ih => ih(T.LHeadQ{}),
-        ih => ih(T.LHeadQ{}),
-        ih => ih(T.LHeadQ{}),
-        ih => ih(T.LHeadQ{}),
-        ih => ih(T.LHeadQ{}),
-        ih => ih(T.LHeadQ{}),
-        ih => ih(T.LHeadQ{}),
-        ih => ih(T.LHeadQ{}),
-        ih => ih(T.LHeadQ{}),
-        ih => ih(T.LHeadQ{}))
+  ih => M5.es.ctl(M5.PSeg{hd}, M5.Keep{"", rw, hs, he, ps, sk, ab}, uu, back, 0, 0, buf, rest,
+    zz => {zz == goal : T.Doc}, h_c, +zz => qs.zero(zz, hd, rw, hs, he, ps, sk, ab, Chr{uu} <> buf, rest, goal,
+      ih(M3.qs.lex(hd))))
 
 # one code point k that the test found: its answer answers for the character
 def qs.is(
@@ -504,8 +437,7 @@ def qs.escs(
   +rs: String,
   +gl: T.Doc,
   ih: @bk: T.Lex -> {T.doc.read(rs, T.MScan{M3.qs(hd, rw, hs, he, ps, sk, ab, bk, M2.rev.onto(ss, buf))}) == gl : T.Doc}
-) -> {T.doc.read(String.append(L1.escs(ss), rs), T.MScan{M3.qs(hd, rw, hs, he, ps, sk, ab, back, buf)}) == gl
-  : T.Doc}:
+) -> {T.doc.read(String.append(L1.escs(ss), rs), T.MScan{M3.qs(hd, rw, hs, he, ps, sk, ab, back, buf)}) == gl : T.Doc}:
   match ss:
     case SNil{}:
       ih(back)

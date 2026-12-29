@@ -11,11 +11,11 @@ import ./ValueTextReadback.bend as M2
 # sv.eat) while its pieces are characters written as themselves, and in
 # LStr once an escape copies the span; a literal string as a span alone; a
 # multi-line string in LStr with the trims of LTrim and LFold and the quotes
-# of LMq and LMqEnd. Escapes go through KEY-3's symbolic hex reader
-# (k3.hx.dv, k3.hx.ok, k3.hx.scan), so every \u and \U costs the same few
-# lemmas. Every field a string leaves alone is a parameter (bd the error, rw
-# the rows, hs heads, he here, ps parts, sk the stack, ab arrtab), and the
-# rest of the walk is a motive PP over the document, as in WP-S and WP-C.
+# of LMq and LMqEnd. Escapes go through EscapeReadback's symbolic hex reader
+# (es.mark, es.u4, es.u8), so every \u and \U costs the same few lemmas.
+# Every field a string leaves alone is a parameter (bd the error, rw the rows,
+# hs heads, he here, ps parts, sk the stack, ab arrtab), and the rest of the
+# walk is a motive PP over the document, as in WP-S and WP-C.
 
 # Characters. basic-unescaped and literal-char leave out every control but
 # tab, so a character either takes is pushed by the string states, and is no

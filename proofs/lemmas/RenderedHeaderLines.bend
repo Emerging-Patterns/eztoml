@@ -19,6 +19,7 @@ import ../../laws/defs/PartialDerivationRules.bend as D4
 import ./BareKeyValueScan.bend as M1
 import ./ControlEscapeText.bend as M2
 import ./DecimalArithmetic.bend as M3
+import ./EscapeReadback.bend as M14
 import ./FailedWalkNameCompare.bend as M4
 import ./FreshNamesInRows.bend as M5
 import ./HeaderDefinesTables.bend as M6
@@ -72,8 +73,7 @@ def wh.more(segs: List<&2, String>) -> String:
 def wh.rev2(
   +t: List<&2, String>,
   +ss: String
-) -> {List.reverse(&2, String, List.reverse.go(&2, String, t, [ss])) == ss <> t
-  : List<&2, String>}:
+) -> {List.reverse(&2, String, List.reverse.go(&2, String, t, [ss])) == ss <> t : List<&2, String>}:
   Equal.trans(List<&2, String>,
     List.reverse.go(&2, String, List.reverse.go(&2, String, t, [ss]), []),
     ss <> List.append(&2, String, t, []),
@@ -121,8 +121,7 @@ def wh.join(
   +pp: String,
   +kk: String,
   +ep: {String.is_empty(pp) == False{} : Bool}
-) -> {T.tree.pre(D1.tb.join(ss, pp), kk) == String.append(pp, wh.more(List.append(&2, String, ss,
-  [kk]))) : String}:
+) -> {T.tree.pre(D1.tb.join(ss, pp), kk) == String.append(pp, wh.more(List.append(&2, String, ss, [kk]))) : String}:
   match ss:
     case []:
       Equal.trans(String, T.tree.pre(pp, kk), String.append(pp, SCon{'.', T.key(kk)}),
@@ -614,29 +613,9 @@ def qh.q92(
 ) -> qh.Goal(92, rw, hs, he, ps, sk, ab, bk, un, lf, buf, rest, PP):
   ih => ih(T.LHeadQ{}, un, lf)
 
-# CTL: qh.Goal with the escape's text as ss, for ctl.esc.all
-def qh.GoalS(
-  +uu: U32,
-  ss: String,
-  +rw: List<&2, T.Val>,
-  +hs: List<&2, String>,
-  +he: List<&2, String>,
-  +ps: List<&2, String>,
-  +sk: List<&2, T.Ctx>,
-  +ab: Bool,
-  +bk: T.Lex,
-  +un: U32,
-  +lf: U32,
-  +buf: List<&2, Char>,
-  +rest: String,
-  -PP: T.Doc -> Type
-) -> Type:
-  qh.Then(rw, hs, he, ps, sk, ab, Chr{uu} <> buf, rest, PP) ->
-    PP(T.doc.read(String.append(ss, rest), T.MScan{M1.qh(rw, hs, he, ps, sk, ab, bk, un, lf, buf)}))
-
-# a control: each of the thirty-three escapes reads back by computation and
-# leaves back at the key's state. The five with a letter (\b, \t, \n, \f,
-# \r) leave uni and left as they were; a \u escape leaves both at 0
+# a control's escape reads back as the control, and leaves back at the key's
+# state. A \u one leaves uni and left at 0, and one with a letter leaves them
+# as they were
 def qh.ctl(
   +uu: U32,
   +rw: List<&2, T.Val>,
@@ -653,40 +632,8 @@ def qh.ctl(
   -PP: T.Doc -> Type,
   h_c: {Bool.or(U32.is_lt(uu, 32), U32.is_eq(uu, 127)) == True{} : Bool}
 ) -> qh.Goal(uu, rw, hs, he, ps, sk, ab, bk, un, lf, buf, rest, PP):
-  M2.ctl.esc.all(kk => ss => qh.GoalS(kk, ss, rw, hs, he, ps, sk, ab, bk, un, lf, buf, rest, PP), uu, h_c,
-    ih => ih(T.LHeadQ{}, 0, 0),
-    ih => ih(T.LHeadQ{}, 0, 0),
-    ih => ih(T.LHeadQ{}, 0, 0),
-    ih => ih(T.LHeadQ{}, 0, 0),
-    ih => ih(T.LHeadQ{}, 0, 0),
-    ih => ih(T.LHeadQ{}, 0, 0),
-    ih => ih(T.LHeadQ{}, 0, 0),
-    ih => ih(T.LHeadQ{}, 0, 0),
-    ih => ih(T.LHeadQ{}, un, lf),
-    ih => ih(T.LHeadQ{}, un, lf),
-    ih => ih(T.LHeadQ{}, un, lf),
-    ih => ih(T.LHeadQ{}, 0, 0),
-    ih => ih(T.LHeadQ{}, un, lf),
-    ih => ih(T.LHeadQ{}, un, lf),
-    ih => ih(T.LHeadQ{}, 0, 0),
-    ih => ih(T.LHeadQ{}, 0, 0),
-    ih => ih(T.LHeadQ{}, 0, 0),
-    ih => ih(T.LHeadQ{}, 0, 0),
-    ih => ih(T.LHeadQ{}, 0, 0),
-    ih => ih(T.LHeadQ{}, 0, 0),
-    ih => ih(T.LHeadQ{}, 0, 0),
-    ih => ih(T.LHeadQ{}, 0, 0),
-    ih => ih(T.LHeadQ{}, 0, 0),
-    ih => ih(T.LHeadQ{}, 0, 0),
-    ih => ih(T.LHeadQ{}, 0, 0),
-    ih => ih(T.LHeadQ{}, 0, 0),
-    ih => ih(T.LHeadQ{}, 0, 0),
-    ih => ih(T.LHeadQ{}, 0, 0),
-    ih => ih(T.LHeadQ{}, 0, 0),
-    ih => ih(T.LHeadQ{}, 0, 0),
-    ih => ih(T.LHeadQ{}, 0, 0),
-    ih => ih(T.LHeadQ{}, 0, 0),
-    ih => ih(T.LHeadQ{}, 0, 0))
+  ih => M14.es.ctl(M14.PSeg{True{}}, M14.Keep{"", rw, hs, he, ps, sk, ab}, uu, bk, un, lf, buf, rest, PP, h_c,
+    +zz => ih(T.LHeadQ{}, M14.es.n(zz, un), M14.es.n(zz, lf)))
 
 # one code point k that the test found: its answer answers for the character
 def qh.is(
