@@ -4094,27 +4094,36 @@ def n1.eqn(aa: Nat, bb: Nat, +hh: {Nat.is_eq(aa, bb) == True{} : Bool}) -> {aa =
     case 1n+(+a1) 1n+(+b1):
       Equal.cong(Nat, Nat, nn => 1n+nn, a1, b1, n1.eqn(a1, b1, hh))
 
-# one more than a quotient and remainder by ten: the remainder goes up, or
-# after 9 the quotient does
-def n1.dq.t(nine: Bool, qq: Nat, mm: Nat) -> Nat & Nat:
-  match nine:
-    case True{}:
-      (1n+qq, 0n)
-    case False{}:
-      (qq, 1n+mm)
-
-# one more than a quotient and remainder
+# ten more than a quotient and remainder by ten
 def n1.dq.n(pr: Nat & Nat) -> Nat & Nat:
   match pr:
-    case (+qq, +mm):
-      n1.dq.t(Nat.is_eq(mm, 9n), qq, mm)
+    case (qq, mm):
+      (1n+qq, mm)
 
-# a Nat's quotient and remainder by ten, counted up one at a time
+# a Nat's quotient and remainder by ten, ten taken off at a time
 def n1.dq(xx: Nat) -> Nat & Nat:
   match xx:
     case 0n:
       (0n, 0n)
-    case 1n+pp:
+    case 1n:
+      (0n, 1n)
+    case 2n:
+      (0n, 2n)
+    case 3n:
+      (0n, 3n)
+    case 4n:
+      (0n, 4n)
+    case 5n:
+      (0n, 5n)
+    case 6n:
+      (0n, 6n)
+    case 7n:
+      (0n, 7n)
+    case 8n:
+      (0n, 8n)
+    case 9n:
+      (0n, 9n)
+    case 10n+pp:
       n1.dq.n(n1.dq(pp))
 
 # the quotient of a pair
@@ -4141,37 +4150,38 @@ def n1.pv.e(pr: Nat & Nat) -> {n1.pv(pr) == Nat.add(Nat.mul(n1.pq(pr), 10n), n1.
     case (_q, _m):
       {==}
 
-# one more, by whether the remainder was 9
-def n1.dq.tv(
-  nine: Bool,
-  +qq: Nat,
-  +mm: Nat,
-  +en: {Nat.is_eq(mm, 9n) == nine : Bool}
-) -> {n1.pv(n1.dq.t(nine, qq, mm)) == 1n+Nat.add(Nat.mul(qq, 10n), mm) : Nat}:
-  match nine:
-    case True{}:
-      %Equal.sym(Nat, mm, 9n, n1.eqn(mm, 9n, en)) : {Nat.add(Nat.mul(1n+qq, 10n), 0n) == 1n+Nat.add(Nat.mul(qq, 10n), _)
-        : Nat}
-      %Equal.sym(Nat, Nat.add(Nat.mul(qq, 10n), 9n), Nat.add(9n, Nat.mul(qq, 10n)), Ar.nat_add_comm(Nat.mul(qq, 10n),
-        9n)) : {Nat.add(Nat.mul(1n+qq, 10n), 0n) == 1n+_ : Nat}
-      Ar.nat_add_zero(Nat.mul(1n+qq, 10n))
-    case False{}:
-      Ar.nat_add_succ(Nat.mul(qq, 10n), mm)
-
-# one more than a pair is worth one more
-def n1.dq.nv(pr: Nat & Nat) -> {n1.pv(n1.dq.n(pr)) == 1n+n1.pv(pr) : Nat}:
+# ten more than a pair is worth ten more
+def n1.dq.nv(pr: Nat & Nat) -> {n1.pv(n1.dq.n(pr)) == 10n+n1.pv(pr) : Nat}:
   match pr:
-    case (+qq, +mm):
-      n1.dq.tv(Nat.is_eq(mm, 9n), qq, mm, {==})
+    case (_q, _m):
+      {==}
 
 # a Nat is its quotient by ten times ten and its remainder
 def n1.qr(xx: Nat) -> {n1.pv(n1.dq(xx)) == xx : Nat}:
   match xx:
     case 0n:
       {==}
-    case 1n+(+pp):
-      Equal.trans(Nat, n1.pv(n1.dq.n(n1.dq(pp))), 1n+n1.pv(n1.dq(pp)), 1n+pp, n1.dq.nv(n1.dq(pp)), Equal.cong(Nat,
-        Nat, nn => 1n+nn, n1.pv(n1.dq(pp)), pp, n1.qr(pp)))
+    case 1n:
+      {==}
+    case 2n:
+      {==}
+    case 3n:
+      {==}
+    case 4n:
+      {==}
+    case 5n:
+      {==}
+    case 6n:
+      {==}
+    case 7n:
+      {==}
+    case 8n:
+      {==}
+    case 9n:
+      {==}
+    case 10n+(+pp):
+      Equal.trans(Nat, n1.pv(n1.dq.n(n1.dq(pp))), 10n+n1.pv(n1.dq(pp)), 10n+pp, n1.dq.nv(n1.dq(pp)),
+        Equal.cong(Nat, Nat, nn => 10n+nn, n1.pv(n1.dq(pp)), pp, n1.qr(pp)))
 
 # small Nats as the digits of a numeral, least-significant first
 def n1.nv(ds: List<&2, Nat>) -> Nat:
