@@ -438,6 +438,316 @@ def gd.s.step(
       List.append(&2, T.Val, T.rows.seal(t), [D2.sealed(xx)]), L2.seal_puts_newest_last(xx, t)),
     gd.w1(T.rows.seal(t), D2.sealed(xx), at, et, e1, ef))
 
+# the first of a well-formed list passes its test
+def gd.S.h(
+  +xx: T.Val,
+  +t: List<&2, T.Val>,
+  +at: T.WfAt,
+  +ee: {T.wf.go(xx <> t, at) == True{} : Bool}
+) -> {M4.gd.h1(xx, t, at) == True{} : Bool}:
+  M4.gd.l(M4.gd.h1(xx, t, at), T.wf.go(t, at), M4.gd.gen.un(xx, t, at, ee))
+
+# and the rest is well-formed
+def gd.S.t(
+  +xx: T.Val,
+  +t: List<&2, T.Val>,
+  +at: T.WfAt,
+  +ee: {T.wf.go(xx <> t, at) == True{} : Bool}
+) -> {T.wf.go(t, at) == True{} : Bool}:
+  M4.gd.r(M4.gd.h1(xx, t, at), T.wf.go(t, at), M4.gd.gen.un(xx, t, at, ee))
+
+# a first pair's value passes the test of where it sits
+def gd.S.p(
+  +n: String,
+  +vv: T.Val,
+  +t: List<&2, T.Val>,
+  +at: T.WfAt,
+  +ee: {T.wf.go(T.VPair{n, vv} <> t, at) == True{} : Bool}
+) -> {M4.gd.pa(at, n, vv) == True{} : Bool}:
+  M4.gd.r(T.wf.key(n, t), M4.gd.pa(at, n, vv), gd.S.h(T.VPair{n, vv}, t, at, ee))
+
+# an element that is no pair, sealed as uu, onto the sealed rest
+def gd.S.one(
+  +xx: T.Val,
+  +uu: T.Val,
+  +t: List<&2, T.Val>,
+  +at: T.WfAt,
+  +es: {uu == D2.sealed(xx) : T.Val},
+  +et: {T.wf.go(T.rows.seal(t), at) == True{} : Bool},
+  eu: {M4.gd.h1(uu, [], at) == True{} : Bool},
+  ef: {gd.fy(T.rows.seal(t), uu) == True{} : Bool}
+) -> {T.wf.go(T.rows.seal(xx <> t), at) == True{} : Bool}:
+  gd.s.step(xx, t, at, et,
+    %es : {T.wf.go([_], at) == True{} : Bool} M4.gd.gen.mk(uu, [], at, eu, {==}),
+    %es : {gd.fy(T.rows.seal(t), _) == True{} : Bool} ef)
+
+# a pair whose value is sealed as uu: its name is as new among the sealed
+# rest as it was before
+def gd.S.pair(
+  +n: String,
+  +vv: T.Val,
+  +uu: T.Val,
+  +t: List<&2, T.Val>,
+  +at: T.WfAt,
+  +ee: {T.wf.go(T.VPair{n, vv} <> t, at) == True{} : Bool},
+  +es: {T.VPair{n, uu} == D2.sealed(T.VPair{n, vv}) : T.Val},
+  +et: {T.wf.go(T.rows.seal(t), at) == True{} : Bool},
+  eu: {M4.gd.pa(at, n, uu) == True{} : Bool}
+) -> {T.wf.go(T.rows.seal(T.VPair{n, vv} <> t), at) == True{} : Bool}:
+  +kt = {M4.gd.l(T.wf.key(n, t), M4.gd.pa(at, n, vv), gd.S.h(T.VPair{n, vv}, t, at, ee))
+    : {T.wf.key(n, t) == True{} : Bool}}
+  gd.S.one(T.VPair{n, vv}, T.VPair{n, uu}, t, at, es, et,
+    M4.gd.tt(T.wf.key(n, []), M4.gd.pa(at, n, uu),
+      M4.gd.tt(T.wf.text(n), True{}, M4.gd.l(T.wf.text(n), T.wf.fresh(T.get(t, n)), kt), {==}), eu),
+    Equal.trans(Bool, T.wf.fresh(T.get(T.rows.seal(t), n)), T.wf.fresh(T.get(t, n)), True{}, gd.seal.names(t, n),
+      M4.gd.r(T.wf.text(n), T.wf.fresh(T.get(t, n)), kt)))
+
+# an array or an inline table inside an array: its list is well-formed
+def gd.S.box(
+  at: T.WfAt,
+  bb: Bool,
+  e1: {M4.gd.it.box(at, bb) == True{} : Bool}
+) -> {bb == True{} : Bool}:
+  match at:
+    case T.WfRows{+h}:
+      Eq.bit.absurd(&2, {bb == True{} : Bool}, e1)
+    case T.WfInl{}:
+      Eq.bit.absurd(&2, {bb == True{} : Bool}, e1)
+    case T.WfItems{}:
+      e1
+    case T.WfElems{+h}:
+      Eq.bit.absurd(&2, {bb == True{} : Bool}, e1)
+
+# and it may be any other well-formed list
+def gd.S.box.to(
+  at: T.WfAt,
+  +bb: Bool,
+  +cc: Bool,
+  e1: {M4.gd.it.box(at, bb) == True{} : Bool},
+  e2: {cc == True{} : Bool}
+) -> {M4.gd.it.box(at, cc) == True{} : Bool}:
+  match at:
+    case T.WfRows{+h}:
+      Eq.bit.absurd(&2, {M4.gd.it.box(T.WfRows{h}, cc) == True{} : Bool}, e1)
+    case T.WfInl{}:
+      Eq.bit.absurd(&2, {M4.gd.it.box(T.WfInl{}, cc) == True{} : Bool}, e1)
+    case T.WfItems{}:
+      e2
+    case T.WfElems{+h}:
+      Eq.bit.absurd(&2, {M4.gd.it.box(T.WfElems{h}, cc) == True{} : Bool}, e1)
+
+# an element of an array of tables: its rows are well-formed
+def gd.S.aot(
+  at: T.WfAt,
+  +p: String,
+  +r: List<&2, T.Val>,
+  e1: {M4.gd.it.aot(at, p, r) == True{} : Bool}
+) -> {T.wf.go(r, T.WfRows{p}) == True{} : Bool}:
+  match at:
+    case T.WfRows{+h}:
+      Eq.bit.absurd(&2, {T.wf.go(r, T.WfRows{p}) == True{} : Bool}, e1)
+    case T.WfInl{}:
+      Eq.bit.absurd(&2, {T.wf.go(r, T.WfRows{p}) == True{} : Bool}, e1)
+    case T.WfItems{}:
+      Eq.bit.absurd(&2, {T.wf.go(r, T.WfRows{p}) == True{} : Bool}, e1)
+    case T.WfElems{+h}:
+      M4.gd.r(T.str.eq(p, h), T.wf.go(r, T.WfRows{p}), e1)
+
+# and they may be any other well-formed rows
+def gd.S.aot.to(
+  at: T.WfAt,
+  +p: String,
+  +r: List<&2, T.Val>,
+  +u: List<&2, T.Val>,
+  e1: {M4.gd.it.aot(at, p, r) == True{} : Bool},
+  e2: {T.wf.go(u, T.WfRows{p}) == True{} : Bool}
+) -> {M4.gd.it.aot(at, p, u) == True{} : Bool}:
+  match at:
+    case T.WfRows{+h}:
+      Eq.bit.absurd(&2, {M4.gd.it.aot(T.WfRows{h}, p, u) == True{} : Bool}, e1)
+    case T.WfInl{}:
+      Eq.bit.absurd(&2, {M4.gd.it.aot(T.WfInl{}, p, u) == True{} : Bool}, e1)
+    case T.WfItems{}:
+      Eq.bit.absurd(&2, {M4.gd.it.aot(T.WfItems{}, p, u) == True{} : Bool}, e1)
+    case T.WfElems{+h}:
+      M4.gd.tt(T.str.eq(p, h), T.wf.go(u, T.WfRows{p}), M4.gd.l(T.str.eq(p, h), T.wf.go(r, T.WfRows{p}), e1), e2)
+
+# a pair of an array: its elements are well-formed
+def gd.S.arr(
+  at: T.WfAt,
+  +n: String,
+  +r: List<&2, T.Val>,
+  e1: {M4.gd.pa(at, n, T.VArr{r}) == True{} : Bool}
+) -> {T.wf.go(r, T.WfItems{}) == True{} : Bool}:
+  match at:
+    case T.WfRows{+h}:
+      e1
+    case T.WfInl{}:
+      e1
+    case T.WfItems{}:
+      Eq.bit.absurd(&2, {T.wf.go(r, T.WfItems{}) == True{} : Bool}, e1)
+    case T.WfElems{+h}:
+      Eq.bit.absurd(&2, {T.wf.go(r, T.WfItems{}) == True{} : Bool}, e1)
+
+# and they may be any others that are
+def gd.S.arr.to(
+  at: T.WfAt,
+  +n: String,
+  +r: List<&2, T.Val>,
+  +u: List<&2, T.Val>,
+  e1: {M4.gd.pa(at, n, T.VArr{r}) == True{} : Bool},
+  e2: {T.wf.go(u, T.WfItems{}) == True{} : Bool}
+) -> {M4.gd.pa(at, n, T.VArr{u}) == True{} : Bool}:
+  match at:
+    case T.WfRows{+h}:
+      e2
+    case T.WfInl{}:
+      e2
+    case T.WfItems{}:
+      Eq.bit.absurd(&2, {M4.gd.pa(T.WfItems{}, n, T.VArr{u}) == True{} : Bool}, e1)
+    case T.WfElems{+h}:
+      Eq.bit.absurd(&2, {M4.gd.pa(T.WfElems{h}, n, T.VArr{u}) == True{} : Bool}, e1)
+
+# a pair of an inline table: its pairs are well-formed
+def gd.S.inl(
+  at: T.WfAt,
+  +n: String,
+  +r: List<&2, T.Val>,
+  e1: {M4.gd.pa(at, n, T.VInl{r}) == True{} : Bool}
+) -> {T.wf.go(r, T.WfInl{}) == True{} : Bool}:
+  match at:
+    case T.WfRows{+h}:
+      e1
+    case T.WfInl{}:
+      e1
+    case T.WfItems{}:
+      Eq.bit.absurd(&2, {T.wf.go(r, T.WfInl{}) == True{} : Bool}, e1)
+    case T.WfElems{+h}:
+      Eq.bit.absurd(&2, {T.wf.go(r, T.WfInl{}) == True{} : Bool}, e1)
+
+# and they may be any others that are
+def gd.S.inl.to(
+  at: T.WfAt,
+  +n: String,
+  +r: List<&2, T.Val>,
+  +u: List<&2, T.Val>,
+  e1: {M4.gd.pa(at, n, T.VInl{r}) == True{} : Bool},
+  e2: {T.wf.go(u, T.WfInl{}) == True{} : Bool}
+) -> {M4.gd.pa(at, n, T.VInl{u}) == True{} : Bool}:
+  match at:
+    case T.WfRows{+h}:
+      e2
+    case T.WfInl{}:
+      e2
+    case T.WfItems{}:
+      Eq.bit.absurd(&2, {M4.gd.pa(T.WfItems{}, n, T.VInl{u}) == True{} : Bool}, e1)
+    case T.WfElems{+h}:
+      Eq.bit.absurd(&2, {M4.gd.pa(T.WfElems{h}, n, T.VInl{u}) == True{} : Bool}, e1)
+
+# a pair of a table: its rows are well-formed
+def gd.S.head(
+  at: T.WfAt,
+  +n: String,
+  +p: String,
+  +r: List<&2, T.Val>,
+  e1: {M4.gd.pa(at, n, T.VHead{p, r}) == True{} : Bool}
+) -> {T.wf.go(r, T.WfRows{p}) == True{} : Bool}:
+  match at:
+    case T.WfRows{+h}:
+      M4.gd.r(T.str.eq(p, T.tree.pre(h, n)), T.wf.go(r, T.WfRows{p}), e1)
+    case T.WfInl{}:
+      Eq.bit.absurd(&2, {T.wf.go(r, T.WfRows{p}) == True{} : Bool}, e1)
+    case T.WfItems{}:
+      Eq.bit.absurd(&2, {T.wf.go(r, T.WfRows{p}) == True{} : Bool}, e1)
+    case T.WfElems{+h}:
+      Eq.bit.absurd(&2, {T.wf.go(r, T.WfRows{p}) == True{} : Bool}, e1)
+
+# and they may be any others that are
+def gd.S.head.to(
+  at: T.WfAt,
+  +n: String,
+  +p: String,
+  +r: List<&2, T.Val>,
+  +u: List<&2, T.Val>,
+  e1: {M4.gd.pa(at, n, T.VHead{p, r}) == True{} : Bool},
+  e2: {T.wf.go(u, T.WfRows{p}) == True{} : Bool}
+) -> {M4.gd.pa(at, n, T.VHead{p, u}) == True{} : Bool}:
+  match at:
+    case T.WfRows{+h}:
+      M4.gd.tt(T.str.eq(p, T.tree.pre(h, n)), T.wf.go(u, T.WfRows{p}), M4.gd.l(T.str.eq(p, T.tree.pre(h, n)),
+        T.wf.go(r, T.WfRows{p}), e1), e2)
+    case T.WfInl{}:
+      Eq.bit.absurd(&2, {M4.gd.pa(T.WfInl{}, n, T.VHead{p, u}) == True{} : Bool}, e1)
+    case T.WfItems{}:
+      Eq.bit.absurd(&2, {M4.gd.pa(T.WfItems{}, n, T.VHead{p, u}) == True{} : Bool}, e1)
+    case T.WfElems{+h}:
+      Eq.bit.absurd(&2, {M4.gd.pa(T.WfElems{h}, n, T.VHead{p, u}) == True{} : Bool}, e1)
+
+# a pair of an array of tables: its elements are well-formed
+def gd.S.aots(
+  at: T.WfAt,
+  +n: String,
+  +p: String,
+  +r: List<&2, T.Val>,
+  e1: {M4.gd.pa(at, n, T.VAots{p, r}) == True{} : Bool}
+) -> {T.wf.go(r, T.WfElems{p}) == True{} : Bool}:
+  match at:
+    case T.WfRows{+h}:
+      M4.gd.r(T.str.eq(p, T.tree.pre(h, n)), T.wf.go(r, T.WfElems{p}),
+        M4.gd.r(Bool.not(List.is_empty(&2, T.Val, r)), Bool.and(T.str.eq(p, T.tree.pre(h, n)), T.wf.go(r,
+          T.WfElems{p})), e1))
+    case T.WfInl{}:
+      Eq.bit.absurd(&2, {T.wf.go(r, T.WfElems{p}) == True{} : Bool}, e1)
+    case T.WfItems{}:
+      Eq.bit.absurd(&2, {T.wf.go(r, T.WfElems{p}) == True{} : Bool}, e1)
+    case T.WfElems{+h}:
+      Eq.bit.absurd(&2, {T.wf.go(r, T.WfElems{p}) == True{} : Bool}, e1)
+
+# and there is one
+def gd.S.aots.some(
+  at: T.WfAt,
+  +n: String,
+  +p: String,
+  +r: List<&2, T.Val>,
+  e1: {M4.gd.pa(at, n, T.VAots{p, r}) == True{} : Bool}
+) -> {Bool.not(List.is_empty(&2, T.Val, r)) == True{} : Bool}:
+  match at:
+    case T.WfRows{+h}:
+      M4.gd.l(Bool.not(List.is_empty(&2, T.Val, r)), Bool.and(T.str.eq(p, T.tree.pre(h, n)), T.wf.go(r, T.WfElems{p})),
+        e1)
+    case T.WfInl{}:
+      Eq.bit.absurd(&2, {Bool.not(List.is_empty(&2, T.Val, r)) == True{} : Bool}, e1)
+    case T.WfItems{}:
+      Eq.bit.absurd(&2, {Bool.not(List.is_empty(&2, T.Val, r)) == True{} : Bool}, e1)
+    case T.WfElems{+h}:
+      Eq.bit.absurd(&2, {Bool.not(List.is_empty(&2, T.Val, r)) == True{} : Bool}, e1)
+
+# and they may be any others that are, if there is one
+def gd.S.aots.to(
+  at: T.WfAt,
+  +n: String,
+  +p: String,
+  +r: List<&2, T.Val>,
+  +u: List<&2, T.Val>,
+  +e1: {M4.gd.pa(at, n, T.VAots{p, r}) == True{} : Bool},
+  e2: {Bool.not(List.is_empty(&2, T.Val, u)) == True{} : Bool},
+  e3: {T.wf.go(u, T.WfElems{p}) == True{} : Bool}
+) -> {M4.gd.pa(at, n, T.VAots{p, u}) == True{} : Bool}:
+  match at:
+    case T.WfRows{+h}:
+      M4.gd.tt(Bool.not(List.is_empty(&2, T.Val, u)), Bool.and(T.str.eq(p, T.tree.pre(h, n)), T.wf.go(u,
+        T.WfElems{p})), e2,
+        M4.gd.tt(T.str.eq(p, T.tree.pre(h, n)), T.wf.go(u, T.WfElems{p}),
+          M4.gd.l(T.str.eq(p, T.tree.pre(h, n)), T.wf.go(r, T.WfElems{p}),
+            M4.gd.r(Bool.not(List.is_empty(&2, T.Val, r)), Bool.and(T.str.eq(p, T.tree.pre(h, n)), T.wf.go(r,
+              T.WfElems{p})), e1)), e3))
+    case T.WfInl{}:
+      Eq.bit.absurd(&2, {M4.gd.pa(T.WfInl{}, n, T.VAots{p, u}) == True{} : Bool}, e1)
+    case T.WfItems{}:
+      Eq.bit.absurd(&2, {M4.gd.pa(T.WfItems{}, n, T.VAots{p, u}) == True{} : Bool}, e1)
+    case T.WfElems{+h}:
+      Eq.bit.absurd(&2, {M4.gd.pa(T.WfElems{h}, n, T.VAots{p, u}) == True{} : Bool}, e1)
+
 # sealing keeps a list well-formed wherever it sits: tables, arrays of
 # tables and inline tables come out reversed, arrays in order, every table
 # inside sealed the same way
@@ -450,857 +760,95 @@ def gd.S(
     case []:
       {==}
     case T.VStr{+r} <> +t:
-      match at:
-        case T.WfRows{+h}:
-          Eq.bit.absurd(&2, {T.wf.go(T.rows.seal(T.VStr{r} <> t), T.WfRows{h}) == True{} : Bool},
-              M4.gd.l(M4.gd.h1(T.VStr{r},
-            t, T.WfRows{h}), T.wf.go(t, T.WfRows{h}), M4.gd.gen.un(T.VStr{r}, t, T.WfRows{h}, ee)))
-        case T.WfInl{}:
-          Eq.bit.absurd(&2, {T.wf.go(T.rows.seal(T.VStr{r} <> t), T.WfInl{}) == True{} : Bool},
-              M4.gd.l(M4.gd.h1(T.VStr{r},
-            t, T.WfInl{}), T.wf.go(t, T.WfInl{}), M4.gd.gen.un(T.VStr{r}, t, T.WfInl{}, ee)))
-        case T.WfItems{}:
-          gd.s.step(T.VStr{r}, t, T.WfItems{},
-            gd.S(t, T.WfItems{}, M4.gd.r(M4.gd.h1(T.VStr{r}, t, T.WfItems{}), T.wf.go(t, T.WfItems{}),
-                M4.gd.gen.un(T.VStr{r},
-              t, T.WfItems{}, ee))),
-            M4.gd.gen.mk(T.VStr{r}, [], T.WfItems{}, M4.gd.l(M4.gd.h1(T.VStr{r}, t, T.WfItems{}), T.wf.go(t,
-                T.WfItems{}),
-              M4.gd.gen.un(T.VStr{r}, t, T.WfItems{}, ee)), {==}),
-            {==})
-        case T.WfElems{+h}:
-          Eq.bit.absurd(&2, {T.wf.go(T.rows.seal(T.VStr{r} <> t), T.WfElems{h}) == True{} : Bool},
-            M4.gd.l(M4.gd.h1(T.VStr{r}, t, T.WfElems{h}), T.wf.go(t, T.WfElems{h}), M4.gd.gen.un(T.VStr{r}, t,
-                T.WfElems{h},
-            ee)))
+      gd.S.one(T.VStr{r}, T.VStr{r}, t, at, {==}, gd.S(t, at, gd.S.t(T.VStr{r}, t, at, ee)),
+        gd.S.h(T.VStr{r}, t, at, ee), {==})
     case T.VSpan{+p, +r} <> +t:
-      match at:
-        case T.WfRows{+h}:
-          Eq.bit.absurd(&2, {T.wf.go(T.rows.seal(T.VSpan{p, r} <> t), T.WfRows{h}) == True{} : Bool},
-            M4.gd.l(M4.gd.h1(T.VSpan{p, r}, t, T.WfRows{h}), T.wf.go(t, T.WfRows{h}), M4.gd.gen.un(T.VSpan{p, r}, t,
-            T.WfRows{h}, ee)))
-        case T.WfInl{}:
-          Eq.bit.absurd(&2, {T.wf.go(T.rows.seal(T.VSpan{p, r} <> t), T.WfInl{}) == True{} : Bool},
-            M4.gd.l(M4.gd.h1(T.VSpan{p, r}, t, T.WfInl{}), T.wf.go(t, T.WfInl{}), M4.gd.gen.un(T.VSpan{p, r}, t,
-                T.WfInl{}, ee)))
-        case T.WfItems{}:
-          gd.s.step(T.VSpan{p, r}, t, T.WfItems{},
-            gd.S(t, T.WfItems{}, M4.gd.r(M4.gd.h1(T.VSpan{p, r}, t, T.WfItems{}), T.wf.go(t, T.WfItems{}),
-              M4.gd.gen.un(T.VSpan{p, r}, t, T.WfItems{}, ee))),
-            M4.gd.gen.mk(T.VSpan{p, r}, [], T.WfItems{}, M4.gd.l(M4.gd.h1(T.VSpan{p, r}, t, T.WfItems{}), T.wf.go(t,
-              T.WfItems{}), M4.gd.gen.un(T.VSpan{p, r}, t, T.WfItems{}, ee)), {==}),
-            {==})
-        case T.WfElems{+h}:
-          Eq.bit.absurd(&2, {T.wf.go(T.rows.seal(T.VSpan{p, r} <> t), T.WfElems{h}) == True{} : Bool},
-            M4.gd.l(M4.gd.h1(T.VSpan{p, r}, t, T.WfElems{h}), T.wf.go(t, T.WfElems{h}), M4.gd.gen.un(T.VSpan{p, r}, t,
-            T.WfElems{h}, ee)))
+      gd.S.one(T.VSpan{p, r}, T.VSpan{p, r}, t, at, {==}, gd.S(t, at, gd.S.t(T.VSpan{p, r}, t, at, ee)),
+        gd.S.h(T.VSpan{p, r}, t, at, ee), {==})
     case T.VInt{+p, +r} <> +t:
-      match at:
-        case T.WfRows{+h}:
-          Eq.bit.absurd(&2, {T.wf.go(T.rows.seal(T.VInt{p, r} <> t), T.WfRows{h}) == True{} : Bool},
-            M4.gd.l(M4.gd.h1(T.VInt{p, r}, t, T.WfRows{h}), T.wf.go(t, T.WfRows{h}), M4.gd.gen.un(T.VInt{p, r}, t,
-                T.WfRows{h},
-            ee)))
-        case T.WfInl{}:
-          Eq.bit.absurd(&2, {T.wf.go(T.rows.seal(T.VInt{p, r} <> t), T.WfInl{}) == True{} : Bool},
-              M4.gd.l(M4.gd.h1(T.VInt{p,
-            r}, t, T.WfInl{}), T.wf.go(t, T.WfInl{}), M4.gd.gen.un(T.VInt{p, r}, t, T.WfInl{}, ee)))
-        case T.WfItems{}:
-          gd.s.step(T.VInt{p, r}, t, T.WfItems{},
-            gd.S(t, T.WfItems{}, M4.gd.r(M4.gd.h1(T.VInt{p, r}, t, T.WfItems{}), T.wf.go(t, T.WfItems{}),
-                M4.gd.gen.un(T.VInt{p,
-              r}, t, T.WfItems{}, ee))),
-            M4.gd.gen.mk(T.VInt{p, r}, [], T.WfItems{}, M4.gd.l(M4.gd.h1(T.VInt{p, r}, t, T.WfItems{}), T.wf.go(t,
-                T.WfItems{}),
-              M4.gd.gen.un(T.VInt{p, r}, t, T.WfItems{}, ee)), {==}),
-            {==})
-        case T.WfElems{+h}:
-          Eq.bit.absurd(&2, {T.wf.go(T.rows.seal(T.VInt{p, r} <> t), T.WfElems{h}) == True{} : Bool},
-            M4.gd.l(M4.gd.h1(T.VInt{p, r}, t, T.WfElems{h}), T.wf.go(t, T.WfElems{h}), M4.gd.gen.un(T.VInt{p, r}, t,
-            T.WfElems{h}, ee)))
+      gd.S.one(T.VInt{p, r}, T.VInt{p, r}, t, at, {==}, gd.S(t, at, gd.S.t(T.VInt{p, r}, t, at, ee)),
+        gd.S.h(T.VInt{p, r}, t, at, ee), {==})
     case T.VFlo{+p, +r} <> +t:
-      match at:
-        case T.WfRows{+h}:
-          Eq.bit.absurd(&2, {T.wf.go(T.rows.seal(T.VFlo{p, r} <> t), T.WfRows{h}) == True{} : Bool},
-            M4.gd.l(M4.gd.h1(T.VFlo{p, r}, t, T.WfRows{h}), T.wf.go(t, T.WfRows{h}), M4.gd.gen.un(T.VFlo{p, r}, t,
-                T.WfRows{h},
-            ee)))
-        case T.WfInl{}:
-          Eq.bit.absurd(&2, {T.wf.go(T.rows.seal(T.VFlo{p, r} <> t), T.WfInl{}) == True{} : Bool},
-              M4.gd.l(M4.gd.h1(T.VFlo{p,
-            r}, t, T.WfInl{}), T.wf.go(t, T.WfInl{}), M4.gd.gen.un(T.VFlo{p, r}, t, T.WfInl{}, ee)))
-        case T.WfItems{}:
-          gd.s.step(T.VFlo{p, r}, t, T.WfItems{},
-            gd.S(t, T.WfItems{}, M4.gd.r(M4.gd.h1(T.VFlo{p, r}, t, T.WfItems{}), T.wf.go(t, T.WfItems{}),
-                M4.gd.gen.un(T.VFlo{p,
-              r}, t, T.WfItems{}, ee))),
-            M4.gd.gen.mk(T.VFlo{p, r}, [], T.WfItems{}, M4.gd.l(M4.gd.h1(T.VFlo{p, r}, t, T.WfItems{}), T.wf.go(t,
-                T.WfItems{}),
-              M4.gd.gen.un(T.VFlo{p, r}, t, T.WfItems{}, ee)), {==}),
-            {==})
-        case T.WfElems{+h}:
-          Eq.bit.absurd(&2, {T.wf.go(T.rows.seal(T.VFlo{p, r} <> t), T.WfElems{h}) == True{} : Bool},
-            M4.gd.l(M4.gd.h1(T.VFlo{p, r}, t, T.WfElems{h}), T.wf.go(t, T.WfElems{h}), M4.gd.gen.un(T.VFlo{p, r}, t,
-            T.WfElems{h}, ee)))
+      gd.S.one(T.VFlo{p, r}, T.VFlo{p, r}, t, at, {==}, gd.S(t, at, gd.S.t(T.VFlo{p, r}, t, at, ee)),
+        gd.S.h(T.VFlo{p, r}, t, at, ee), {==})
     case T.VBool{+r} <> +t:
-      match at:
-        case T.WfRows{+h}:
-          Eq.bit.absurd(&2, {T.wf.go(T.rows.seal(T.VBool{r} <> t), T.WfRows{h}) == True{} : Bool},
-            M4.gd.l(M4.gd.h1(T.VBool{r}, t, T.WfRows{h}), T.wf.go(t, T.WfRows{h}), M4.gd.gen.un(T.VBool{r}, t,
-                T.WfRows{h}, ee)))
-        case T.WfInl{}:
-          Eq.bit.absurd(&2, {T.wf.go(T.rows.seal(T.VBool{r} <> t), T.WfInl{}) == True{} : Bool},
-              M4.gd.l(M4.gd.h1(T.VBool{r},
-            t, T.WfInl{}), T.wf.go(t, T.WfInl{}), M4.gd.gen.un(T.VBool{r}, t, T.WfInl{}, ee)))
-        case T.WfItems{}:
-          gd.s.step(T.VBool{r}, t, T.WfItems{},
-            gd.S(t, T.WfItems{}, M4.gd.r(M4.gd.h1(T.VBool{r}, t, T.WfItems{}), T.wf.go(t, T.WfItems{}),
-                M4.gd.gen.un(T.VBool{r},
-              t, T.WfItems{}, ee))),
-            M4.gd.gen.mk(T.VBool{r}, [], T.WfItems{}, M4.gd.l(M4.gd.h1(T.VBool{r}, t, T.WfItems{}), T.wf.go(t,
-                T.WfItems{}),
-              M4.gd.gen.un(T.VBool{r}, t, T.WfItems{}, ee)), {==}),
-            {==})
-        case T.WfElems{+h}:
-          Eq.bit.absurd(&2, {T.wf.go(T.rows.seal(T.VBool{r} <> t), T.WfElems{h}) == True{} : Bool},
-            M4.gd.l(M4.gd.h1(T.VBool{r}, t, T.WfElems{h}), T.wf.go(t, T.WfElems{h}), M4.gd.gen.un(T.VBool{r}, t,
-                T.WfElems{h},
-            ee)))
+      gd.S.one(T.VBool{r}, T.VBool{r}, t, at, {==}, gd.S(t, at, gd.S.t(T.VBool{r}, t, at, ee)),
+        gd.S.h(T.VBool{r}, t, at, ee), {==})
     case T.VWhen{+r} <> +t:
-      match at:
-        case T.WfRows{+h}:
-          Eq.bit.absurd(&2, {T.wf.go(T.rows.seal(T.VWhen{r} <> t), T.WfRows{h}) == True{} : Bool},
-            M4.gd.l(M4.gd.h1(T.VWhen{r}, t, T.WfRows{h}), T.wf.go(t, T.WfRows{h}), M4.gd.gen.un(T.VWhen{r}, t,
-                T.WfRows{h}, ee)))
-        case T.WfInl{}:
-          Eq.bit.absurd(&2, {T.wf.go(T.rows.seal(T.VWhen{r} <> t), T.WfInl{}) == True{} : Bool},
-              M4.gd.l(M4.gd.h1(T.VWhen{r},
-            t, T.WfInl{}), T.wf.go(t, T.WfInl{}), M4.gd.gen.un(T.VWhen{r}, t, T.WfInl{}, ee)))
-        case T.WfItems{}:
-          gd.s.step(T.VWhen{r}, t, T.WfItems{},
-            gd.S(t, T.WfItems{}, M4.gd.r(M4.gd.h1(T.VWhen{r}, t, T.WfItems{}), T.wf.go(t, T.WfItems{}),
-                M4.gd.gen.un(T.VWhen{r},
-              t, T.WfItems{}, ee))),
-            M4.gd.gen.mk(T.VWhen{r}, [], T.WfItems{}, M4.gd.l(M4.gd.h1(T.VWhen{r}, t, T.WfItems{}), T.wf.go(t,
-                T.WfItems{}),
-              M4.gd.gen.un(T.VWhen{r}, t, T.WfItems{}, ee)), {==}),
-            {==})
-        case T.WfElems{+h}:
-          Eq.bit.absurd(&2, {T.wf.go(T.rows.seal(T.VWhen{r} <> t), T.WfElems{h}) == True{} : Bool},
-            M4.gd.l(M4.gd.h1(T.VWhen{r}, t, T.WfElems{h}), T.wf.go(t, T.WfElems{h}), M4.gd.gen.un(T.VWhen{r}, t,
-                T.WfElems{h},
-            ee)))
-    case T.VArr{+r} <> +t:
-      match at:
-        case T.WfRows{+h}:
-          Eq.bit.absurd(&2, {T.wf.go(T.rows.seal(T.VArr{r} <> t), T.WfRows{h}) == True{} : Bool},
-              M4.gd.l(M4.gd.h1(T.VArr{r},
-            t, T.WfRows{h}), T.wf.go(t, T.WfRows{h}), M4.gd.gen.un(T.VArr{r}, t, T.WfRows{h}, ee)))
-        case T.WfInl{}:
-          Eq.bit.absurd(&2, {T.wf.go(T.rows.seal(T.VArr{r} <> t), T.WfInl{}) == True{} : Bool},
-              M4.gd.l(M4.gd.h1(T.VArr{r},
-            t, T.WfInl{}), T.wf.go(t, T.WfInl{}), M4.gd.gen.un(T.VArr{r}, t, T.WfInl{}, ee)))
-        case T.WfItems{}:
-          gd.s.step(T.VArr{r}, t, T.WfItems{},
-            gd.S(t, T.WfItems{}, M4.gd.r(M4.gd.h1(T.VArr{r}, t, T.WfItems{}), T.wf.go(t, T.WfItems{}),
-                M4.gd.gen.un(T.VArr{r},
-              t, T.WfItems{}, ee))),
-            M4.gd.gen.mk(T.VArr{List.reverse(&2, T.Val, T.rows.seal(r))}, [], T.WfItems{}, M4.gd.rev.it(T.rows.seal(r),
-                [],
-              gd.S(r, T.WfItems{}, M4.gd.l(M4.gd.h1(T.VArr{r}, t, T.WfItems{}), T.wf.go(t, T.WfItems{}),
-                  M4.gd.gen.un(T.VArr{r},
-              t, T.WfItems{}, ee))), {==}), {==}),
-            {==})
-        case T.WfElems{+h}:
-          Eq.bit.absurd(&2, {T.wf.go(T.rows.seal(T.VArr{r} <> t), T.WfElems{h}) == True{} : Bool},
-            M4.gd.l(M4.gd.h1(T.VArr{r}, t, T.WfElems{h}), T.wf.go(t, T.WfElems{h}), M4.gd.gen.un(T.VArr{r}, t,
-                T.WfElems{h},
-            ee)))
-    case T.VInl{+r} <> +t:
-      match at:
-        case T.WfRows{+h}:
-          Eq.bit.absurd(&2, {T.wf.go(T.rows.seal(T.VInl{r} <> t), T.WfRows{h}) == True{} : Bool},
-              M4.gd.l(M4.gd.h1(T.VInl{r},
-            t, T.WfRows{h}), T.wf.go(t, T.WfRows{h}), M4.gd.gen.un(T.VInl{r}, t, T.WfRows{h}, ee)))
-        case T.WfInl{}:
-          Eq.bit.absurd(&2, {T.wf.go(T.rows.seal(T.VInl{r} <> t), T.WfInl{}) == True{} : Bool},
-              M4.gd.l(M4.gd.h1(T.VInl{r},
-            t, T.WfInl{}), T.wf.go(t, T.WfInl{}), M4.gd.gen.un(T.VInl{r}, t, T.WfInl{}, ee)))
-        case T.WfItems{}:
-          gd.s.step(T.VInl{r}, t, T.WfItems{},
-            gd.S(t, T.WfItems{}, M4.gd.r(M4.gd.h1(T.VInl{r}, t, T.WfItems{}), T.wf.go(t, T.WfItems{}),
-                M4.gd.gen.un(T.VInl{r},
-              t, T.WfItems{}, ee))),
-            M4.gd.gen.mk(T.VInl{T.rows.seal(r)}, [], T.WfItems{}, gd.S(r, T.WfInl{}, M4.gd.l(M4.gd.h1(T.VInl{r}, t,
-              T.WfItems{}), T.wf.go(t, T.WfItems{}), M4.gd.gen.un(T.VInl{r}, t, T.WfItems{}, ee))), {==}),
-            {==})
-        case T.WfElems{+h}:
-          Eq.bit.absurd(&2, {T.wf.go(T.rows.seal(T.VInl{r} <> t), T.WfElems{h}) == True{} : Bool},
-            M4.gd.l(M4.gd.h1(T.VInl{r}, t, T.WfElems{h}), T.wf.go(t, T.WfElems{h}), M4.gd.gen.un(T.VInl{r}, t,
-                T.WfElems{h},
-            ee)))
+      gd.S.one(T.VWhen{r}, T.VWhen{r}, t, at, {==}, gd.S(t, at, gd.S.t(T.VWhen{r}, t, at, ee)),
+        gd.S.h(T.VWhen{r}, t, at, ee), {==})
     case T.VHead{+p, +r} <> +t:
-      match at:
-        case T.WfRows{+h}:
-          Eq.bit.absurd(&2, {T.wf.go(T.rows.seal(T.VHead{p, r} <> t), T.WfRows{h}) == True{} : Bool},
-            M4.gd.l(M4.gd.h1(T.VHead{p, r}, t, T.WfRows{h}), T.wf.go(t, T.WfRows{h}), M4.gd.gen.un(T.VHead{p, r}, t,
-            T.WfRows{h}, ee)))
-        case T.WfInl{}:
-          Eq.bit.absurd(&2, {T.wf.go(T.rows.seal(T.VHead{p, r} <> t), T.WfInl{}) == True{} : Bool},
-            M4.gd.l(M4.gd.h1(T.VHead{p, r}, t, T.WfInl{}), T.wf.go(t, T.WfInl{}), M4.gd.gen.un(T.VHead{p, r}, t,
-                T.WfInl{}, ee)))
-        case T.WfItems{}:
-          Eq.bit.absurd(&2, {T.wf.go(T.rows.seal(T.VHead{p, r} <> t), T.WfItems{}) == True{} : Bool},
-            M4.gd.l(M4.gd.h1(T.VHead{p, r}, t, T.WfItems{}), T.wf.go(t, T.WfItems{}), M4.gd.gen.un(T.VHead{p, r}, t,
-            T.WfItems{}, ee)))
-        case T.WfElems{+h}:
-          Eq.bit.absurd(&2, {T.wf.go(T.rows.seal(T.VHead{p, r} <> t), T.WfElems{h}) == True{} : Bool},
-            M4.gd.l(M4.gd.h1(T.VHead{p, r}, t, T.WfElems{h}), T.wf.go(t, T.WfElems{h}), M4.gd.gen.un(T.VHead{p, r}, t,
-            T.WfElems{h}, ee)))
-    case T.VAot{+p, +r} <> +t:
-      match at:
-        case T.WfRows{+h}:
-          Eq.bit.absurd(&2, {T.wf.go(T.rows.seal(T.VAot{p, r} <> t), T.WfRows{h}) == True{} : Bool},
-            M4.gd.l(M4.gd.h1(T.VAot{p, r}, t, T.WfRows{h}), T.wf.go(t, T.WfRows{h}), M4.gd.gen.un(T.VAot{p, r}, t,
-                T.WfRows{h},
-            ee)))
-        case T.WfInl{}:
-          Eq.bit.absurd(&2, {T.wf.go(T.rows.seal(T.VAot{p, r} <> t), T.WfInl{}) == True{} : Bool},
-              M4.gd.l(M4.gd.h1(T.VAot{p,
-            r}, t, T.WfInl{}), T.wf.go(t, T.WfInl{}), M4.gd.gen.un(T.VAot{p, r}, t, T.WfInl{}, ee)))
-        case T.WfItems{}:
-          Eq.bit.absurd(&2, {T.wf.go(T.rows.seal(T.VAot{p, r} <> t), T.WfItems{}) == True{} : Bool},
-            M4.gd.l(M4.gd.h1(T.VAot{p, r}, t, T.WfItems{}), T.wf.go(t, T.WfItems{}), M4.gd.gen.un(T.VAot{p, r}, t,
-                T.WfItems{},
-            ee)))
-        case T.WfElems{+h}:
-          gd.s.step(T.VAot{p, r}, t, T.WfElems{h},
-            gd.S(t, T.WfElems{h}, M4.gd.r(M4.gd.h1(T.VAot{p, r}, t, T.WfElems{h}), T.wf.go(t, T.WfElems{h}),
-              M4.gd.gen.un(T.VAot{p, r}, t, T.WfElems{h}, ee))),
-            M4.gd.gen.mk(T.VAot{p, T.rows.seal(r)}, [], T.WfElems{h}, M4.gd.tt(T.str.eq(p, h), T.wf.go(T.rows.seal(r),
-              T.WfRows{p}), M4.gd.l(T.str.eq(p, h), T.wf.go(r, T.WfRows{p}), M4.gd.l(M4.gd.h1(T.VAot{p, r}, t,
-                  T.WfElems{h}),
-              T.wf.go(t, T.WfElems{h}), M4.gd.gen.un(T.VAot{p, r}, t, T.WfElems{h}, ee))),
-              gd.S(r, T.WfRows{p}, M4.gd.r(T.str.eq(p, h), T.wf.go(r, T.WfRows{p}), M4.gd.l(M4.gd.h1(T.VAot{p, r}, t,
-                T.WfElems{h}), T.wf.go(t, T.WfElems{h}), M4.gd.gen.un(T.VAot{p, r}, t, T.WfElems{h}, ee))))), {==}),
-            {==})
+      gd.S.one(T.VHead{p, r}, T.VHead{p, r}, t, at, {==}, gd.S(t, at, gd.S.t(T.VHead{p, r}, t, at, ee)),
+        gd.S.h(T.VHead{p, r}, t, at, ee), {==})
     case T.VAots{+p, +r} <> +t:
-      match at:
-        case T.WfRows{+h}:
-          Eq.bit.absurd(&2, {T.wf.go(T.rows.seal(T.VAots{p, r} <> t), T.WfRows{h}) == True{} : Bool},
-            M4.gd.l(M4.gd.h1(T.VAots{p, r}, t, T.WfRows{h}), T.wf.go(t, T.WfRows{h}), M4.gd.gen.un(T.VAots{p, r}, t,
-            T.WfRows{h}, ee)))
-        case T.WfInl{}:
-          Eq.bit.absurd(&2, {T.wf.go(T.rows.seal(T.VAots{p, r} <> t), T.WfInl{}) == True{} : Bool},
-            M4.gd.l(M4.gd.h1(T.VAots{p, r}, t, T.WfInl{}), T.wf.go(t, T.WfInl{}), M4.gd.gen.un(T.VAots{p, r}, t,
-                T.WfInl{}, ee)))
-        case T.WfItems{}:
-          Eq.bit.absurd(&2, {T.wf.go(T.rows.seal(T.VAots{p, r} <> t), T.WfItems{}) == True{} : Bool},
-            M4.gd.l(M4.gd.h1(T.VAots{p, r}, t, T.WfItems{}), T.wf.go(t, T.WfItems{}), M4.gd.gen.un(T.VAots{p, r}, t,
-            T.WfItems{}, ee)))
-        case T.WfElems{+h}:
-          Eq.bit.absurd(&2, {T.wf.go(T.rows.seal(T.VAots{p, r} <> t), T.WfElems{h}) == True{} : Bool},
-            M4.gd.l(M4.gd.h1(T.VAots{p, r}, t, T.WfElems{h}), T.wf.go(t, T.WfElems{h}), M4.gd.gen.un(T.VAots{p, r}, t,
-            T.WfElems{h}, ee)))
+      gd.S.one(T.VAots{p, r}, T.VAots{p, T.rows.seal(r)}, t, at, {==}, gd.S(t, at, gd.S.t(T.VAots{p, r}, t, at, ee)),
+        gd.S.h(T.VAots{p, r}, t, at, ee), {==})
+    case T.VArr{+r} <> +t:
+      gd.S.one(T.VArr{r}, T.VArr{List.reverse(&2, T.Val, T.rows.seal(r))}, t, at, {==}, gd.S(t, at, gd.S.t(T.VArr{r},
+        t, at, ee)),
+        gd.S.box.to(at, T.wf.go(r, T.WfItems{}), T.wf.go(List.reverse(&2, T.Val, T.rows.seal(r)), T.WfItems{}),
+          gd.S.h(T.VArr{r}, t, at, ee),
+          M4.gd.rev.it(T.rows.seal(r), [], gd.S(r, T.WfItems{}, gd.S.box(at, T.wf.go(r, T.WfItems{}), gd.S.h(T.VArr{r},
+            t, at, ee))), {==})), {==})
+    case T.VInl{+r} <> +t:
+      gd.S.one(T.VInl{r}, T.VInl{T.rows.seal(r)}, t, at, {==}, gd.S(t, at, gd.S.t(T.VInl{r}, t, at, ee)),
+        gd.S.box.to(at, T.wf.go(r, T.WfInl{}), T.wf.go(T.rows.seal(r), T.WfInl{}), gd.S.h(T.VInl{r}, t, at, ee),
+          gd.S(r, T.WfInl{}, gd.S.box(at, T.wf.go(r, T.WfInl{}), gd.S.h(T.VInl{r}, t, at, ee)))), {==})
+    case T.VAot{+p, +r} <> +t:
+      gd.S.one(T.VAot{p, r}, T.VAot{p, T.rows.seal(r)}, t, at, {==}, gd.S(t, at, gd.S.t(T.VAot{p, r}, t, at, ee)),
+        gd.S.aot.to(at, p, r, T.rows.seal(r), gd.S.h(T.VAot{p, r}, t, at, ee),
+          gd.S(r, T.WfRows{p}, gd.S.aot(at, p, r, gd.S.h(T.VAot{p, r}, t, at, ee)))), {==})
     case T.VPair{+n, T.VStr{+r}} <> +t:
-      match at:
-        case T.WfRows{+h}:
-          gd.s.step(T.VPair{n, T.VStr{r}}, t, T.WfRows{h},
-            gd.S(t, T.WfRows{h}, M4.gd.r(M4.gd.h1(T.VPair{n, T.VStr{r}}, t, T.WfRows{h}), T.wf.go(t, T.WfRows{h}),
-              M4.gd.gen.un(T.VPair{n, T.VStr{r}}, t, T.WfRows{h}, ee))),
-            M4.gd.gen.mk(T.VPair{n, T.VStr{r}}, [], T.WfRows{h},
-              M4.gd.tt(T.wf.key(n, []), M4.gd.pa(T.WfRows{h}, n, T.VStr{r}), M4.gd.tt(T.wf.text(n), True{},
-                  M4.gd.l(T.wf.text(n),
-                T.wf.fresh(T.get(t, n)), M4.gd.l(T.wf.key(n, t), M4.gd.pa(T.WfRows{h}, n, T.VStr{r}),
-                    M4.gd.l(M4.gd.h1(T.VPair{n,
-                T.VStr{r}}, t, T.WfRows{h}), T.wf.go(t, T.WfRows{h}), M4.gd.gen.un(T.VPair{n, T.VStr{r}}, t,
-                T.WfRows{h}, ee)))), {==}),
-                M4.gd.r(T.wf.key(n, t), M4.gd.pa(T.WfRows{h}, n, T.VStr{r}), M4.gd.l(M4.gd.h1(T.VPair{n, T.VStr{r}}, t,
-                  T.WfRows{h}), T.wf.go(t, T.WfRows{h}), M4.gd.gen.un(T.VPair{n, T.VStr{r}}, t, T.WfRows{h}, ee)))),
-              {==}),
-            Equal.trans(Bool, T.wf.fresh(T.get(T.rows.seal(t), n)), T.wf.fresh(T.get(t, n)), True{},
-              gd.seal.names(t, n), M4.gd.r(T.wf.text(n), T.wf.fresh(T.get(t, n)), M4.gd.l(T.wf.key(n, t),
-                  M4.gd.pa(T.WfRows{h},
-                n, T.VStr{r}), M4.gd.l(M4.gd.h1(T.VPair{n, T.VStr{r}}, t, T.WfRows{h}), T.wf.go(t, T.WfRows{h}),
-                M4.gd.gen.un(T.VPair{n, T.VStr{r}}, t, T.WfRows{h}, ee))))))
-        case T.WfInl{}:
-          gd.s.step(T.VPair{n, T.VStr{r}}, t, T.WfInl{},
-            gd.S(t, T.WfInl{}, M4.gd.r(M4.gd.h1(T.VPair{n, T.VStr{r}}, t, T.WfInl{}), T.wf.go(t, T.WfInl{}),
-              M4.gd.gen.un(T.VPair{n, T.VStr{r}}, t, T.WfInl{}, ee))),
-            M4.gd.gen.mk(T.VPair{n, T.VStr{r}}, [], T.WfInl{},
-              M4.gd.tt(T.wf.key(n, []), M4.gd.pa(T.WfInl{}, n, T.VStr{r}), M4.gd.tt(T.wf.text(n), True{},
-                  M4.gd.l(T.wf.text(n),
-                T.wf.fresh(T.get(t, n)), M4.gd.l(T.wf.key(n, t), M4.gd.pa(T.WfInl{}, n, T.VStr{r}),
-                    M4.gd.l(M4.gd.h1(T.VPair{n,
-                T.VStr{r}}, t, T.WfInl{}), T.wf.go(t, T.WfInl{}), M4.gd.gen.un(T.VPair{n, T.VStr{r}}, t, T.WfInl{},
-                ee)))), {==}),
-                M4.gd.r(T.wf.key(n, t), M4.gd.pa(T.WfInl{}, n, T.VStr{r}), M4.gd.l(M4.gd.h1(T.VPair{n, T.VStr{r}}, t,
-                    T.WfInl{}),
-                  T.wf.go(t, T.WfInl{}), M4.gd.gen.un(T.VPair{n, T.VStr{r}}, t, T.WfInl{}, ee)))),
-              {==}),
-            Equal.trans(Bool, T.wf.fresh(T.get(T.rows.seal(t), n)), T.wf.fresh(T.get(t, n)), True{},
-              gd.seal.names(t, n), M4.gd.r(T.wf.text(n), T.wf.fresh(T.get(t, n)), M4.gd.l(T.wf.key(n, t),
-                  M4.gd.pa(T.WfInl{}, n,
-                T.VStr{r}), M4.gd.l(M4.gd.h1(T.VPair{n, T.VStr{r}}, t, T.WfInl{}), T.wf.go(t, T.WfInl{}),
-                M4.gd.gen.un(T.VPair{n, T.VStr{r}}, t, T.WfInl{}, ee))))))
-        case T.WfItems{}:
-          Eq.bit.absurd(&2, {T.wf.go(T.rows.seal(T.VPair{n, T.VStr{r}} <> t), T.WfItems{}) == True{} : Bool},
-            M4.gd.r(T.wf.key(n, t), False{}, M4.gd.l(M4.gd.h1(T.VPair{n, T.VStr{r}}, t, T.WfItems{}), T.wf.go(t,
-                T.WfItems{}),
-              M4.gd.gen.un(T.VPair{n, T.VStr{r}}, t, T.WfItems{}, ee))))
-        case T.WfElems{+h}:
-          Eq.bit.absurd(&2, {T.wf.go(T.rows.seal(T.VPair{n, T.VStr{r}} <> t), T.WfElems{h}) == True{} : Bool},
-            M4.gd.r(T.wf.key(n, t), False{}, M4.gd.l(M4.gd.h1(T.VPair{n, T.VStr{r}}, t, T.WfElems{h}), T.wf.go(t,
-                T.WfElems{h}),
-              M4.gd.gen.un(T.VPair{n, T.VStr{r}}, t, T.WfElems{h}, ee))))
+      gd.S.pair(n, T.VStr{r}, T.VStr{r}, t, at, ee, {==}, gd.S(t, at, gd.S.t(T.VPair{n, T.VStr{r}}, t, at, ee)),
+        gd.S.p(n, T.VStr{r}, t, at, ee))
     case T.VPair{+n, T.VSpan{+p, +r}} <> +t:
-      match at:
-        case T.WfRows{+h}:
-          gd.s.step(T.VPair{n, T.VSpan{p, r}}, t, T.WfRows{h},
-            gd.S(t, T.WfRows{h}, M4.gd.r(M4.gd.h1(T.VPair{n, T.VSpan{p, r}}, t, T.WfRows{h}), T.wf.go(t, T.WfRows{h}),
-              M4.gd.gen.un(T.VPair{n, T.VSpan{p, r}}, t, T.WfRows{h}, ee))),
-            M4.gd.gen.mk(T.VPair{n, T.VSpan{p, r}}, [], T.WfRows{h},
-              M4.gd.tt(T.wf.key(n, []), M4.gd.pa(T.WfRows{h}, n, T.VSpan{p, r}), M4.gd.tt(T.wf.text(n), True{},
-                M4.gd.l(T.wf.text(n), T.wf.fresh(T.get(t, n)), M4.gd.l(T.wf.key(n, t), M4.gd.pa(T.WfRows{h}, n,
-                    T.VSpan{p, r}),
-                M4.gd.l(M4.gd.h1(T.VPair{n, T.VSpan{p, r}}, t, T.WfRows{h}), T.wf.go(t, T.WfRows{h}),
-                    M4.gd.gen.un(T.VPair{n,
-                T.VSpan{p, r}}, t, T.WfRows{h}, ee)))), {==}),
-                M4.gd.r(T.wf.key(n, t), M4.gd.pa(T.WfRows{h}, n, T.VSpan{p, r}), M4.gd.l(M4.gd.h1(T.VPair{n, T.VSpan{p,
-                    r}}, t,
-                  T.WfRows{h}), T.wf.go(t, T.WfRows{h}), M4.gd.gen.un(T.VPair{n, T.VSpan{p, r}}, t, T.WfRows{h}, ee)))),
-              {==}),
-            Equal.trans(Bool, T.wf.fresh(T.get(T.rows.seal(t), n)), T.wf.fresh(T.get(t, n)), True{},
-              gd.seal.names(t, n), M4.gd.r(T.wf.text(n), T.wf.fresh(T.get(t, n)), M4.gd.l(T.wf.key(n, t),
-                  M4.gd.pa(T.WfRows{h},
-                n, T.VSpan{p, r}), M4.gd.l(M4.gd.h1(T.VPair{n, T.VSpan{p, r}}, t, T.WfRows{h}), T.wf.go(t, T.WfRows{h}),
-                M4.gd.gen.un(T.VPair{n, T.VSpan{p, r}}, t, T.WfRows{h}, ee))))))
-        case T.WfInl{}:
-          gd.s.step(T.VPair{n, T.VSpan{p, r}}, t, T.WfInl{},
-            gd.S(t, T.WfInl{}, M4.gd.r(M4.gd.h1(T.VPair{n, T.VSpan{p, r}}, t, T.WfInl{}), T.wf.go(t, T.WfInl{}),
-              M4.gd.gen.un(T.VPair{n, T.VSpan{p, r}}, t, T.WfInl{}, ee))),
-            M4.gd.gen.mk(T.VPair{n, T.VSpan{p, r}}, [], T.WfInl{},
-              M4.gd.tt(T.wf.key(n, []), M4.gd.pa(T.WfInl{}, n, T.VSpan{p, r}), M4.gd.tt(T.wf.text(n), True{},
-                  M4.gd.l(T.wf.text(n),
-                T.wf.fresh(T.get(t, n)), M4.gd.l(T.wf.key(n, t), M4.gd.pa(T.WfInl{}, n, T.VSpan{p, r}),
-                    M4.gd.l(M4.gd.h1(T.VPair{n,
-                T.VSpan{p, r}}, t, T.WfInl{}), T.wf.go(t, T.WfInl{}), M4.gd.gen.un(T.VPair{n, T.VSpan{p, r}}, t,
-                T.WfInl{}, ee)))), {==}),
-                M4.gd.r(T.wf.key(n, t), M4.gd.pa(T.WfInl{}, n, T.VSpan{p, r}), M4.gd.l(M4.gd.h1(T.VPair{n, T.VSpan{p,
-                    r}}, t,
-                  T.WfInl{}), T.wf.go(t, T.WfInl{}), M4.gd.gen.un(T.VPair{n, T.VSpan{p, r}}, t, T.WfInl{}, ee)))),
-              {==}),
-            Equal.trans(Bool, T.wf.fresh(T.get(T.rows.seal(t), n)), T.wf.fresh(T.get(t, n)), True{},
-              gd.seal.names(t, n), M4.gd.r(T.wf.text(n), T.wf.fresh(T.get(t, n)), M4.gd.l(T.wf.key(n, t),
-                  M4.gd.pa(T.WfInl{}, n,
-                T.VSpan{p, r}), M4.gd.l(M4.gd.h1(T.VPair{n, T.VSpan{p, r}}, t, T.WfInl{}), T.wf.go(t, T.WfInl{}),
-                M4.gd.gen.un(T.VPair{n, T.VSpan{p, r}}, t, T.WfInl{}, ee))))))
-        case T.WfItems{}:
-          Eq.bit.absurd(&2, {T.wf.go(T.rows.seal(T.VPair{n, T.VSpan{p, r}} <> t), T.WfItems{}) == True{} : Bool},
-            M4.gd.r(T.wf.key(n, t), False{}, M4.gd.l(M4.gd.h1(T.VPair{n, T.VSpan{p, r}}, t, T.WfItems{}), T.wf.go(t,
-              T.WfItems{}), M4.gd.gen.un(T.VPair{n, T.VSpan{p, r}}, t, T.WfItems{}, ee))))
-        case T.WfElems{+h}:
-          Eq.bit.absurd(&2, {T.wf.go(T.rows.seal(T.VPair{n, T.VSpan{p, r}} <> t), T.WfElems{h}) == True{} : Bool},
-            M4.gd.r(T.wf.key(n, t), False{}, M4.gd.l(M4.gd.h1(T.VPair{n, T.VSpan{p, r}}, t, T.WfElems{h}), T.wf.go(t,
-              T.WfElems{h}), M4.gd.gen.un(T.VPair{n, T.VSpan{p, r}}, t, T.WfElems{h}, ee))))
+      gd.S.pair(n, T.VSpan{p, r}, T.VSpan{p, r}, t, at, ee, {==}, gd.S(t, at, gd.S.t(T.VPair{n, T.VSpan{p, r}}, t, at,
+        ee)),
+        gd.S.p(n, T.VSpan{p, r}, t, at, ee))
     case T.VPair{+n, T.VInt{+p, +r}} <> +t:
-      match at:
-        case T.WfRows{+h}:
-          gd.s.step(T.VPair{n, T.VInt{p, r}}, t, T.WfRows{h},
-            gd.S(t, T.WfRows{h}, M4.gd.r(M4.gd.h1(T.VPair{n, T.VInt{p, r}}, t, T.WfRows{h}), T.wf.go(t, T.WfRows{h}),
-              M4.gd.gen.un(T.VPair{n, T.VInt{p, r}}, t, T.WfRows{h}, ee))),
-            M4.gd.gen.mk(T.VPair{n, T.VInt{p, r}}, [], T.WfRows{h},
-              M4.gd.tt(T.wf.key(n, []), M4.gd.pa(T.WfRows{h}, n, T.VInt{p, r}), M4.gd.tt(T.wf.text(n), True{},
-                M4.gd.l(T.wf.text(n), T.wf.fresh(T.get(t, n)), M4.gd.l(T.wf.key(n, t), M4.gd.pa(T.WfRows{h}, n,
-                    T.VInt{p, r}),
-                M4.gd.l(M4.gd.h1(T.VPair{n, T.VInt{p, r}}, t, T.WfRows{h}), T.wf.go(t, T.WfRows{h}),
-                    M4.gd.gen.un(T.VPair{n,
-                T.VInt{p, r}}, t, T.WfRows{h}, ee)))), {==}),
-                M4.gd.r(T.wf.key(n, t), M4.gd.pa(T.WfRows{h}, n, T.VInt{p, r}), M4.gd.l(M4.gd.h1(T.VPair{n, T.VInt{p,
-                    r}}, t,
-                  T.WfRows{h}), T.wf.go(t, T.WfRows{h}), M4.gd.gen.un(T.VPair{n, T.VInt{p, r}}, t, T.WfRows{h}, ee)))),
-              {==}),
-            Equal.trans(Bool, T.wf.fresh(T.get(T.rows.seal(t), n)), T.wf.fresh(T.get(t, n)), True{},
-              gd.seal.names(t, n), M4.gd.r(T.wf.text(n), T.wf.fresh(T.get(t, n)), M4.gd.l(T.wf.key(n, t),
-                  M4.gd.pa(T.WfRows{h},
-                n, T.VInt{p, r}), M4.gd.l(M4.gd.h1(T.VPair{n, T.VInt{p, r}}, t, T.WfRows{h}), T.wf.go(t, T.WfRows{h}),
-                M4.gd.gen.un(T.VPair{n, T.VInt{p, r}}, t, T.WfRows{h}, ee))))))
-        case T.WfInl{}:
-          gd.s.step(T.VPair{n, T.VInt{p, r}}, t, T.WfInl{},
-            gd.S(t, T.WfInl{}, M4.gd.r(M4.gd.h1(T.VPair{n, T.VInt{p, r}}, t, T.WfInl{}), T.wf.go(t, T.WfInl{}),
-              M4.gd.gen.un(T.VPair{n, T.VInt{p, r}}, t, T.WfInl{}, ee))),
-            M4.gd.gen.mk(T.VPair{n, T.VInt{p, r}}, [], T.WfInl{},
-              M4.gd.tt(T.wf.key(n, []), M4.gd.pa(T.WfInl{}, n, T.VInt{p, r}), M4.gd.tt(T.wf.text(n), True{},
-                  M4.gd.l(T.wf.text(n),
-                T.wf.fresh(T.get(t, n)), M4.gd.l(T.wf.key(n, t), M4.gd.pa(T.WfInl{}, n, T.VInt{p, r}),
-                    M4.gd.l(M4.gd.h1(T.VPair{n,
-                T.VInt{p, r}}, t, T.WfInl{}), T.wf.go(t, T.WfInl{}), M4.gd.gen.un(T.VPair{n, T.VInt{p, r}}, t,
-                T.WfInl{}, ee)))), {==}),
-                M4.gd.r(T.wf.key(n, t), M4.gd.pa(T.WfInl{}, n, T.VInt{p, r}), M4.gd.l(M4.gd.h1(T.VPair{n, T.VInt{p,
-                    r}}, t,
-                  T.WfInl{}), T.wf.go(t, T.WfInl{}), M4.gd.gen.un(T.VPair{n, T.VInt{p, r}}, t, T.WfInl{}, ee)))),
-              {==}),
-            Equal.trans(Bool, T.wf.fresh(T.get(T.rows.seal(t), n)), T.wf.fresh(T.get(t, n)), True{},
-              gd.seal.names(t, n), M4.gd.r(T.wf.text(n), T.wf.fresh(T.get(t, n)), M4.gd.l(T.wf.key(n, t),
-                  M4.gd.pa(T.WfInl{}, n,
-                T.VInt{p, r}), M4.gd.l(M4.gd.h1(T.VPair{n, T.VInt{p, r}}, t, T.WfInl{}), T.wf.go(t, T.WfInl{}),
-                M4.gd.gen.un(T.VPair{n, T.VInt{p, r}}, t, T.WfInl{}, ee))))))
-        case T.WfItems{}:
-          Eq.bit.absurd(&2, {T.wf.go(T.rows.seal(T.VPair{n, T.VInt{p, r}} <> t), T.WfItems{}) == True{} : Bool},
-            M4.gd.r(T.wf.key(n, t), False{}, M4.gd.l(M4.gd.h1(T.VPair{n, T.VInt{p, r}}, t, T.WfItems{}), T.wf.go(t,
-              T.WfItems{}), M4.gd.gen.un(T.VPair{n, T.VInt{p, r}}, t, T.WfItems{}, ee))))
-        case T.WfElems{+h}:
-          Eq.bit.absurd(&2, {T.wf.go(T.rows.seal(T.VPair{n, T.VInt{p, r}} <> t), T.WfElems{h}) == True{} : Bool},
-            M4.gd.r(T.wf.key(n, t), False{}, M4.gd.l(M4.gd.h1(T.VPair{n, T.VInt{p, r}}, t, T.WfElems{h}), T.wf.go(t,
-              T.WfElems{h}), M4.gd.gen.un(T.VPair{n, T.VInt{p, r}}, t, T.WfElems{h}, ee))))
+      gd.S.pair(n, T.VInt{p, r}, T.VInt{p, r}, t, at, ee, {==}, gd.S(t, at, gd.S.t(T.VPair{n, T.VInt{p, r}}, t, at,
+        ee)),
+        gd.S.p(n, T.VInt{p, r}, t, at, ee))
     case T.VPair{+n, T.VFlo{+p, +r}} <> +t:
-      match at:
-        case T.WfRows{+h}:
-          gd.s.step(T.VPair{n, T.VFlo{p, r}}, t, T.WfRows{h},
-            gd.S(t, T.WfRows{h}, M4.gd.r(M4.gd.h1(T.VPair{n, T.VFlo{p, r}}, t, T.WfRows{h}), T.wf.go(t, T.WfRows{h}),
-              M4.gd.gen.un(T.VPair{n, T.VFlo{p, r}}, t, T.WfRows{h}, ee))),
-            M4.gd.gen.mk(T.VPair{n, T.VFlo{p, r}}, [], T.WfRows{h},
-              M4.gd.tt(T.wf.key(n, []), M4.gd.pa(T.WfRows{h}, n, T.VFlo{p, r}), M4.gd.tt(T.wf.text(n), True{},
-                M4.gd.l(T.wf.text(n), T.wf.fresh(T.get(t, n)), M4.gd.l(T.wf.key(n, t), M4.gd.pa(T.WfRows{h}, n,
-                    T.VFlo{p, r}),
-                M4.gd.l(M4.gd.h1(T.VPair{n, T.VFlo{p, r}}, t, T.WfRows{h}), T.wf.go(t, T.WfRows{h}),
-                    M4.gd.gen.un(T.VPair{n,
-                T.VFlo{p, r}}, t, T.WfRows{h}, ee)))), {==}),
-                M4.gd.r(T.wf.key(n, t), M4.gd.pa(T.WfRows{h}, n, T.VFlo{p, r}), M4.gd.l(M4.gd.h1(T.VPair{n, T.VFlo{p,
-                    r}}, t,
-                  T.WfRows{h}), T.wf.go(t, T.WfRows{h}), M4.gd.gen.un(T.VPair{n, T.VFlo{p, r}}, t, T.WfRows{h}, ee)))),
-              {==}),
-            Equal.trans(Bool, T.wf.fresh(T.get(T.rows.seal(t), n)), T.wf.fresh(T.get(t, n)), True{},
-              gd.seal.names(t, n), M4.gd.r(T.wf.text(n), T.wf.fresh(T.get(t, n)), M4.gd.l(T.wf.key(n, t),
-                  M4.gd.pa(T.WfRows{h},
-                n, T.VFlo{p, r}), M4.gd.l(M4.gd.h1(T.VPair{n, T.VFlo{p, r}}, t, T.WfRows{h}), T.wf.go(t, T.WfRows{h}),
-                M4.gd.gen.un(T.VPair{n, T.VFlo{p, r}}, t, T.WfRows{h}, ee))))))
-        case T.WfInl{}:
-          gd.s.step(T.VPair{n, T.VFlo{p, r}}, t, T.WfInl{},
-            gd.S(t, T.WfInl{}, M4.gd.r(M4.gd.h1(T.VPair{n, T.VFlo{p, r}}, t, T.WfInl{}), T.wf.go(t, T.WfInl{}),
-              M4.gd.gen.un(T.VPair{n, T.VFlo{p, r}}, t, T.WfInl{}, ee))),
-            M4.gd.gen.mk(T.VPair{n, T.VFlo{p, r}}, [], T.WfInl{},
-              M4.gd.tt(T.wf.key(n, []), M4.gd.pa(T.WfInl{}, n, T.VFlo{p, r}), M4.gd.tt(T.wf.text(n), True{},
-                  M4.gd.l(T.wf.text(n),
-                T.wf.fresh(T.get(t, n)), M4.gd.l(T.wf.key(n, t), M4.gd.pa(T.WfInl{}, n, T.VFlo{p, r}),
-                    M4.gd.l(M4.gd.h1(T.VPair{n,
-                T.VFlo{p, r}}, t, T.WfInl{}), T.wf.go(t, T.WfInl{}), M4.gd.gen.un(T.VPair{n, T.VFlo{p, r}}, t,
-                T.WfInl{}, ee)))), {==}),
-                M4.gd.r(T.wf.key(n, t), M4.gd.pa(T.WfInl{}, n, T.VFlo{p, r}), M4.gd.l(M4.gd.h1(T.VPair{n, T.VFlo{p,
-                    r}}, t,
-                  T.WfInl{}), T.wf.go(t, T.WfInl{}), M4.gd.gen.un(T.VPair{n, T.VFlo{p, r}}, t, T.WfInl{}, ee)))),
-              {==}),
-            Equal.trans(Bool, T.wf.fresh(T.get(T.rows.seal(t), n)), T.wf.fresh(T.get(t, n)), True{},
-              gd.seal.names(t, n), M4.gd.r(T.wf.text(n), T.wf.fresh(T.get(t, n)), M4.gd.l(T.wf.key(n, t),
-                  M4.gd.pa(T.WfInl{}, n,
-                T.VFlo{p, r}), M4.gd.l(M4.gd.h1(T.VPair{n, T.VFlo{p, r}}, t, T.WfInl{}), T.wf.go(t, T.WfInl{}),
-                M4.gd.gen.un(T.VPair{n, T.VFlo{p, r}}, t, T.WfInl{}, ee))))))
-        case T.WfItems{}:
-          Eq.bit.absurd(&2, {T.wf.go(T.rows.seal(T.VPair{n, T.VFlo{p, r}} <> t), T.WfItems{}) == True{} : Bool},
-            M4.gd.r(T.wf.key(n, t), False{}, M4.gd.l(M4.gd.h1(T.VPair{n, T.VFlo{p, r}}, t, T.WfItems{}), T.wf.go(t,
-              T.WfItems{}), M4.gd.gen.un(T.VPair{n, T.VFlo{p, r}}, t, T.WfItems{}, ee))))
-        case T.WfElems{+h}:
-          Eq.bit.absurd(&2, {T.wf.go(T.rows.seal(T.VPair{n, T.VFlo{p, r}} <> t), T.WfElems{h}) == True{} : Bool},
-            M4.gd.r(T.wf.key(n, t), False{}, M4.gd.l(M4.gd.h1(T.VPair{n, T.VFlo{p, r}}, t, T.WfElems{h}), T.wf.go(t,
-              T.WfElems{h}), M4.gd.gen.un(T.VPair{n, T.VFlo{p, r}}, t, T.WfElems{h}, ee))))
+      gd.S.pair(n, T.VFlo{p, r}, T.VFlo{p, r}, t, at, ee, {==}, gd.S(t, at, gd.S.t(T.VPair{n, T.VFlo{p, r}}, t, at,
+        ee)),
+        gd.S.p(n, T.VFlo{p, r}, t, at, ee))
     case T.VPair{+n, T.VBool{+r}} <> +t:
-      match at:
-        case T.WfRows{+h}:
-          gd.s.step(T.VPair{n, T.VBool{r}}, t, T.WfRows{h},
-            gd.S(t, T.WfRows{h}, M4.gd.r(M4.gd.h1(T.VPair{n, T.VBool{r}}, t, T.WfRows{h}), T.wf.go(t, T.WfRows{h}),
-              M4.gd.gen.un(T.VPair{n, T.VBool{r}}, t, T.WfRows{h}, ee))),
-            M4.gd.gen.mk(T.VPair{n, T.VBool{r}}, [], T.WfRows{h},
-              M4.gd.tt(T.wf.key(n, []), M4.gd.pa(T.WfRows{h}, n, T.VBool{r}), M4.gd.tt(T.wf.text(n), True{},
-                  M4.gd.l(T.wf.text(n),
-                T.wf.fresh(T.get(t, n)), M4.gd.l(T.wf.key(n, t), M4.gd.pa(T.WfRows{h}, n, T.VBool{r}),
-                    M4.gd.l(M4.gd.h1(T.VPair{n,
-                T.VBool{r}}, t, T.WfRows{h}), T.wf.go(t, T.WfRows{h}), M4.gd.gen.un(T.VPair{n, T.VBool{r}}, t,
-                T.WfRows{h}, ee)))), {==}),
-                M4.gd.r(T.wf.key(n, t), M4.gd.pa(T.WfRows{h}, n, T.VBool{r}), M4.gd.l(M4.gd.h1(T.VPair{n, T.VBool{r}},
-                    t,
-                  T.WfRows{h}), T.wf.go(t, T.WfRows{h}), M4.gd.gen.un(T.VPair{n, T.VBool{r}}, t, T.WfRows{h}, ee)))),
-              {==}),
-            Equal.trans(Bool, T.wf.fresh(T.get(T.rows.seal(t), n)), T.wf.fresh(T.get(t, n)), True{},
-              gd.seal.names(t, n), M4.gd.r(T.wf.text(n), T.wf.fresh(T.get(t, n)), M4.gd.l(T.wf.key(n, t),
-                  M4.gd.pa(T.WfRows{h},
-                n, T.VBool{r}), M4.gd.l(M4.gd.h1(T.VPair{n, T.VBool{r}}, t, T.WfRows{h}), T.wf.go(t, T.WfRows{h}),
-                M4.gd.gen.un(T.VPair{n, T.VBool{r}}, t, T.WfRows{h}, ee))))))
-        case T.WfInl{}:
-          gd.s.step(T.VPair{n, T.VBool{r}}, t, T.WfInl{},
-            gd.S(t, T.WfInl{}, M4.gd.r(M4.gd.h1(T.VPair{n, T.VBool{r}}, t, T.WfInl{}), T.wf.go(t, T.WfInl{}),
-              M4.gd.gen.un(T.VPair{n, T.VBool{r}}, t, T.WfInl{}, ee))),
-            M4.gd.gen.mk(T.VPair{n, T.VBool{r}}, [], T.WfInl{},
-              M4.gd.tt(T.wf.key(n, []), M4.gd.pa(T.WfInl{}, n, T.VBool{r}), M4.gd.tt(T.wf.text(n), True{},
-                  M4.gd.l(T.wf.text(n),
-                T.wf.fresh(T.get(t, n)), M4.gd.l(T.wf.key(n, t), M4.gd.pa(T.WfInl{}, n, T.VBool{r}),
-                    M4.gd.l(M4.gd.h1(T.VPair{n,
-                T.VBool{r}}, t, T.WfInl{}), T.wf.go(t, T.WfInl{}), M4.gd.gen.un(T.VPair{n, T.VBool{r}}, t, T.WfInl{},
-                ee)))), {==}),
-                M4.gd.r(T.wf.key(n, t), M4.gd.pa(T.WfInl{}, n, T.VBool{r}), M4.gd.l(M4.gd.h1(T.VPair{n, T.VBool{r}}, t,
-                    T.WfInl{}),
-                  T.wf.go(t, T.WfInl{}), M4.gd.gen.un(T.VPair{n, T.VBool{r}}, t, T.WfInl{}, ee)))),
-              {==}),
-            Equal.trans(Bool, T.wf.fresh(T.get(T.rows.seal(t), n)), T.wf.fresh(T.get(t, n)), True{},
-              gd.seal.names(t, n), M4.gd.r(T.wf.text(n), T.wf.fresh(T.get(t, n)), M4.gd.l(T.wf.key(n, t),
-                  M4.gd.pa(T.WfInl{}, n,
-                T.VBool{r}), M4.gd.l(M4.gd.h1(T.VPair{n, T.VBool{r}}, t, T.WfInl{}), T.wf.go(t, T.WfInl{}),
-                M4.gd.gen.un(T.VPair{n, T.VBool{r}}, t, T.WfInl{}, ee))))))
-        case T.WfItems{}:
-          Eq.bit.absurd(&2, {T.wf.go(T.rows.seal(T.VPair{n, T.VBool{r}} <> t), T.WfItems{}) == True{} : Bool},
-            M4.gd.r(T.wf.key(n, t), False{}, M4.gd.l(M4.gd.h1(T.VPair{n, T.VBool{r}}, t, T.WfItems{}), T.wf.go(t,
-                T.WfItems{}),
-              M4.gd.gen.un(T.VPair{n, T.VBool{r}}, t, T.WfItems{}, ee))))
-        case T.WfElems{+h}:
-          Eq.bit.absurd(&2, {T.wf.go(T.rows.seal(T.VPair{n, T.VBool{r}} <> t), T.WfElems{h}) == True{} : Bool},
-            M4.gd.r(T.wf.key(n, t), False{}, M4.gd.l(M4.gd.h1(T.VPair{n, T.VBool{r}}, t, T.WfElems{h}), T.wf.go(t,
-              T.WfElems{h}), M4.gd.gen.un(T.VPair{n, T.VBool{r}}, t, T.WfElems{h}, ee))))
+      gd.S.pair(n, T.VBool{r}, T.VBool{r}, t, at, ee, {==}, gd.S(t, at, gd.S.t(T.VPair{n, T.VBool{r}}, t, at, ee)),
+        gd.S.p(n, T.VBool{r}, t, at, ee))
     case T.VPair{+n, T.VWhen{+r}} <> +t:
-      match at:
-        case T.WfRows{+h}:
-          gd.s.step(T.VPair{n, T.VWhen{r}}, t, T.WfRows{h},
-            gd.S(t, T.WfRows{h}, M4.gd.r(M4.gd.h1(T.VPair{n, T.VWhen{r}}, t, T.WfRows{h}), T.wf.go(t, T.WfRows{h}),
-              M4.gd.gen.un(T.VPair{n, T.VWhen{r}}, t, T.WfRows{h}, ee))),
-            M4.gd.gen.mk(T.VPair{n, T.VWhen{r}}, [], T.WfRows{h},
-              M4.gd.tt(T.wf.key(n, []), M4.gd.pa(T.WfRows{h}, n, T.VWhen{r}), M4.gd.tt(T.wf.text(n), True{},
-                  M4.gd.l(T.wf.text(n),
-                T.wf.fresh(T.get(t, n)), M4.gd.l(T.wf.key(n, t), M4.gd.pa(T.WfRows{h}, n, T.VWhen{r}),
-                    M4.gd.l(M4.gd.h1(T.VPair{n,
-                T.VWhen{r}}, t, T.WfRows{h}), T.wf.go(t, T.WfRows{h}), M4.gd.gen.un(T.VPair{n, T.VWhen{r}}, t,
-                T.WfRows{h}, ee)))), {==}),
-                M4.gd.r(T.wf.key(n, t), M4.gd.pa(T.WfRows{h}, n, T.VWhen{r}), M4.gd.l(M4.gd.h1(T.VPair{n, T.VWhen{r}},
-                    t,
-                  T.WfRows{h}), T.wf.go(t, T.WfRows{h}), M4.gd.gen.un(T.VPair{n, T.VWhen{r}}, t, T.WfRows{h}, ee)))),
-              {==}),
-            Equal.trans(Bool, T.wf.fresh(T.get(T.rows.seal(t), n)), T.wf.fresh(T.get(t, n)), True{},
-              gd.seal.names(t, n), M4.gd.r(T.wf.text(n), T.wf.fresh(T.get(t, n)), M4.gd.l(T.wf.key(n, t),
-                  M4.gd.pa(T.WfRows{h},
-                n, T.VWhen{r}), M4.gd.l(M4.gd.h1(T.VPair{n, T.VWhen{r}}, t, T.WfRows{h}), T.wf.go(t, T.WfRows{h}),
-                M4.gd.gen.un(T.VPair{n, T.VWhen{r}}, t, T.WfRows{h}, ee))))))
-        case T.WfInl{}:
-          gd.s.step(T.VPair{n, T.VWhen{r}}, t, T.WfInl{},
-            gd.S(t, T.WfInl{}, M4.gd.r(M4.gd.h1(T.VPair{n, T.VWhen{r}}, t, T.WfInl{}), T.wf.go(t, T.WfInl{}),
-              M4.gd.gen.un(T.VPair{n, T.VWhen{r}}, t, T.WfInl{}, ee))),
-            M4.gd.gen.mk(T.VPair{n, T.VWhen{r}}, [], T.WfInl{},
-              M4.gd.tt(T.wf.key(n, []), M4.gd.pa(T.WfInl{}, n, T.VWhen{r}), M4.gd.tt(T.wf.text(n), True{},
-                  M4.gd.l(T.wf.text(n),
-                T.wf.fresh(T.get(t, n)), M4.gd.l(T.wf.key(n, t), M4.gd.pa(T.WfInl{}, n, T.VWhen{r}),
-                    M4.gd.l(M4.gd.h1(T.VPair{n,
-                T.VWhen{r}}, t, T.WfInl{}), T.wf.go(t, T.WfInl{}), M4.gd.gen.un(T.VPair{n, T.VWhen{r}}, t, T.WfInl{},
-                ee)))), {==}),
-                M4.gd.r(T.wf.key(n, t), M4.gd.pa(T.WfInl{}, n, T.VWhen{r}), M4.gd.l(M4.gd.h1(T.VPair{n, T.VWhen{r}}, t,
-                    T.WfInl{}),
-                  T.wf.go(t, T.WfInl{}), M4.gd.gen.un(T.VPair{n, T.VWhen{r}}, t, T.WfInl{}, ee)))),
-              {==}),
-            Equal.trans(Bool, T.wf.fresh(T.get(T.rows.seal(t), n)), T.wf.fresh(T.get(t, n)), True{},
-              gd.seal.names(t, n), M4.gd.r(T.wf.text(n), T.wf.fresh(T.get(t, n)), M4.gd.l(T.wf.key(n, t),
-                  M4.gd.pa(T.WfInl{}, n,
-                T.VWhen{r}), M4.gd.l(M4.gd.h1(T.VPair{n, T.VWhen{r}}, t, T.WfInl{}), T.wf.go(t, T.WfInl{}),
-                M4.gd.gen.un(T.VPair{n, T.VWhen{r}}, t, T.WfInl{}, ee))))))
-        case T.WfItems{}:
-          Eq.bit.absurd(&2, {T.wf.go(T.rows.seal(T.VPair{n, T.VWhen{r}} <> t), T.WfItems{}) == True{} : Bool},
-            M4.gd.r(T.wf.key(n, t), False{}, M4.gd.l(M4.gd.h1(T.VPair{n, T.VWhen{r}}, t, T.WfItems{}), T.wf.go(t,
-                T.WfItems{}),
-              M4.gd.gen.un(T.VPair{n, T.VWhen{r}}, t, T.WfItems{}, ee))))
-        case T.WfElems{+h}:
-          Eq.bit.absurd(&2, {T.wf.go(T.rows.seal(T.VPair{n, T.VWhen{r}} <> t), T.WfElems{h}) == True{} : Bool},
-            M4.gd.r(T.wf.key(n, t), False{}, M4.gd.l(M4.gd.h1(T.VPair{n, T.VWhen{r}}, t, T.WfElems{h}), T.wf.go(t,
-              T.WfElems{h}), M4.gd.gen.un(T.VPair{n, T.VWhen{r}}, t, T.WfElems{h}, ee))))
-    case T.VPair{+n, T.VArr{+r}} <> +t:
-      match at:
-        case T.WfRows{+h}:
-          gd.s.step(T.VPair{n, T.VArr{r}}, t, T.WfRows{h},
-            gd.S(t, T.WfRows{h}, M4.gd.r(M4.gd.h1(T.VPair{n, T.VArr{r}}, t, T.WfRows{h}), T.wf.go(t, T.WfRows{h}),
-              M4.gd.gen.un(T.VPair{n, T.VArr{r}}, t, T.WfRows{h}, ee))),
-            M4.gd.gen.mk(T.VPair{n, T.VArr{List.reverse(&2, T.Val, T.rows.seal(r))}}, [], T.WfRows{h},
-              M4.gd.tt(T.wf.key(n, []), T.wf.go(List.reverse(&2, T.Val, T.rows.seal(r)), T.WfItems{}),
-                  M4.gd.tt(T.wf.text(n),
-                True{}, M4.gd.l(T.wf.text(n), T.wf.fresh(T.get(t, n)), M4.gd.l(T.wf.key(n, t), M4.gd.pa(T.WfRows{h}, n,
-                T.VArr{r}), M4.gd.l(M4.gd.h1(T.VPair{n, T.VArr{r}}, t, T.WfRows{h}), T.wf.go(t, T.WfRows{h}),
-                M4.gd.gen.un(T.VPair{n, T.VArr{r}}, t, T.WfRows{h}, ee)))), {==}),
-                M4.gd.rev.it(T.rows.seal(r), [], gd.S(r, T.WfItems{}, M4.gd.r(T.wf.key(n, t), M4.gd.pa(T.WfRows{h}, n,
-                  T.VArr{r}), M4.gd.l(M4.gd.h1(T.VPair{n, T.VArr{r}}, t, T.WfRows{h}), T.wf.go(t, T.WfRows{h}),
-                  M4.gd.gen.un(T.VPair{n, T.VArr{r}}, t, T.WfRows{h}, ee)))), {==})),
-              {==}),
-            Equal.trans(Bool, T.wf.fresh(T.get(T.rows.seal(t), n)), T.wf.fresh(T.get(t, n)), True{},
-              gd.seal.names(t, n), M4.gd.r(T.wf.text(n), T.wf.fresh(T.get(t, n)), M4.gd.l(T.wf.key(n, t),
-                  M4.gd.pa(T.WfRows{h},
-                n, T.VArr{r}), M4.gd.l(M4.gd.h1(T.VPair{n, T.VArr{r}}, t, T.WfRows{h}), T.wf.go(t, T.WfRows{h}),
-                M4.gd.gen.un(T.VPair{n, T.VArr{r}}, t, T.WfRows{h}, ee))))))
-        case T.WfInl{}:
-          gd.s.step(T.VPair{n, T.VArr{r}}, t, T.WfInl{},
-            gd.S(t, T.WfInl{}, M4.gd.r(M4.gd.h1(T.VPair{n, T.VArr{r}}, t, T.WfInl{}), T.wf.go(t, T.WfInl{}),
-              M4.gd.gen.un(T.VPair{n, T.VArr{r}}, t, T.WfInl{}, ee))),
-            M4.gd.gen.mk(T.VPair{n, T.VArr{List.reverse(&2, T.Val, T.rows.seal(r))}}, [], T.WfInl{},
-              M4.gd.tt(T.wf.key(n, []), T.wf.go(List.reverse(&2, T.Val, T.rows.seal(r)), T.WfItems{}),
-                  M4.gd.tt(T.wf.text(n),
-                True{}, M4.gd.l(T.wf.text(n), T.wf.fresh(T.get(t, n)), M4.gd.l(T.wf.key(n, t), M4.gd.pa(T.WfInl{}, n,
-                T.VArr{r}), M4.gd.l(M4.gd.h1(T.VPair{n, T.VArr{r}}, t, T.WfInl{}), T.wf.go(t, T.WfInl{}),
-                M4.gd.gen.un(T.VPair{n, T.VArr{r}}, t, T.WfInl{}, ee)))), {==}),
-                M4.gd.rev.it(T.rows.seal(r), [], gd.S(r, T.WfItems{}, M4.gd.r(T.wf.key(n, t), M4.gd.pa(T.WfInl{}, n,
-                    T.VArr{r}),
-                  M4.gd.l(M4.gd.h1(T.VPair{n, T.VArr{r}}, t, T.WfInl{}), T.wf.go(t, T.WfInl{}), M4.gd.gen.un(T.VPair{n,
-                  T.VArr{r}}, t, T.WfInl{}, ee)))), {==})),
-              {==}),
-            Equal.trans(Bool, T.wf.fresh(T.get(T.rows.seal(t), n)), T.wf.fresh(T.get(t, n)), True{},
-              gd.seal.names(t, n), M4.gd.r(T.wf.text(n), T.wf.fresh(T.get(t, n)), M4.gd.l(T.wf.key(n, t),
-                  M4.gd.pa(T.WfInl{}, n,
-                T.VArr{r}), M4.gd.l(M4.gd.h1(T.VPair{n, T.VArr{r}}, t, T.WfInl{}), T.wf.go(t, T.WfInl{}),
-                M4.gd.gen.un(T.VPair{n, T.VArr{r}}, t, T.WfInl{}, ee))))))
-        case T.WfItems{}:
-          Eq.bit.absurd(&2, {T.wf.go(T.rows.seal(T.VPair{n, T.VArr{r}} <> t), T.WfItems{}) == True{} : Bool},
-            M4.gd.r(T.wf.key(n, t), False{}, M4.gd.l(M4.gd.h1(T.VPair{n, T.VArr{r}}, t, T.WfItems{}), T.wf.go(t,
-                T.WfItems{}),
-              M4.gd.gen.un(T.VPair{n, T.VArr{r}}, t, T.WfItems{}, ee))))
-        case T.WfElems{+h}:
-          Eq.bit.absurd(&2, {T.wf.go(T.rows.seal(T.VPair{n, T.VArr{r}} <> t), T.WfElems{h}) == True{} : Bool},
-            M4.gd.r(T.wf.key(n, t), False{}, M4.gd.l(M4.gd.h1(T.VPair{n, T.VArr{r}}, t, T.WfElems{h}), T.wf.go(t,
-                T.WfElems{h}),
-              M4.gd.gen.un(T.VPair{n, T.VArr{r}}, t, T.WfElems{h}, ee))))
-    case T.VPair{+n, T.VInl{+r}} <> +t:
-      match at:
-        case T.WfRows{+h}:
-          gd.s.step(T.VPair{n, T.VInl{r}}, t, T.WfRows{h},
-            gd.S(t, T.WfRows{h}, M4.gd.r(M4.gd.h1(T.VPair{n, T.VInl{r}}, t, T.WfRows{h}), T.wf.go(t, T.WfRows{h}),
-              M4.gd.gen.un(T.VPair{n, T.VInl{r}}, t, T.WfRows{h}, ee))),
-            M4.gd.gen.mk(T.VPair{n, T.VInl{T.rows.seal(r)}}, [], T.WfRows{h},
-              M4.gd.tt(T.wf.key(n, []), T.wf.go(T.rows.seal(r), T.WfInl{}), M4.gd.tt(T.wf.text(n), True{},
-                  M4.gd.l(T.wf.text(n),
-                T.wf.fresh(T.get(t, n)), M4.gd.l(T.wf.key(n, t), M4.gd.pa(T.WfRows{h}, n, T.VInl{r}),
-                    M4.gd.l(M4.gd.h1(T.VPair{n,
-                T.VInl{r}}, t, T.WfRows{h}), T.wf.go(t, T.WfRows{h}), M4.gd.gen.un(T.VPair{n, T.VInl{r}}, t,
-                T.WfRows{h}, ee)))), {==}),
-                gd.S(r, T.WfInl{}, M4.gd.r(T.wf.key(n, t), M4.gd.pa(T.WfRows{h}, n, T.VInl{r}),
-                    M4.gd.l(M4.gd.h1(T.VPair{n,
-                  T.VInl{r}}, t, T.WfRows{h}), T.wf.go(t, T.WfRows{h}), M4.gd.gen.un(T.VPair{n, T.VInl{r}}, t,
-                  T.WfRows{h}, ee))))),
-              {==}),
-            Equal.trans(Bool, T.wf.fresh(T.get(T.rows.seal(t), n)), T.wf.fresh(T.get(t, n)), True{},
-              gd.seal.names(t, n), M4.gd.r(T.wf.text(n), T.wf.fresh(T.get(t, n)), M4.gd.l(T.wf.key(n, t),
-                  M4.gd.pa(T.WfRows{h},
-                n, T.VInl{r}), M4.gd.l(M4.gd.h1(T.VPair{n, T.VInl{r}}, t, T.WfRows{h}), T.wf.go(t, T.WfRows{h}),
-                M4.gd.gen.un(T.VPair{n, T.VInl{r}}, t, T.WfRows{h}, ee))))))
-        case T.WfInl{}:
-          gd.s.step(T.VPair{n, T.VInl{r}}, t, T.WfInl{},
-            gd.S(t, T.WfInl{}, M4.gd.r(M4.gd.h1(T.VPair{n, T.VInl{r}}, t, T.WfInl{}), T.wf.go(t, T.WfInl{}),
-              M4.gd.gen.un(T.VPair{n, T.VInl{r}}, t, T.WfInl{}, ee))),
-            M4.gd.gen.mk(T.VPair{n, T.VInl{T.rows.seal(r)}}, [], T.WfInl{},
-              M4.gd.tt(T.wf.key(n, []), T.wf.go(T.rows.seal(r), T.WfInl{}), M4.gd.tt(T.wf.text(n), True{},
-                  M4.gd.l(T.wf.text(n),
-                T.wf.fresh(T.get(t, n)), M4.gd.l(T.wf.key(n, t), M4.gd.pa(T.WfInl{}, n, T.VInl{r}),
-                    M4.gd.l(M4.gd.h1(T.VPair{n,
-                T.VInl{r}}, t, T.WfInl{}), T.wf.go(t, T.WfInl{}), M4.gd.gen.un(T.VPair{n, T.VInl{r}}, t, T.WfInl{},
-                ee)))), {==}),
-                gd.S(r, T.WfInl{}, M4.gd.r(T.wf.key(n, t), M4.gd.pa(T.WfInl{}, n, T.VInl{r}),
-                    M4.gd.l(M4.gd.h1(T.VPair{n,
-                  T.VInl{r}}, t, T.WfInl{}), T.wf.go(t, T.WfInl{}), M4.gd.gen.un(T.VPair{n, T.VInl{r}}, t, T.WfInl{},
-                  ee))))),
-              {==}),
-            Equal.trans(Bool, T.wf.fresh(T.get(T.rows.seal(t), n)), T.wf.fresh(T.get(t, n)), True{},
-              gd.seal.names(t, n), M4.gd.r(T.wf.text(n), T.wf.fresh(T.get(t, n)), M4.gd.l(T.wf.key(n, t),
-                  M4.gd.pa(T.WfInl{}, n,
-                T.VInl{r}), M4.gd.l(M4.gd.h1(T.VPair{n, T.VInl{r}}, t, T.WfInl{}), T.wf.go(t, T.WfInl{}),
-                M4.gd.gen.un(T.VPair{n, T.VInl{r}}, t, T.WfInl{}, ee))))))
-        case T.WfItems{}:
-          Eq.bit.absurd(&2, {T.wf.go(T.rows.seal(T.VPair{n, T.VInl{r}} <> t), T.WfItems{}) == True{} : Bool},
-            M4.gd.r(T.wf.key(n, t), False{}, M4.gd.l(M4.gd.h1(T.VPair{n, T.VInl{r}}, t, T.WfItems{}), T.wf.go(t,
-                T.WfItems{}),
-              M4.gd.gen.un(T.VPair{n, T.VInl{r}}, t, T.WfItems{}, ee))))
-        case T.WfElems{+h}:
-          Eq.bit.absurd(&2, {T.wf.go(T.rows.seal(T.VPair{n, T.VInl{r}} <> t), T.WfElems{h}) == True{} : Bool},
-            M4.gd.r(T.wf.key(n, t), False{}, M4.gd.l(M4.gd.h1(T.VPair{n, T.VInl{r}}, t, T.WfElems{h}), T.wf.go(t,
-                T.WfElems{h}),
-              M4.gd.gen.un(T.VPair{n, T.VInl{r}}, t, T.WfElems{h}, ee))))
-    case T.VPair{+n, T.VHead{+p, +r}} <> +t:
-      match at:
-        case T.WfRows{+h}:
-          gd.s.step(T.VPair{n, T.VHead{p, r}}, t, T.WfRows{h},
-            gd.S(t, T.WfRows{h}, M4.gd.r(M4.gd.h1(T.VPair{n, T.VHead{p, r}}, t, T.WfRows{h}), T.wf.go(t, T.WfRows{h}),
-              M4.gd.gen.un(T.VPair{n, T.VHead{p, r}}, t, T.WfRows{h}, ee))),
-            M4.gd.gen.mk(T.VPair{n, T.VHead{p, T.rows.seal(r)}}, [], T.WfRows{h},
-              M4.gd.tt(T.wf.key(n, []), Bool.and(T.str.eq(p, T.tree.pre(h, n)), T.wf.go(T.rows.seal(r), T.WfRows{p})),
-                M4.gd.tt(T.wf.text(n), True{}, M4.gd.l(T.wf.text(n), T.wf.fresh(T.get(t, n)), M4.gd.l(T.wf.key(n, t),
-                M4.gd.pa(T.WfRows{h}, n, T.VHead{p, r}), M4.gd.l(M4.gd.h1(T.VPair{n, T.VHead{p, r}}, t, T.WfRows{h}),
-                T.wf.go(t, T.WfRows{h}), M4.gd.gen.un(T.VPair{n, T.VHead{p, r}}, t, T.WfRows{h}, ee)))), {==}),
-                M4.gd.tt(T.str.eq(p, T.tree.pre(h, n)), T.wf.go(T.rows.seal(r), T.WfRows{p}), M4.gd.l(T.str.eq(p,
-                  T.tree.pre(h, n)), T.wf.go(r, T.WfRows{p}), M4.gd.r(T.wf.key(n, t), M4.gd.pa(T.WfRows{h}, n,
-                      T.VHead{p,
-                  r}), M4.gd.l(M4.gd.h1(T.VPair{n, T.VHead{p, r}}, t, T.WfRows{h}), T.wf.go(t, T.WfRows{h}),
-                  M4.gd.gen.un(T.VPair{n, T.VHead{p, r}}, t, T.WfRows{h}, ee)))),
-              gd.S(r, T.WfRows{p}, M4.gd.r(T.str.eq(p, T.tree.pre(h, n)), T.wf.go(r, T.WfRows{p}), M4.gd.r(T.wf.key(n,
-                  t),
-                M4.gd.pa(T.WfRows{h}, n, T.VHead{p, r}), M4.gd.l(M4.gd.h1(T.VPair{n, T.VHead{p, r}}, t, T.WfRows{h}),
-                    T.wf.go(t,
-                T.WfRows{h}), M4.gd.gen.un(T.VPair{n, T.VHead{p, r}}, t, T.WfRows{h}, ee))))))),
-              {==}),
-            Equal.trans(Bool, T.wf.fresh(T.get(T.rows.seal(t), n)), T.wf.fresh(T.get(t, n)), True{},
-              gd.seal.names(t, n), M4.gd.r(T.wf.text(n), T.wf.fresh(T.get(t, n)), M4.gd.l(T.wf.key(n, t),
-                  M4.gd.pa(T.WfRows{h},
-                n, T.VHead{p, r}), M4.gd.l(M4.gd.h1(T.VPair{n, T.VHead{p, r}}, t, T.WfRows{h}), T.wf.go(t, T.WfRows{h}),
-                M4.gd.gen.un(T.VPair{n, T.VHead{p, r}}, t, T.WfRows{h}, ee))))))
-        case T.WfInl{}:
-          Eq.bit.absurd(&2, {T.wf.go(T.rows.seal(T.VPair{n, T.VHead{p, r}} <> t), T.WfInl{}) == True{} : Bool},
-            M4.gd.r(T.wf.key(n, t), False{}, M4.gd.l(M4.gd.h1(T.VPair{n, T.VHead{p, r}}, t, T.WfInl{}), T.wf.go(t,
-                T.WfInl{}),
-              M4.gd.gen.un(T.VPair{n, T.VHead{p, r}}, t, T.WfInl{}, ee))))
-        case T.WfItems{}:
-          Eq.bit.absurd(&2, {T.wf.go(T.rows.seal(T.VPair{n, T.VHead{p, r}} <> t), T.WfItems{}) == True{} : Bool},
-            M4.gd.r(T.wf.key(n, t), False{}, M4.gd.l(M4.gd.h1(T.VPair{n, T.VHead{p, r}}, t, T.WfItems{}), T.wf.go(t,
-              T.WfItems{}), M4.gd.gen.un(T.VPair{n, T.VHead{p, r}}, t, T.WfItems{}, ee))))
-        case T.WfElems{+h}:
-          Eq.bit.absurd(&2, {T.wf.go(T.rows.seal(T.VPair{n, T.VHead{p, r}} <> t), T.WfElems{h}) == True{} : Bool},
-            M4.gd.r(T.wf.key(n, t), False{}, M4.gd.l(M4.gd.h1(T.VPair{n, T.VHead{p, r}}, t, T.WfElems{h}), T.wf.go(t,
-              T.WfElems{h}), M4.gd.gen.un(T.VPair{n, T.VHead{p, r}}, t, T.WfElems{h}, ee))))
+      gd.S.pair(n, T.VWhen{r}, T.VWhen{r}, t, at, ee, {==}, gd.S(t, at, gd.S.t(T.VPair{n, T.VWhen{r}}, t, at, ee)),
+        gd.S.p(n, T.VWhen{r}, t, at, ee))
     case T.VPair{+n, T.VAot{+p, +r}} <> +t:
-      match at:
-        case T.WfRows{+h}:
-          gd.s.step(T.VPair{n, T.VAot{p, r}}, t, T.WfRows{h},
-            gd.S(t, T.WfRows{h}, M4.gd.r(M4.gd.h1(T.VPair{n, T.VAot{p, r}}, t, T.WfRows{h}), T.wf.go(t, T.WfRows{h}),
-              M4.gd.gen.un(T.VPair{n, T.VAot{p, r}}, t, T.WfRows{h}, ee))),
-            M4.gd.gen.mk(T.VPair{n, T.VAot{p, r}}, [], T.WfRows{h},
-              M4.gd.tt(T.wf.key(n, []), M4.gd.pa(T.WfRows{h}, n, T.VAot{p, r}), M4.gd.tt(T.wf.text(n), True{},
-                M4.gd.l(T.wf.text(n), T.wf.fresh(T.get(t, n)), M4.gd.l(T.wf.key(n, t), M4.gd.pa(T.WfRows{h}, n,
-                    T.VAot{p, r}),
-                M4.gd.l(M4.gd.h1(T.VPair{n, T.VAot{p, r}}, t, T.WfRows{h}), T.wf.go(t, T.WfRows{h}),
-                    M4.gd.gen.un(T.VPair{n,
-                T.VAot{p, r}}, t, T.WfRows{h}, ee)))), {==}),
-                M4.gd.r(T.wf.key(n, t), M4.gd.pa(T.WfRows{h}, n, T.VAot{p, r}), M4.gd.l(M4.gd.h1(T.VPair{n, T.VAot{p,
-                    r}}, t,
-                  T.WfRows{h}), T.wf.go(t, T.WfRows{h}), M4.gd.gen.un(T.VPair{n, T.VAot{p, r}}, t, T.WfRows{h}, ee)))),
-              {==}),
-            Equal.trans(Bool, T.wf.fresh(T.get(T.rows.seal(t), n)), T.wf.fresh(T.get(t, n)), True{},
-              gd.seal.names(t, n), M4.gd.r(T.wf.text(n), T.wf.fresh(T.get(t, n)), M4.gd.l(T.wf.key(n, t),
-                  M4.gd.pa(T.WfRows{h},
-                n, T.VAot{p, r}), M4.gd.l(M4.gd.h1(T.VPair{n, T.VAot{p, r}}, t, T.WfRows{h}), T.wf.go(t, T.WfRows{h}),
-                M4.gd.gen.un(T.VPair{n, T.VAot{p, r}}, t, T.WfRows{h}, ee))))))
-        case T.WfInl{}:
-          gd.s.step(T.VPair{n, T.VAot{p, r}}, t, T.WfInl{},
-            gd.S(t, T.WfInl{}, M4.gd.r(M4.gd.h1(T.VPair{n, T.VAot{p, r}}, t, T.WfInl{}), T.wf.go(t, T.WfInl{}),
-              M4.gd.gen.un(T.VPair{n, T.VAot{p, r}}, t, T.WfInl{}, ee))),
-            M4.gd.gen.mk(T.VPair{n, T.VAot{p, r}}, [], T.WfInl{},
-              M4.gd.tt(T.wf.key(n, []), M4.gd.pa(T.WfInl{}, n, T.VAot{p, r}), M4.gd.tt(T.wf.text(n), True{},
-                  M4.gd.l(T.wf.text(n),
-                T.wf.fresh(T.get(t, n)), M4.gd.l(T.wf.key(n, t), M4.gd.pa(T.WfInl{}, n, T.VAot{p, r}),
-                    M4.gd.l(M4.gd.h1(T.VPair{n,
-                T.VAot{p, r}}, t, T.WfInl{}), T.wf.go(t, T.WfInl{}), M4.gd.gen.un(T.VPair{n, T.VAot{p, r}}, t,
-                T.WfInl{}, ee)))), {==}),
-                M4.gd.r(T.wf.key(n, t), M4.gd.pa(T.WfInl{}, n, T.VAot{p, r}), M4.gd.l(M4.gd.h1(T.VPair{n, T.VAot{p,
-                    r}}, t,
-                  T.WfInl{}), T.wf.go(t, T.WfInl{}), M4.gd.gen.un(T.VPair{n, T.VAot{p, r}}, t, T.WfInl{}, ee)))),
-              {==}),
-            Equal.trans(Bool, T.wf.fresh(T.get(T.rows.seal(t), n)), T.wf.fresh(T.get(t, n)), True{},
-              gd.seal.names(t, n), M4.gd.r(T.wf.text(n), T.wf.fresh(T.get(t, n)), M4.gd.l(T.wf.key(n, t),
-                  M4.gd.pa(T.WfInl{}, n,
-                T.VAot{p, r}), M4.gd.l(M4.gd.h1(T.VPair{n, T.VAot{p, r}}, t, T.WfInl{}), T.wf.go(t, T.WfInl{}),
-                M4.gd.gen.un(T.VPair{n, T.VAot{p, r}}, t, T.WfInl{}, ee))))))
-        case T.WfItems{}:
-          Eq.bit.absurd(&2, {T.wf.go(T.rows.seal(T.VPair{n, T.VAot{p, r}} <> t), T.WfItems{}) == True{} : Bool},
-            M4.gd.r(T.wf.key(n, t), False{}, M4.gd.l(M4.gd.h1(T.VPair{n, T.VAot{p, r}}, t, T.WfItems{}), T.wf.go(t,
-              T.WfItems{}), M4.gd.gen.un(T.VPair{n, T.VAot{p, r}}, t, T.WfItems{}, ee))))
-        case T.WfElems{+h}:
-          Eq.bit.absurd(&2, {T.wf.go(T.rows.seal(T.VPair{n, T.VAot{p, r}} <> t), T.WfElems{h}) == True{} : Bool},
-            M4.gd.r(T.wf.key(n, t), False{}, M4.gd.l(M4.gd.h1(T.VPair{n, T.VAot{p, r}}, t, T.WfElems{h}), T.wf.go(t,
-              T.WfElems{h}), M4.gd.gen.un(T.VPair{n, T.VAot{p, r}}, t, T.WfElems{h}, ee))))
-    case T.VPair{+n, T.VAots{+p, +r}} <> +t:
-      match at:
-        case T.WfRows{+h}:
-          gd.s.step(T.VPair{n, T.VAots{p, r}}, t, T.WfRows{h},
-            gd.S(t, T.WfRows{h}, M4.gd.r(M4.gd.h1(T.VPair{n, T.VAots{p, r}}, t, T.WfRows{h}), T.wf.go(t, T.WfRows{h}),
-              M4.gd.gen.un(T.VPair{n, T.VAots{p, r}}, t, T.WfRows{h}, ee))),
-            M4.gd.gen.mk(T.VPair{n, T.VAots{p, T.rows.seal(r)}}, [], T.WfRows{h},
-              M4.gd.tt(T.wf.key(n, []), Bool.and(Bool.not(List.is_empty(&2, T.Val, T.rows.seal(r))),
-                  Bool.and(T.str.eq(p,
-                T.tree.pre(h, n)), T.wf.go(T.rows.seal(r), T.WfElems{p}))), M4.gd.tt(T.wf.text(n), True{},
-                M4.gd.l(T.wf.text(n), T.wf.fresh(T.get(t, n)), M4.gd.l(T.wf.key(n, t), M4.gd.pa(T.WfRows{h}, n,
-                    T.VAots{p,
-                r}), M4.gd.l(M4.gd.h1(T.VPair{n, T.VAots{p, r}}, t, T.WfRows{h}), T.wf.go(t, T.WfRows{h}),
-                M4.gd.gen.un(T.VPair{n, T.VAots{p, r}}, t, T.WfRows{h}, ee)))), {==}),
-                M4.gd.tt(Bool.not(List.is_empty(&2, T.Val, T.rows.seal(r))), Bool.and(T.str.eq(p, T.tree.pre(h, n)),
-                  T.wf.go(T.rows.seal(r), T.WfElems{p})),
-              gd.seal.some(r, M4.gd.l(Bool.not(List.is_empty(&2, T.Val, r)), Bool.and(T.str.eq(p, T.tree.pre(h, n)),
-                T.wf.go(r, T.WfElems{p})), M4.gd.r(T.wf.key(n, t), M4.gd.pa(T.WfRows{h}, n, T.VAots{p, r}),
-                M4.gd.l(M4.gd.h1(T.VPair{n, T.VAots{p, r}}, t, T.WfRows{h}), T.wf.go(t, T.WfRows{h}),
-                    M4.gd.gen.un(T.VPair{n,
-                T.VAots{p, r}}, t, T.WfRows{h}, ee))))),
-              M4.gd.tt(T.str.eq(p, T.tree.pre(h, n)), T.wf.go(T.rows.seal(r), T.WfElems{p}), M4.gd.l(T.str.eq(p,
-                T.tree.pre(h, n)), T.wf.go(r, T.WfElems{p}), M4.gd.r(Bool.not(List.is_empty(&2, T.Val, r)),
-                Bool.and(T.str.eq(p, T.tree.pre(h, n)), T.wf.go(r, T.WfElems{p})), M4.gd.r(T.wf.key(n, t),
-                M4.gd.pa(T.WfRows{h}, n, T.VAots{p, r}), M4.gd.l(M4.gd.h1(T.VPair{n, T.VAots{p, r}}, t, T.WfRows{h}),
-                T.wf.go(t, T.WfRows{h}), M4.gd.gen.un(T.VPair{n, T.VAots{p, r}}, t, T.WfRows{h}, ee))))),
-                gd.S(r, T.WfElems{p}, M4.gd.r(T.str.eq(p, T.tree.pre(h, n)), T.wf.go(r, T.WfElems{p}),
-                  M4.gd.r(Bool.not(List.is_empty(&2, T.Val, r)), Bool.and(T.str.eq(p, T.tree.pre(h, n)), T.wf.go(r,
-                  T.WfElems{p})), M4.gd.r(T.wf.key(n, t), M4.gd.pa(T.WfRows{h}, n, T.VAots{p, r}),
-                      M4.gd.l(M4.gd.h1(T.VPair{n,
-                  T.VAots{p, r}}, t, T.WfRows{h}), T.wf.go(t, T.WfRows{h}), M4.gd.gen.un(T.VPair{n, T.VAots{p, r}}, t,
-                  T.WfRows{h}, ee))))))))),
-              {==}),
-            Equal.trans(Bool, T.wf.fresh(T.get(T.rows.seal(t), n)), T.wf.fresh(T.get(t, n)), True{},
-              gd.seal.names(t, n), M4.gd.r(T.wf.text(n), T.wf.fresh(T.get(t, n)), M4.gd.l(T.wf.key(n, t),
-                  M4.gd.pa(T.WfRows{h},
-                n, T.VAots{p, r}), M4.gd.l(M4.gd.h1(T.VPair{n, T.VAots{p, r}}, t, T.WfRows{h}), T.wf.go(t, T.WfRows{h}),
-                M4.gd.gen.un(T.VPair{n, T.VAots{p, r}}, t, T.WfRows{h}, ee))))))
-        case T.WfInl{}:
-          Eq.bit.absurd(&2, {T.wf.go(T.rows.seal(T.VPair{n, T.VAots{p, r}} <> t), T.WfInl{}) == True{} : Bool},
-            M4.gd.r(T.wf.key(n, t), False{}, M4.gd.l(M4.gd.h1(T.VPair{n, T.VAots{p, r}}, t, T.WfInl{}), T.wf.go(t,
-                T.WfInl{}),
-              M4.gd.gen.un(T.VPair{n, T.VAots{p, r}}, t, T.WfInl{}, ee))))
-        case T.WfItems{}:
-          Eq.bit.absurd(&2, {T.wf.go(T.rows.seal(T.VPair{n, T.VAots{p, r}} <> t), T.WfItems{}) == True{} : Bool},
-            M4.gd.r(T.wf.key(n, t), False{}, M4.gd.l(M4.gd.h1(T.VPair{n, T.VAots{p, r}}, t, T.WfItems{}), T.wf.go(t,
-              T.WfItems{}), M4.gd.gen.un(T.VPair{n, T.VAots{p, r}}, t, T.WfItems{}, ee))))
-        case T.WfElems{+h}:
-          Eq.bit.absurd(&2, {T.wf.go(T.rows.seal(T.VPair{n, T.VAots{p, r}} <> t), T.WfElems{h}) == True{} : Bool},
-            M4.gd.r(T.wf.key(n, t), False{}, M4.gd.l(M4.gd.h1(T.VPair{n, T.VAots{p, r}}, t, T.WfElems{h}), T.wf.go(t,
-              T.WfElems{h}), M4.gd.gen.un(T.VPair{n, T.VAots{p, r}}, t, T.WfElems{h}, ee))))
+      gd.S.pair(n, T.VAot{p, r}, T.VAot{p, r}, t, at, ee, {==}, gd.S(t, at, gd.S.t(T.VPair{n, T.VAot{p, r}}, t, at,
+        ee)),
+        gd.S.p(n, T.VAot{p, r}, t, at, ee))
     case T.VPair{+n, T.VPair{+p, +r}} <> +t:
-      match at:
-        case T.WfRows{+h}:
-          gd.s.step(T.VPair{n, T.VPair{p, r}}, t, T.WfRows{h},
-            gd.S(t, T.WfRows{h}, M4.gd.r(M4.gd.h1(T.VPair{n, T.VPair{p, r}}, t, T.WfRows{h}), T.wf.go(t, T.WfRows{h}),
-              M4.gd.gen.un(T.VPair{n, T.VPair{p, r}}, t, T.WfRows{h}, ee))),
-            M4.gd.gen.mk(T.VPair{n, T.VPair{p, r}}, [], T.WfRows{h},
-              M4.gd.tt(T.wf.key(n, []), M4.gd.pa(T.WfRows{h}, n, T.VPair{p, r}), M4.gd.tt(T.wf.text(n), True{},
-                M4.gd.l(T.wf.text(n), T.wf.fresh(T.get(t, n)), M4.gd.l(T.wf.key(n, t), M4.gd.pa(T.WfRows{h}, n,
-                    T.VPair{p, r}),
-                M4.gd.l(M4.gd.h1(T.VPair{n, T.VPair{p, r}}, t, T.WfRows{h}), T.wf.go(t, T.WfRows{h}),
-                    M4.gd.gen.un(T.VPair{n,
-                T.VPair{p, r}}, t, T.WfRows{h}, ee)))), {==}),
-                M4.gd.r(T.wf.key(n, t), M4.gd.pa(T.WfRows{h}, n, T.VPair{p, r}), M4.gd.l(M4.gd.h1(T.VPair{n, T.VPair{p,
-                    r}}, t,
-                  T.WfRows{h}), T.wf.go(t, T.WfRows{h}), M4.gd.gen.un(T.VPair{n, T.VPair{p, r}}, t, T.WfRows{h}, ee)))),
-              {==}),
-            Equal.trans(Bool, T.wf.fresh(T.get(T.rows.seal(t), n)), T.wf.fresh(T.get(t, n)), True{},
-              gd.seal.names(t, n), M4.gd.r(T.wf.text(n), T.wf.fresh(T.get(t, n)), M4.gd.l(T.wf.key(n, t),
-                  M4.gd.pa(T.WfRows{h},
-                n, T.VPair{p, r}), M4.gd.l(M4.gd.h1(T.VPair{n, T.VPair{p, r}}, t, T.WfRows{h}), T.wf.go(t, T.WfRows{h}),
-                M4.gd.gen.un(T.VPair{n, T.VPair{p, r}}, t, T.WfRows{h}, ee))))))
-        case T.WfInl{}:
-          gd.s.step(T.VPair{n, T.VPair{p, r}}, t, T.WfInl{},
-            gd.S(t, T.WfInl{}, M4.gd.r(M4.gd.h1(T.VPair{n, T.VPair{p, r}}, t, T.WfInl{}), T.wf.go(t, T.WfInl{}),
-              M4.gd.gen.un(T.VPair{n, T.VPair{p, r}}, t, T.WfInl{}, ee))),
-            M4.gd.gen.mk(T.VPair{n, T.VPair{p, r}}, [], T.WfInl{},
-              M4.gd.tt(T.wf.key(n, []), M4.gd.pa(T.WfInl{}, n, T.VPair{p, r}), M4.gd.tt(T.wf.text(n), True{},
-                  M4.gd.l(T.wf.text(n),
-                T.wf.fresh(T.get(t, n)), M4.gd.l(T.wf.key(n, t), M4.gd.pa(T.WfInl{}, n, T.VPair{p, r}),
-                    M4.gd.l(M4.gd.h1(T.VPair{n,
-                T.VPair{p, r}}, t, T.WfInl{}), T.wf.go(t, T.WfInl{}), M4.gd.gen.un(T.VPair{n, T.VPair{p, r}}, t,
-                T.WfInl{}, ee)))), {==}),
-                M4.gd.r(T.wf.key(n, t), M4.gd.pa(T.WfInl{}, n, T.VPair{p, r}), M4.gd.l(M4.gd.h1(T.VPair{n, T.VPair{p,
-                    r}}, t,
-                  T.WfInl{}), T.wf.go(t, T.WfInl{}), M4.gd.gen.un(T.VPair{n, T.VPair{p, r}}, t, T.WfInl{}, ee)))),
-              {==}),
-            Equal.trans(Bool, T.wf.fresh(T.get(T.rows.seal(t), n)), T.wf.fresh(T.get(t, n)), True{},
-              gd.seal.names(t, n), M4.gd.r(T.wf.text(n), T.wf.fresh(T.get(t, n)), M4.gd.l(T.wf.key(n, t),
-                  M4.gd.pa(T.WfInl{}, n,
-                T.VPair{p, r}), M4.gd.l(M4.gd.h1(T.VPair{n, T.VPair{p, r}}, t, T.WfInl{}), T.wf.go(t, T.WfInl{}),
-                M4.gd.gen.un(T.VPair{n, T.VPair{p, r}}, t, T.WfInl{}, ee))))))
-        case T.WfItems{}:
-          Eq.bit.absurd(&2, {T.wf.go(T.rows.seal(T.VPair{n, T.VPair{p, r}} <> t), T.WfItems{}) == True{} : Bool},
-            M4.gd.r(T.wf.key(n, t), False{}, M4.gd.l(M4.gd.h1(T.VPair{n, T.VPair{p, r}}, t, T.WfItems{}), T.wf.go(t,
-              T.WfItems{}), M4.gd.gen.un(T.VPair{n, T.VPair{p, r}}, t, T.WfItems{}, ee))))
-        case T.WfElems{+h}:
-          Eq.bit.absurd(&2, {T.wf.go(T.rows.seal(T.VPair{n, T.VPair{p, r}} <> t), T.WfElems{h}) == True{} : Bool},
-            M4.gd.r(T.wf.key(n, t), False{}, M4.gd.l(M4.gd.h1(T.VPair{n, T.VPair{p, r}}, t, T.WfElems{h}), T.wf.go(t,
-              T.WfElems{h}), M4.gd.gen.un(T.VPair{n, T.VPair{p, r}}, t, T.WfElems{h}, ee))))
+      gd.S.pair(n, T.VPair{p, r}, T.VPair{p, r}, t, at, ee, {==}, gd.S(t, at, gd.S.t(T.VPair{n, T.VPair{p, r}}, t, at,
+        ee)),
+        gd.S.p(n, T.VPair{p, r}, t, at, ee))
+    case T.VPair{+n, T.VArr{+r}} <> +t:
+      gd.S.pair(n, T.VArr{r}, T.VArr{List.reverse(&2, T.Val, T.rows.seal(r))}, t, at, ee, {==}, gd.S(t, at,
+        gd.S.t(T.VPair{n, T.VArr{r}}, t, at, ee)),
+        gd.S.arr.to(at, n, r, List.reverse(&2, T.Val, T.rows.seal(r)), gd.S.p(n, T.VArr{r}, t, at, ee),
+          M4.gd.rev.it(T.rows.seal(r), [], gd.S(r, T.WfItems{}, gd.S.arr(at, n, r, gd.S.p(n, T.VArr{r}, t, at, ee))),
+            {==})))
+    case T.VPair{+n, T.VInl{+r}} <> +t:
+      gd.S.pair(n, T.VInl{r}, T.VInl{T.rows.seal(r)}, t, at, ee, {==}, gd.S(t, at, gd.S.t(T.VPair{n, T.VInl{r}}, t, at,
+        ee)),
+        gd.S.inl.to(at, n, r, T.rows.seal(r), gd.S.p(n, T.VInl{r}, t, at, ee),
+          gd.S(r, T.WfInl{}, gd.S.inl(at, n, r, gd.S.p(n, T.VInl{r}, t, at, ee)))))
+    case T.VPair{+n, T.VHead{+p, +r}} <> +t:
+      gd.S.pair(n, T.VHead{p, r}, T.VHead{p, T.rows.seal(r)}, t, at, ee, {==}, gd.S(t, at, gd.S.t(T.VPair{n, T.VHead{p,
+        r}}, t, at, ee)),
+        gd.S.head.to(at, n, p, r, T.rows.seal(r), gd.S.p(n, T.VHead{p, r}, t, at, ee),
+          gd.S(r, T.WfRows{p}, gd.S.head(at, n, p, r, gd.S.p(n, T.VHead{p, r}, t, at, ee)))))
+    case T.VPair{+n, T.VAots{+p, +r}} <> +t:
+      gd.S.pair(n, T.VAots{p, r}, T.VAots{p, T.rows.seal(r)}, t, at, ee, {==}, gd.S(t, at, gd.S.t(T.VPair{n, T.VAots{p,
+        r}}, t, at, ee)),
+        gd.S.aots.to(at, n, p, r, T.rows.seal(r), gd.S.p(n, T.VAots{p, r}, t, at, ee),
+          gd.seal.some(r, gd.S.aots.some(at, n, p, r, gd.S.p(n, T.VAots{p, r}, t, at, ee))),
+          gd.S(r, T.WfElems{p}, gd.S.aots(at, n, p, r, gd.S.p(n, T.VAots{p, r}, t, at, ee)))))
 
 # the frames at the end: none, or the document is unclosed
 def gd.fin.stk(
