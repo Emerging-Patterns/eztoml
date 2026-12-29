@@ -51,12 +51,16 @@ def Laws.esc_r(c, h):
 
 # WP0: the other controls, one at a time through ctl.esc.all: the five with
 # short escapes are ruled out by their hypotheses, and the others compute
-# from ctl.txt.
+# from ctl.txt, with the law's two digits read off the code point's bits.
+
+# \u00 and the lowercase digits of two numbers below sixteen
+def two(hi: U32, lo: U32) -> String:
+  "\\u00" ++ String.from_list([Laws.char_at(Laws.hex_lower(), U32.to_nat(hi)),
+    Laws.char_at(Laws.hex_lower(), U32.to_nat(lo))])
 
 # what esc_ctl says of a code point, with its escape written as ss
 def ctl.eqs(+uu: U32, ss: String) -> Type:
-  {ss == "\\u00" ++ String.from_list([Laws.char_at(Laws.hex_lower(), U32.to_nat(U32.div(uu, 16))),
-    Laws.char_at(Laws.hex_lower(), U32.to_nat(U32.mod(uu, 16)))]) : String}
+  {ss == two(M1.u.div16(uu), M1.u.mod16(uu)) : String}
 
 # and with its other hypotheses first
 def ctl.goals(+uu: U32, ss: String) -> Type:
@@ -67,6 +71,10 @@ def ctl.goals(+uu: U32, ss: String) -> Type:
 def Laws.esc_ctl(c, h_c, h_b, h_t, h_n, h_f, h_r):
   match c:
     case Chr{+uu}:
+      %Equal.sym(U32, U32.div(uu, 16), M1.u.div16(uu), M1.div16(uu)) :
+        {Laws.esc(Chr{uu}) == two(_, U32.mod(uu, 16)) : String}
+      %Equal.sym(U32, U32.mod(uu, 16), M1.u.mod16(uu), M1.mod16(uu)) :
+        {Laws.esc(Chr{uu}) == two(M1.u.div16(uu), _) : String}
       M1.ctl.esc.all(kk => ss => ctl.goals(kk, ss), uu, h_c,
         _hb => _ht => _hn => _hf => _hr => {==},
         _hb => _ht => _hn => _hf => _hr => {==},

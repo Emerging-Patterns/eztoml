@@ -9,6 +9,7 @@ import ../../laws/defs/DocumentSameness.bend as D1
 import ../../laws/defs/RefusedScan.bend as D2
 import ./FreshNamesInRows.bend as M1
 import ./PickAndDigitSteps.bend as M2
+import ./RowShapes.bend as M5
 import ./ShortTextBounds.bend as M3
 import ./ValueSelfEquality.bend as M4
 
@@ -183,6 +184,29 @@ def s2.r(md: Bool, +xs: List<&2, T.Val>, +hp: String) -> List<&2, T.Val>:
     case True{}:
       D1.canon.go(xs, D1.CElems{hp})
 
+# a pair of a value meets itself, and the rest meets its reordering
+def s2.val(
+  +kk: String,
+  +vv: T.Val,
+  +t: List<&2, T.Val>,
+  hs: {M2.selfs(T.VPair{kk, vv} <> t) == True{} : Bool},
+  ih: {D1.same.go(t, D1.canon.rows(t)) == True{} : Bool}
+) -> {D1.same.go(T.VPair{kk, vv} <> t, T.VPair{kk, vv} <> D1.canon.rows(t)) == True{} : Bool}:
+  +me = {D1.same.go(T.VPair{kk, vv} <> [], T.VPair{kk, vv} <> []) : Bool}
+  +tt = {D1.same.go(t, D1.canon.rows(t)) : Bool}
+  Equal.trans(Bool, D1.same.go(T.VPair{kk, vv} <> t, T.VPair{kk, vv} <> D1.canon.rows(t)), Bool.and(me, tt), True{},
+    M2.hc.p(kk, vv, t, D1.canon.rows(t)), M3.cv.and2(me, tt, Eq.and.left(me, M2.selfs(t), hs), ih))
+
+# a list that is not well-formed: nothing is claimed of it
+def s2.no(
+  md: Bool,
+  +xs: List<&2, T.Val>,
+  +hp: String,
+  hw: {T.wf.go(xs, M4.st.at(md, hp)) == True{} : Bool},
+  h0: {T.wf.go(xs, M4.st.at(md, hp)) == False{} : Bool}
+) -> {D1.same.go(xs, s2.r(md, xs, hp)) == True{} : Bool}:
+  M5.tf.no(&2, {D1.same.go(xs, s2.r(md, xs, hp)) == True{} : Bool}, T.wf.go(xs, M4.st.at(md, hp)), hw, h0)
+
 # each pair picks its own, reordered, and an element meets its own
 def s2(
   xs: List<&2, T.Val>,
@@ -196,6 +220,33 @@ def s2(
       {==}
     case [] True{}:
       {==}
+    case T.VPair{+kk, T.VStr{+a1}} <> +t False{}:
+      s2.val(kk, T.VStr{a1}, t, hs, s2(t, False{}, hp, M5.rv.more(kk, T.VStr{a1}, t, hp, {==}, hw),
+        Eq.and.right(D1.same.go(T.VPair{kk, T.VStr{a1}} <> [], T.VPair{kk, T.VStr{a1}} <> []), M2.selfs(t), hs)))
+    case T.VPair{+kk, T.VSpan{+a1, +a2}} <> +t False{}:
+      s2.val(kk, T.VSpan{a1, a2}, t, hs, s2(t, False{}, hp, M5.rv.more(kk, T.VSpan{a1, a2}, t, hp, {==}, hw),
+        Eq.and.right(D1.same.go(T.VPair{kk, T.VSpan{a1, a2}} <> [], T.VPair{kk, T.VSpan{a1, a2}} <> []), M2.selfs(t),
+          hs)))
+    case T.VPair{+kk, T.VInt{+a1, +a2}} <> +t False{}:
+      s2.val(kk, T.VInt{a1, a2}, t, hs, s2(t, False{}, hp, M5.rv.more(kk, T.VInt{a1, a2}, t, hp, {==}, hw),
+        Eq.and.right(D1.same.go(T.VPair{kk, T.VInt{a1, a2}} <> [], T.VPair{kk, T.VInt{a1, a2}} <> []), M2.selfs(t),
+          hs)))
+    case T.VPair{+kk, T.VFlo{+a1, +a2}} <> +t False{}:
+      s2.val(kk, T.VFlo{a1, a2}, t, hs, s2(t, False{}, hp, M5.rv.more(kk, T.VFlo{a1, a2}, t, hp, {==}, hw),
+        Eq.and.right(D1.same.go(T.VPair{kk, T.VFlo{a1, a2}} <> [], T.VPair{kk, T.VFlo{a1, a2}} <> []), M2.selfs(t),
+          hs)))
+    case T.VPair{+kk, T.VBool{+a1}} <> +t False{}:
+      s2.val(kk, T.VBool{a1}, t, hs, s2(t, False{}, hp, M5.rv.more(kk, T.VBool{a1}, t, hp, {==}, hw),
+        Eq.and.right(D1.same.go(T.VPair{kk, T.VBool{a1}} <> [], T.VPair{kk, T.VBool{a1}} <> []), M2.selfs(t), hs)))
+    case T.VPair{+kk, T.VWhen{+a1}} <> +t False{}:
+      s2.val(kk, T.VWhen{a1}, t, hs, s2(t, False{}, hp, M5.rv.more(kk, T.VWhen{a1}, t, hp, {==}, hw),
+        Eq.and.right(D1.same.go(T.VPair{kk, T.VWhen{a1}} <> [], T.VPair{kk, T.VWhen{a1}} <> []), M2.selfs(t), hs)))
+    case T.VPair{+kk, T.VArr{+a1}} <> +t False{}:
+      s2.val(kk, T.VArr{a1}, t, hs, s2(t, False{}, hp, M5.rv.more(kk, T.VArr{a1}, t, hp, {==}, hw),
+        Eq.and.right(D1.same.go(T.VPair{kk, T.VArr{a1}} <> [], T.VPair{kk, T.VArr{a1}} <> []), M2.selfs(t), hs)))
+    case T.VPair{+kk, T.VInl{+a1}} <> +t False{}:
+      s2.val(kk, T.VInl{a1}, t, hs, s2(t, False{}, hp, M5.rv.more(kk, T.VInl{a1}, t, hp, {==}, hw),
+        Eq.and.right(D1.same.go(T.VPair{kk, T.VInl{a1}} <> [], T.VPair{kk, T.VInl{a1}} <> []), M2.selfs(t), hs)))
     case T.VPair{+kk, T.VHead{+p, +r}} <> +t False{}:
       +hin = {M3.wt.more(Bool.and(T.wf.key(kk, t), T.str.eq(p, T.tree.pre(hp, kk))), _u => T.wf.then(T.wf.go(r,
         T.WfRows{p}), _v => T.wf.go(t, T.WfRows{hp})), hw) : {T.wf.then(T.wf.go(r, T.WfRows{p}), _v => T.wf.go(t,
@@ -250,144 +301,32 @@ def s2(
           s2(t, False{}, hp, M3.wt.more(T.wf.go(r, T.WfElems{p}), _v => T.wf.go(t, T.WfRows{hp}), hin),
             Eq.and.right(D1.same.go(
             T.VPair{kk, T.VAots{p, r}} <> [], T.VPair{kk, T.VAots{p, r}} <> []), M2.selfs(t), hs))))
-    case T.VPair{+kk, T.VStr{+a1}} <> +t False{}:
-      Equal.trans(Bool, D1.same.go(T.VPair{kk, T.VStr{a1}} <> t, T.VPair{kk, T.VStr{a1}} <> List.append(&2, T.Val,
-        D1.canon.keys(t), D1.canon.tabs(t))),
-        Bool.and(D1.same.go(T.VPair{kk, T.VStr{a1}} <> [], T.VPair{kk, T.VStr{a1}} <> []), D1.same.go(t,
-          List.append(&2, T.Val, D1.canon.keys(t), D1.canon.tabs(t)))), True{},
-        M2.hc.p(kk, T.VStr{a1}, t, List.append(&2, T.Val, D1.canon.keys(t), D1.canon.tabs(t))),
-        M3.cv.and2(D1.same.go(T.VPair{kk, T.VStr{a1}} <> [], T.VPair{kk, T.VStr{a1}} <> []), D1.same.go(t,
-          List.append(&2, T.Val, D1.canon.keys(t), D1.canon.tabs(t))),
-          Eq.and.left(D1.same.go(T.VPair{kk, T.VStr{a1}} <> [], T.VPair{kk, T.VStr{a1}} <> []), M2.selfs(t), hs),
-          s2(t, False{}, hp, M3.wt.more(Bool.and(T.wf.atom(T.VStr{a1}), T.wf.key(kk, t)), _u => T.wf.go(t,
-              T.WfRows{hp}),
-            hw), Eq.and.right(D1.same.go(T.VPair{kk, T.VStr{a1}} <> [], T.VPair{kk, T.VStr{a1}} <> []), M2.selfs(t),
-            hs))))
-    case T.VPair{+kk, T.VSpan{+a1, +a2}} <> +t False{}:
-      Equal.trans(Bool, D1.same.go(T.VPair{kk, T.VSpan{a1, a2}} <> t, T.VPair{kk, T.VSpan{a1, a2}} <> List.append(&2,
-        T.Val, D1.canon.keys(t), D1.canon.tabs(t))),
-        Bool.and(D1.same.go(T.VPair{kk, T.VSpan{a1, a2}} <> [], T.VPair{kk, T.VSpan{a1, a2}} <> []), D1.same.go(t,
-          List.append(&2, T.Val, D1.canon.keys(t), D1.canon.tabs(t)))), True{},
-        M2.hc.p(kk, T.VSpan{a1, a2}, t, List.append(&2, T.Val, D1.canon.keys(t), D1.canon.tabs(t))),
-        M3.cv.and2(D1.same.go(T.VPair{kk, T.VSpan{a1, a2}} <> [], T.VPair{kk, T.VSpan{a1, a2}} <> []), D1.same.go(t,
-          List.append(&2, T.Val, D1.canon.keys(t), D1.canon.tabs(t))),
-          Eq.and.left(D1.same.go(T.VPair{kk, T.VSpan{a1, a2}} <> [], T.VPair{kk, T.VSpan{a1, a2}} <> []), M2.selfs(t),
-            hs),
-          s2(t, False{}, hp, M3.wt.more(Bool.and(T.wf.atom(T.VSpan{a1, a2}), T.wf.key(kk, t)), _u => T.wf.go(t,
-            T.WfRows{hp}), hw), Eq.and.right(D1.same.go(T.VPair{kk, T.VSpan{a1, a2}} <> [], T.VPair{kk, T.VSpan{a1,
-            a2}} <> []), M2.selfs(t), hs))))
-    case T.VPair{+kk, T.VInt{+a1, +a2}} <> +t False{}:
-      Equal.trans(Bool, D1.same.go(T.VPair{kk, T.VInt{a1, a2}} <> t, T.VPair{kk, T.VInt{a1, a2}} <> List.append(&2,
-        T.Val, D1.canon.keys(t), D1.canon.tabs(t))),
-        Bool.and(D1.same.go(T.VPair{kk, T.VInt{a1, a2}} <> [], T.VPair{kk, T.VInt{a1, a2}} <> []), D1.same.go(t,
-          List.append(&2, T.Val, D1.canon.keys(t), D1.canon.tabs(t)))), True{},
-        M2.hc.p(kk, T.VInt{a1, a2}, t, List.append(&2, T.Val, D1.canon.keys(t), D1.canon.tabs(t))),
-        M3.cv.and2(D1.same.go(T.VPair{kk, T.VInt{a1, a2}} <> [], T.VPair{kk, T.VInt{a1, a2}} <> []), D1.same.go(t,
-          List.append(&2, T.Val, D1.canon.keys(t), D1.canon.tabs(t))),
-          Eq.and.left(D1.same.go(T.VPair{kk, T.VInt{a1, a2}} <> [], T.VPair{kk, T.VInt{a1, a2}} <> []), M2.selfs(t),
-              hs),
-          s2(t, False{}, hp, M3.wt.more(Bool.and(T.wf.atom(T.VInt{a1, a2}), T.wf.key(kk, t)), _u => T.wf.go(t,
-            T.WfRows{hp}), hw), Eq.and.right(D1.same.go(T.VPair{kk, T.VInt{a1, a2}} <> [], T.VPair{kk, T.VInt{a1,
-            a2}} <> []), M2.selfs(t), hs))))
-    case T.VPair{+kk, T.VFlo{+a1, +a2}} <> +t False{}:
-      Equal.trans(Bool, D1.same.go(T.VPair{kk, T.VFlo{a1, a2}} <> t, T.VPair{kk, T.VFlo{a1, a2}} <> List.append(&2,
-        T.Val, D1.canon.keys(t), D1.canon.tabs(t))),
-        Bool.and(D1.same.go(T.VPair{kk, T.VFlo{a1, a2}} <> [], T.VPair{kk, T.VFlo{a1, a2}} <> []), D1.same.go(t,
-          List.append(&2, T.Val, D1.canon.keys(t), D1.canon.tabs(t)))), True{},
-        M2.hc.p(kk, T.VFlo{a1, a2}, t, List.append(&2, T.Val, D1.canon.keys(t), D1.canon.tabs(t))),
-        M3.cv.and2(D1.same.go(T.VPair{kk, T.VFlo{a1, a2}} <> [], T.VPair{kk, T.VFlo{a1, a2}} <> []), D1.same.go(t,
-          List.append(&2, T.Val, D1.canon.keys(t), D1.canon.tabs(t))),
-          Eq.and.left(D1.same.go(T.VPair{kk, T.VFlo{a1, a2}} <> [], T.VPair{kk, T.VFlo{a1, a2}} <> []), M2.selfs(t),
-              hs),
-          s2(t, False{}, hp, M3.wt.more(Bool.and(T.wf.atom(T.VFlo{a1, a2}), T.wf.key(kk, t)), _u => T.wf.go(t,
-            T.WfRows{hp}), hw), Eq.and.right(D1.same.go(T.VPair{kk, T.VFlo{a1, a2}} <> [], T.VPair{kk, T.VFlo{a1,
-            a2}} <> []), M2.selfs(t), hs))))
-    case T.VPair{+kk, T.VBool{+a1}} <> +t False{}:
-      Equal.trans(Bool, D1.same.go(T.VPair{kk, T.VBool{a1}} <> t, T.VPair{kk, T.VBool{a1}} <> List.append(&2, T.Val,
-        D1.canon.keys(t), D1.canon.tabs(t))),
-        Bool.and(D1.same.go(T.VPair{kk, T.VBool{a1}} <> [], T.VPair{kk, T.VBool{a1}} <> []), D1.same.go(t,
-          List.append(&2, T.Val, D1.canon.keys(t), D1.canon.tabs(t)))), True{},
-        M2.hc.p(kk, T.VBool{a1}, t, List.append(&2, T.Val, D1.canon.keys(t), D1.canon.tabs(t))),
-        M3.cv.and2(D1.same.go(T.VPair{kk, T.VBool{a1}} <> [], T.VPair{kk, T.VBool{a1}} <> []), D1.same.go(t,
-          List.append(&2, T.Val, D1.canon.keys(t), D1.canon.tabs(t))),
-          Eq.and.left(D1.same.go(T.VPair{kk, T.VBool{a1}} <> [], T.VPair{kk, T.VBool{a1}} <> []), M2.selfs(t), hs),
-          s2(t, False{}, hp, M3.wt.more(Bool.and(T.wf.atom(T.VBool{a1}), T.wf.key(kk, t)), _u => T.wf.go(t,
-              T.WfRows{hp}),
-            hw), Eq.and.right(D1.same.go(T.VPair{kk, T.VBool{a1}} <> [], T.VPair{kk, T.VBool{a1}} <> []), M2.selfs(t),
-            hs))))
-    case T.VPair{+kk, T.VWhen{+a1}} <> +t False{}:
-      Equal.trans(Bool, D1.same.go(T.VPair{kk, T.VWhen{a1}} <> t, T.VPair{kk, T.VWhen{a1}} <> List.append(&2, T.Val,
-        D1.canon.keys(t), D1.canon.tabs(t))),
-        Bool.and(D1.same.go(T.VPair{kk, T.VWhen{a1}} <> [], T.VPair{kk, T.VWhen{a1}} <> []), D1.same.go(t,
-          List.append(&2, T.Val, D1.canon.keys(t), D1.canon.tabs(t)))), True{},
-        M2.hc.p(kk, T.VWhen{a1}, t, List.append(&2, T.Val, D1.canon.keys(t), D1.canon.tabs(t))),
-        M3.cv.and2(D1.same.go(T.VPair{kk, T.VWhen{a1}} <> [], T.VPair{kk, T.VWhen{a1}} <> []), D1.same.go(t,
-          List.append(&2, T.Val, D1.canon.keys(t), D1.canon.tabs(t))),
-          Eq.and.left(D1.same.go(T.VPair{kk, T.VWhen{a1}} <> [], T.VPair{kk, T.VWhen{a1}} <> []), M2.selfs(t), hs),
-          s2(t, False{}, hp, M3.wt.more(Bool.and(T.wf.atom(T.VWhen{a1}), T.wf.key(kk, t)), _u => T.wf.go(t,
-              T.WfRows{hp}),
-            hw), Eq.and.right(D1.same.go(T.VPair{kk, T.VWhen{a1}} <> [], T.VPair{kk, T.VWhen{a1}} <> []), M2.selfs(t),
-            hs))))
-    case T.VPair{+kk, T.VArr{+a1}} <> +t False{}:
-      Equal.trans(Bool, D1.same.go(T.VPair{kk, T.VArr{a1}} <> t, T.VPair{kk, T.VArr{a1}} <> List.append(&2, T.Val,
-        D1.canon.keys(t), D1.canon.tabs(t))),
-        Bool.and(D1.same.go(T.VPair{kk, T.VArr{a1}} <> [], T.VPair{kk, T.VArr{a1}} <> []), D1.same.go(t,
-          List.append(&2, T.Val, D1.canon.keys(t), D1.canon.tabs(t)))), True{},
-        M2.hc.p(kk, T.VArr{a1}, t, List.append(&2, T.Val, D1.canon.keys(t), D1.canon.tabs(t))),
-        M3.cv.and2(D1.same.go(T.VPair{kk, T.VArr{a1}} <> [], T.VPair{kk, T.VArr{a1}} <> []), D1.same.go(t,
-          List.append(&2, T.Val, D1.canon.keys(t), D1.canon.tabs(t))),
-          Eq.and.left(D1.same.go(T.VPair{kk, T.VArr{a1}} <> [], T.VPair{kk, T.VArr{a1}} <> []), M2.selfs(t), hs),
-          s2(t, False{}, hp, M3.wt.more(T.wf.go(a1, T.WfItems{}), _v => T.wf.go(t, T.WfRows{hp}),
-              M3.wt.more(T.wf.key(kk, t),
-            _u => T.wf.then(T.wf.go(a1, T.WfItems{}), _v => T.wf.go(t, T.WfRows{hp})), hw)),
-            Eq.and.right(D1.same.go(T.VPair{kk, T.VArr{a1}} <> [], T.VPair{kk, T.VArr{a1}} <> []), M2.selfs(t), hs))))
-    case T.VPair{+kk, T.VInl{+a1}} <> +t False{}:
-      Equal.trans(Bool, D1.same.go(T.VPair{kk, T.VInl{a1}} <> t, T.VPair{kk, T.VInl{a1}} <> List.append(&2, T.Val,
-        D1.canon.keys(t), D1.canon.tabs(t))),
-        Bool.and(D1.same.go(T.VPair{kk, T.VInl{a1}} <> [], T.VPair{kk, T.VInl{a1}} <> []), D1.same.go(t,
-          List.append(&2, T.Val, D1.canon.keys(t), D1.canon.tabs(t)))), True{},
-        M2.hc.p(kk, T.VInl{a1}, t, List.append(&2, T.Val, D1.canon.keys(t), D1.canon.tabs(t))),
-        M3.cv.and2(D1.same.go(T.VPair{kk, T.VInl{a1}} <> [], T.VPair{kk, T.VInl{a1}} <> []), D1.same.go(t,
-          List.append(&2, T.Val, D1.canon.keys(t), D1.canon.tabs(t))),
-          Eq.and.left(D1.same.go(T.VPair{kk, T.VInl{a1}} <> [], T.VPair{kk, T.VInl{a1}} <> []), M2.selfs(t), hs),
-          s2(t, False{}, hp, M3.wt.more(T.wf.go(a1, T.WfInl{}), _v => T.wf.go(t, T.WfRows{hp}), M3.wt.more(T.wf.key(kk,
-              t),
-            _u => T.wf.then(T.wf.go(a1, T.WfInl{}), _v => T.wf.go(t, T.WfRows{hp})), hw)),
-            Eq.and.right(D1.same.go(T.VPair{kk, T.VInl{a1}} <> [], T.VPair{kk, T.VInl{a1}} <> []), M2.selfs(t), hs))))
     case T.VPair{+kk, T.VAot{+a1, +a2}} <> +t False{}:
-      Eq.bit.absurd(&2, {D1.same.go(T.VPair{kk, T.VAot{a1, a2}} <> t, s2.r(False{}, T.VPair{kk, T.VAot{a1, a2}} <> t,
-        hp)) == True{} : Bool}, hw)
+      s2.no(False{}, T.VPair{kk, T.VAot{a1, a2}} <> t, hp, hw, {==})
     case T.VPair{+kk, T.VPair{+a1, +a2}} <> +t False{}:
-      Eq.bit.absurd(&2, {D1.same.go(T.VPair{kk, T.VPair{a1, a2}} <> t, s2.r(False{}, T.VPair{kk, T.VPair{a1,
-        a2}} <> t, hp)) == True{} : Bool}, hw)
+      s2.no(False{}, T.VPair{kk, T.VPair{a1, a2}} <> t, hp, hw, {==})
     case T.VStr{+a1} <> +t False{}:
-      Eq.bit.absurd(&2, {D1.same.go(T.VStr{a1} <> t, s2.r(False{}, T.VStr{a1} <> t, hp)) == True{} : Bool}, hw)
+      s2.no(False{}, T.VStr{a1} <> t, hp, hw, {==})
     case T.VSpan{+a1, +a2} <> +t False{}:
-      Eq.bit.absurd(&2, {D1.same.go(T.VSpan{a1, a2} <> t, s2.r(False{}, T.VSpan{a1, a2} <> t, hp)) == True{} : Bool},
-        hw)
+      s2.no(False{}, T.VSpan{a1, a2} <> t, hp, hw, {==})
     case T.VInt{+a1, +a2} <> +t False{}:
-      Eq.bit.absurd(&2, {D1.same.go(T.VInt{a1, a2} <> t, s2.r(False{}, T.VInt{a1, a2} <> t, hp)) == True{} : Bool},
-        hw)
+      s2.no(False{}, T.VInt{a1, a2} <> t, hp, hw, {==})
     case T.VFlo{+a1, +a2} <> +t False{}:
-      Eq.bit.absurd(&2, {D1.same.go(T.VFlo{a1, a2} <> t, s2.r(False{}, T.VFlo{a1, a2} <> t, hp)) == True{} : Bool},
-        hw)
+      s2.no(False{}, T.VFlo{a1, a2} <> t, hp, hw, {==})
     case T.VBool{+a1} <> +t False{}:
-      Eq.bit.absurd(&2, {D1.same.go(T.VBool{a1} <> t, s2.r(False{}, T.VBool{a1} <> t, hp)) == True{} : Bool}, hw)
+      s2.no(False{}, T.VBool{a1} <> t, hp, hw, {==})
     case T.VWhen{+a1} <> +t False{}:
-      Eq.bit.absurd(&2, {D1.same.go(T.VWhen{a1} <> t, s2.r(False{}, T.VWhen{a1} <> t, hp)) == True{} : Bool}, hw)
+      s2.no(False{}, T.VWhen{a1} <> t, hp, hw, {==})
     case T.VArr{+a1} <> +t False{}:
-      Eq.bit.absurd(&2, {D1.same.go(T.VArr{a1} <> t, s2.r(False{}, T.VArr{a1} <> t, hp)) == True{} : Bool}, hw)
+      s2.no(False{}, T.VArr{a1} <> t, hp, hw, {==})
     case T.VInl{+a1} <> +t False{}:
-      Eq.bit.absurd(&2, {D1.same.go(T.VInl{a1} <> t, s2.r(False{}, T.VInl{a1} <> t, hp)) == True{} : Bool}, hw)
+      s2.no(False{}, T.VInl{a1} <> t, hp, hw, {==})
     case T.VHead{+a1, +a2} <> +t False{}:
-      Eq.bit.absurd(&2, {D1.same.go(T.VHead{a1, a2} <> t, s2.r(False{}, T.VHead{a1, a2} <> t, hp)) == True{} : Bool},
-        hw)
+      s2.no(False{}, T.VHead{a1, a2} <> t, hp, hw, {==})
     case T.VAot{+a1, +a2} <> +t False{}:
-      Eq.bit.absurd(&2, {D1.same.go(T.VAot{a1, a2} <> t, s2.r(False{}, T.VAot{a1, a2} <> t, hp)) == True{} : Bool},
-        hw)
+      s2.no(False{}, T.VAot{a1, a2} <> t, hp, hw, {==})
     case T.VAots{+a1, +a2} <> +t False{}:
-      Eq.bit.absurd(&2, {D1.same.go(T.VAots{a1, a2} <> t, s2.r(False{}, T.VAots{a1, a2} <> t, hp)) == True{} : Bool},
-        hw)
+      s2.no(False{}, T.VAots{a1, a2} <> t, hp, hw, {==})
     case T.VAot{+q, +r} <> +t True{}:
       +hin = {M3.wt.more(T.str.eq(q, hp), _u => T.wf.then(T.wf.go(r, T.WfRows{q}), _v => T.wf.go(t, T.WfElems{hp})), hw)
         : {T.wf.then(T.wf.go(r, T.WfRows{q}), _v => T.wf.go(t, T.WfElems{hp})) == True{} : Bool}}
@@ -399,61 +338,46 @@ def s2(
         s2(t, True{}, hp, M3.wt.more(T.wf.go(r, T.WfRows{q}), _v => T.wf.go(t, T.WfElems{hp}), hin),
           Eq.and.right(D1.same.go(T.VAot{q, r} <> [], T.VAot{q, r} <> []), M2.selfs(t), hs)))
     case T.VStr{+a1} <> +t True{}:
-      Eq.bit.absurd(&2, {D1.same.go(T.VStr{a1} <> t, s2.r(True{}, T.VStr{a1} <> t, hp)) == True{} : Bool}, hw)
+      s2.no(True{}, T.VStr{a1} <> t, hp, hw, {==})
     case T.VSpan{+a1, +a2} <> +t True{}:
-      Eq.bit.absurd(&2, {D1.same.go(T.VSpan{a1, a2} <> t, s2.r(True{}, T.VSpan{a1, a2} <> t, hp)) == True{} : Bool},
-        hw)
+      s2.no(True{}, T.VSpan{a1, a2} <> t, hp, hw, {==})
     case T.VInt{+a1, +a2} <> +t True{}:
-      Eq.bit.absurd(&2, {D1.same.go(T.VInt{a1, a2} <> t, s2.r(True{}, T.VInt{a1, a2} <> t, hp)) == True{} : Bool}, hw)
+      s2.no(True{}, T.VInt{a1, a2} <> t, hp, hw, {==})
     case T.VFlo{+a1, +a2} <> +t True{}:
-      Eq.bit.absurd(&2, {D1.same.go(T.VFlo{a1, a2} <> t, s2.r(True{}, T.VFlo{a1, a2} <> t, hp)) == True{} : Bool}, hw)
+      s2.no(True{}, T.VFlo{a1, a2} <> t, hp, hw, {==})
     case T.VBool{+a1} <> +t True{}:
-      Eq.bit.absurd(&2, {D1.same.go(T.VBool{a1} <> t, s2.r(True{}, T.VBool{a1} <> t, hp)) == True{} : Bool}, hw)
+      s2.no(True{}, T.VBool{a1} <> t, hp, hw, {==})
     case T.VWhen{+a1} <> +t True{}:
-      Eq.bit.absurd(&2, {D1.same.go(T.VWhen{a1} <> t, s2.r(True{}, T.VWhen{a1} <> t, hp)) == True{} : Bool}, hw)
+      s2.no(True{}, T.VWhen{a1} <> t, hp, hw, {==})
     case T.VArr{+a1} <> +t True{}:
-      Eq.bit.absurd(&2, {D1.same.go(T.VArr{a1} <> t, s2.r(True{}, T.VArr{a1} <> t, hp)) == True{} : Bool}, hw)
+      s2.no(True{}, T.VArr{a1} <> t, hp, hw, {==})
     case T.VInl{+a1} <> +t True{}:
-      Eq.bit.absurd(&2, {D1.same.go(T.VInl{a1} <> t, s2.r(True{}, T.VInl{a1} <> t, hp)) == True{} : Bool}, hw)
+      s2.no(True{}, T.VInl{a1} <> t, hp, hw, {==})
     case T.VHead{+a1, +a2} <> +t True{}:
-      Eq.bit.absurd(&2, {D1.same.go(T.VHead{a1, a2} <> t, s2.r(True{}, T.VHead{a1, a2} <> t, hp)) == True{} : Bool},
-        hw)
+      s2.no(True{}, T.VHead{a1, a2} <> t, hp, hw, {==})
     case T.VAots{+a1, +a2} <> +t True{}:
-      Eq.bit.absurd(&2, {D1.same.go(T.VAots{a1, a2} <> t, s2.r(True{}, T.VAots{a1, a2} <> t, hp)) == True{} : Bool},
-        hw)
-    case T.VPair{+a1, T.VStr{+b1}} <> +t True{}:
-      Eq.bit.absurd(&2, {D1.same.go(T.VPair{a1, T.VStr{b1}} <> t, s2.r(True{}, T.VPair{a1, T.VStr{b1}} <> t,
-        hp)) == True{} : Bool}, hw)
-    case T.VPair{+a1, T.VSpan{+b1, +b2}} <> +t True{}:
-      Eq.bit.absurd(&2, {D1.same.go(T.VPair{a1, T.VSpan{b1, b2}} <> t, s2.r(True{}, T.VPair{a1, T.VSpan{b1, b2}} <> t,
-        hp)) == True{} : Bool}, hw)
-    case T.VPair{+a1, T.VInt{+b1, +b2}} <> +t True{}:
-      Eq.bit.absurd(&2, {D1.same.go(T.VPair{a1, T.VInt{b1, b2}} <> t, s2.r(True{}, T.VPair{a1, T.VInt{b1, b2}} <> t,
-        hp)) == True{} : Bool}, hw)
-    case T.VPair{+a1, T.VFlo{+b1, +b2}} <> +t True{}:
-      Eq.bit.absurd(&2, {D1.same.go(T.VPair{a1, T.VFlo{b1, b2}} <> t, s2.r(True{}, T.VPair{a1, T.VFlo{b1, b2}} <> t,
-        hp)) == True{} : Bool}, hw)
-    case T.VPair{+a1, T.VBool{+b1}} <> +t True{}:
-      Eq.bit.absurd(&2, {D1.same.go(T.VPair{a1, T.VBool{b1}} <> t, s2.r(True{}, T.VPair{a1, T.VBool{b1}} <> t,
-        hp)) == True{} : Bool}, hw)
-    case T.VPair{+a1, T.VWhen{+b1}} <> +t True{}:
-      Eq.bit.absurd(&2, {D1.same.go(T.VPair{a1, T.VWhen{b1}} <> t, s2.r(True{}, T.VPair{a1, T.VWhen{b1}} <> t,
-        hp)) == True{} : Bool}, hw)
-    case T.VPair{+a1, T.VArr{+b1}} <> +t True{}:
-      Eq.bit.absurd(&2, {D1.same.go(T.VPair{a1, T.VArr{b1}} <> t, s2.r(True{}, T.VPair{a1, T.VArr{b1}} <> t,
-        hp)) == True{} : Bool}, hw)
-    case T.VPair{+a1, T.VInl{+b1}} <> +t True{}:
-      Eq.bit.absurd(&2, {D1.same.go(T.VPair{a1, T.VInl{b1}} <> t, s2.r(True{}, T.VPair{a1, T.VInl{b1}} <> t,
-        hp)) == True{} : Bool}, hw)
-    case T.VPair{+a1, T.VHead{+b1, +b2}} <> +t True{}:
-      Eq.bit.absurd(&2, {D1.same.go(T.VPair{a1, T.VHead{b1, b2}} <> t, s2.r(True{}, T.VPair{a1, T.VHead{b1, b2}} <> t,
-        hp)) == True{} : Bool}, hw)
-    case T.VPair{+a1, T.VAot{+b1, +b2}} <> +t True{}:
-      Eq.bit.absurd(&2, {D1.same.go(T.VPair{a1, T.VAot{b1, b2}} <> t, s2.r(True{}, T.VPair{a1, T.VAot{b1, b2}} <> t,
-        hp)) == True{} : Bool}, hw)
-    case T.VPair{+a1, T.VAots{+b1, +b2}} <> +t True{}:
-      Eq.bit.absurd(&2, {D1.same.go(T.VPair{a1, T.VAots{b1, b2}} <> t, s2.r(True{}, T.VPair{a1, T.VAots{b1, b2}} <> t,
-        hp)) == True{} : Bool}, hw)
-    case T.VPair{+a1, T.VPair{+b1, +b2}} <> +t True{}:
-      Eq.bit.absurd(&2, {D1.same.go(T.VPair{a1, T.VPair{b1, b2}} <> t, s2.r(True{}, T.VPair{a1, T.VPair{b1, b2}} <> t,
-        hp)) == True{} : Bool}, hw)
+      s2.no(True{}, T.VAots{a1, a2} <> t, hp, hw, {==})
+    case T.VPair{+kk, T.VStr{+a1}} <> +t True{}:
+      s2.no(True{}, T.VPair{kk, T.VStr{a1}} <> t, hp, hw, {==})
+    case T.VPair{+kk, T.VSpan{+a1, +a2}} <> +t True{}:
+      s2.no(True{}, T.VPair{kk, T.VSpan{a1, a2}} <> t, hp, hw, {==})
+    case T.VPair{+kk, T.VInt{+a1, +a2}} <> +t True{}:
+      s2.no(True{}, T.VPair{kk, T.VInt{a1, a2}} <> t, hp, hw, {==})
+    case T.VPair{+kk, T.VFlo{+a1, +a2}} <> +t True{}:
+      s2.no(True{}, T.VPair{kk, T.VFlo{a1, a2}} <> t, hp, hw, {==})
+    case T.VPair{+kk, T.VBool{+a1}} <> +t True{}:
+      s2.no(True{}, T.VPair{kk, T.VBool{a1}} <> t, hp, hw, {==})
+    case T.VPair{+kk, T.VWhen{+a1}} <> +t True{}:
+      s2.no(True{}, T.VPair{kk, T.VWhen{a1}} <> t, hp, hw, {==})
+    case T.VPair{+kk, T.VArr{+a1}} <> +t True{}:
+      s2.no(True{}, T.VPair{kk, T.VArr{a1}} <> t, hp, hw, {==})
+    case T.VPair{+kk, T.VInl{+a1}} <> +t True{}:
+      s2.no(True{}, T.VPair{kk, T.VInl{a1}} <> t, hp, hw, {==})
+    case T.VPair{+kk, T.VHead{+a1, +a2}} <> +t True{}:
+      s2.no(True{}, T.VPair{kk, T.VHead{a1, a2}} <> t, hp, hw, {==})
+    case T.VPair{+kk, T.VAot{+a1, +a2}} <> +t True{}:
+      s2.no(True{}, T.VPair{kk, T.VAot{a1, a2}} <> t, hp, hw, {==})
+    case T.VPair{+kk, T.VAots{+a1, +a2}} <> +t True{}:
+      s2.no(True{}, T.VPair{kk, T.VAots{a1, a2}} <> t, hp, hw, {==})
+    case T.VPair{+kk, T.VPair{+a1, +a2}} <> +t True{}:
+      s2.no(True{}, T.VPair{kk, T.VPair{a1, a2}} <> t, hp, hw, {==})

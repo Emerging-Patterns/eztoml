@@ -10,6 +10,7 @@ import ../../laws/defs/GrammarDerivations.bend as D4
 import ../../laws/defs/KeySegmentSpelling.bend as D5
 import ./BasicStringControls.bend as M1
 import ./ControlEscapeText.bend as M2
+import ./EscapeReadback.bend as M9
 import ./FreshNamesInRows.bend as M3
 import ./HeldCharacterSteps.bend as M4
 import ./PickAndDigitSteps.bend as M5
@@ -94,11 +95,7 @@ def s1.nnl(
 # the kind of a basic string: a multi-line one's when ml, a one-line one's
 # otherwise
 def s1.bk(ml: Bool) -> T.QKind:
-  match ml:
-    case True{}:
-      T.QMulti{}
-    case False{}:
-      T.QBasic{}
+  M9.ml.qk(ml)
 
 # the rest of the text read from a string of kind qk in LStr with buf in its
 # buffer, whatever back, uni and left are
@@ -304,314 +301,6 @@ def s1.chr(
           s1.sb(uu, False{}, c9), s1.sb(uu, True{}, c9)), {==})),
     ih(bk, un, lf))
 
-# a two-character escape pushes the character it stands for, and back, uni
-# and left stay
-def s1.esc(
-  mm: D5.KMark,
-  ml: Bool,
-  +bd: String,
-  +rw: List<&2, T.Val>,
-  +hs: List<&2, String>,
-  +he: List<&2, String>,
-  +ps: List<&2, String>,
-  +sk: List<&2, T.Ctx>,
-  +ab: Bool,
-  +bk: T.Lex,
-  +un: U32,
-  +lf: U32,
-  +buf: List<&2, Char>,
-  +rest: String,
-  -PP: T.Doc -> Type,
-  ih: s1.Then(s1.bk(ml), bd, rw, hs, he, ps, sk, ab, D5.k3.mark.dec(mm) <> buf, rest, PP)
-) -> PP(T.doc.read(SCon{'\\', SCon{D5.k3.mark.char(mm), rest}}, T.MScan{M4.fs.st(bd, rw, hs, he, ps, buf, T.LStr{},
-  bk, s1.bk(ml), sk, un, lf, ab)})):
-  match mm ml:
-    case D5.KmQuote{} False{}:
-      ih(bk, un, lf)
-    case D5.KmQuote{} True{}:
-      ih(bk, un, lf)
-    case D5.KmBack{} False{}:
-      ih(bk, un, lf)
-    case D5.KmBack{} True{}:
-      ih(bk, un, lf)
-    case D5.KmB{} False{}:
-      ih(bk, un, lf)
-    case D5.KmB{} True{}:
-      ih(bk, un, lf)
-    case D5.KmF{} False{}:
-      ih(bk, un, lf)
-    case D5.KmF{} True{}:
-      ih(bk, un, lf)
-    case D5.KmN{} False{}:
-      ih(bk, un, lf)
-    case D5.KmN{} True{}:
-      ih(bk, un, lf)
-    case D5.KmR{} False{}:
-      ih(bk, un, lf)
-    case D5.KmR{} True{}:
-      ih(bk, un, lf)
-    case D5.KmT{} False{}:
-      ih(bk, un, lf)
-    case D5.KmT{} True{}:
-      ih(bk, un, lf)
-
-# a digit of a \u or \U escape that is not the last one joins the number
-# read so far, and one digit fewer is left, whatever kind the string is
-def s1.hx.mid(
-  +hx: D5.KHex,
-  +qk: T.QKind,
-  +bd: String,
-  +rw: List<&2, T.Val>,
-  +hs: List<&2, String>,
-  +he: List<&2, String>,
-  +ps: List<&2, String>,
-  +sk: List<&2, T.Ctx>,
-  +ab: Bool,
-  +bk: T.Lex,
-  +un: U32,
-  +lf: U32,
-  +buf: List<&2, Char>,
-  el: {U32.is_eq(lf, 1) == False{} : Bool}
-) -> {M4.fs.st(bd, rw, hs, he, ps, buf, T.LUni{}, bk, qk, sk, D5.k3.hex.acc(un, hx), U32.sub(lf, 1), ab)
-  == T.read.fast(M4.fs.st(bd, rw, hs, he, ps, buf, T.LUni{}, bk, qk, sk, un, lf, ab), D5.k3.hex.char(hx)) : T.St}:
-  %M8.k3.hx.ok(hx) : {M4.fs.st(bd, rw, hs, he, ps, buf, T.LUni{}, bk, qk, sk, D5.k3.hex.acc(un, hx), U32.sub(lf, 1), ab)
-    == T.read.once2(T.uni.go(_, M4.fs.st(bd, rw, hs, he, ps, buf, T.LUni{}, bk, qk, sk, un, lf, ab),
-    D5.k3.hex.char(hx), T.LStr{}, un, lf)) : T.St}
-  %M8.k3.hx.dv(hx) : {M4.fs.st(bd, rw, hs, he, ps, buf, T.LUni{}, bk, qk, sk, D5.k3.hex.acc(un, hx), U32.sub(lf, 1), ab)
-    == T.read.once2(T.uni.next(U32.is_eq(lf, 1), M4.fs.st(bd, rw, hs, he, ps, buf, T.LUni{}, bk, qk, sk, un, lf, ab),
-    U32.add(U32.mul(un, 16), _), T.LStr{}, lf)) : T.St}
-  %Equal.sym(Bool, U32.is_eq(lf, 1), False{}, el) : {M4.fs.st(bd, rw, hs, he, ps, buf, T.LUni{}, bk, qk, sk,
-    D5.k3.hex.acc(un, hx), U32.sub(lf, 1), ab) == T.read.once2(T.uni.next(_, M4.fs.st(bd, rw, hs, he, ps, buf,
-    T.LUni{}, bk, qk, sk, un, lf, ab), D5.k3.hex.acc(un, hx), T.LStr{}, lf)) : T.St}
-  {==}
-
-# the last digit: the number is a Unicode scalar value, pushed as the
-# character, and the string's state is back with uni and left at 0
-def s1.hx.last(
-  +hx: D5.KHex,
-  +qk: T.QKind,
-  +bd: String,
-  +rw: List<&2, T.Val>,
-  +hs: List<&2, String>,
-  +he: List<&2, String>,
-  +ps: List<&2, String>,
-  +sk: List<&2, T.Ctx>,
-  +ab: Bool,
-  +bk: T.Lex,
-  +un: U32,
-  +lf: U32,
-  +buf: List<&2, Char>,
-  el: {U32.is_eq(lf, 1) == True{} : Bool},
-  eo: {D5.k3.scalar(D5.k3.hex.acc(un, hx)) == True{} : Bool}
-) -> {M4.fs.st(bd, rw, hs, he, ps, Chr{D5.k3.hex.acc(un, hx)} <> buf, T.LStr{}, bk, qk, sk, 0, 0, ab)
-  == T.read.fast(M4.fs.st(bd, rw, hs, he, ps, buf, T.LUni{}, bk, qk, sk, un, lf, ab), D5.k3.hex.char(hx)) : T.St}:
-  %M8.k3.hx.ok(hx) : {M4.fs.st(bd, rw, hs, he, ps, Chr{D5.k3.hex.acc(un, hx)} <> buf, T.LStr{}, bk, qk, sk, 0, 0, ab)
-    == T.read.once2(T.uni.go(_, M4.fs.st(bd, rw, hs, he, ps, buf, T.LUni{}, bk, qk, sk, un, lf, ab),
-    D5.k3.hex.char(hx), T.LStr{}, un, lf)) : T.St}
-  %M8.k3.hx.dv(hx) : {M4.fs.st(bd, rw, hs, he, ps, Chr{D5.k3.hex.acc(un, hx)} <> buf, T.LStr{}, bk, qk, sk, 0, 0, ab)
-    == T.read.once2(T.uni.next(U32.is_eq(lf, 1), M4.fs.st(bd, rw, hs, he, ps, buf, T.LUni{}, bk, qk, sk, un, lf, ab),
-    U32.add(U32.mul(un, 16), _), T.LStr{}, lf)) : T.St}
-  %Equal.sym(Bool, U32.is_eq(lf, 1), True{}, el) : {M4.fs.st(bd, rw, hs, he, ps, Chr{D5.k3.hex.acc(un, hx)} <> buf,
-    T.LStr{}, bk, qk, sk, 0, 0, ab) == T.read.once2(T.uni.next(_, M4.fs.st(bd, rw, hs, he, ps, buf, T.LUni{}, bk, qk,
-        sk,
-    un, lf, ab), D5.k3.hex.acc(un, hx), T.LStr{}, lf)) : T.St}
-  %Equal.sym(Bool, T.uni.ok(D5.k3.hex.acc(un, hx)), True{}, eo) : {M4.fs.st(bd, rw, hs, he, ps,
-    Chr{D5.k3.hex.acc(un, hx)} <> buf, T.LStr{}, bk, qk, sk, 0, 0, ab) == T.read.once2(T.uni.finish(_, M4.fs.st(bd,
-    rw, hs, he, ps, buf, T.LUni{}, bk, qk, sk, un, lf, ab), D5.k3.hex.acc(un, hx), T.LStr{})) : T.St}
-  {==}
-
-# a digit that is not the last one, read from the text
-def s1.hx.rmid(
-  +hx: D5.KHex,
-  +qk: T.QKind,
-  +bd: String,
-  +rw: List<&2, T.Val>,
-  +hs: List<&2, String>,
-  +he: List<&2, String>,
-  +ps: List<&2, String>,
-  +sk: List<&2, T.Ctx>,
-  +ab: Bool,
-  +bk: T.Lex,
-  +un: U32,
-  +lf: U32,
-  +buf: List<&2, Char>,
-  +rest: String,
-  el: {U32.is_eq(lf, 1) == False{} : Bool}
-) -> {T.doc.read(rest, T.MScan{M4.fs.st(bd, rw, hs, he, ps, buf, T.LUni{}, bk, qk, sk, D5.k3.hex.acc(un, hx),
-  U32.sub(lf, 1), ab)}) == T.doc.read(SCon{D5.k3.hex.char(hx), rest}, T.MScan{M4.fs.st(bd, rw, hs, he, ps, buf,
-  T.LUni{}, bk, qk, sk, un, lf, ab)}) : T.Doc}:
-  %M8.k3.hx.scan(hx, M4.fs.st(bd, rw, hs, he, ps, buf, T.LUni{}, bk, qk, sk, un, lf, ab)) : {T.doc.read(rest,
-    T.MScan{M4.fs.st(bd, rw, hs, he, ps, buf, T.LUni{}, bk, qk, sk, D5.k3.hex.acc(un, hx), U32.sub(lf, 1), ab)})
-    == T.doc.read(rest, _) : T.Doc}
-  %s1.hx.mid(hx, qk, bd, rw, hs, he, ps, sk, ab, bk, un, lf, buf, el) : {T.doc.read(rest, T.MScan{M4.fs.st(bd, rw, hs,
-    he, ps, buf, T.LUni{}, bk, qk, sk, D5.k3.hex.acc(un, hx), U32.sub(lf, 1), ab)}) == T.doc.read(rest, T.MScan{_})
-    : T.Doc}
-  {==}
-
-# the last digit, read from the text
-def s1.hx.rlast(
-  +hx: D5.KHex,
-  +qk: T.QKind,
-  +bd: String,
-  +rw: List<&2, T.Val>,
-  +hs: List<&2, String>,
-  +he: List<&2, String>,
-  +ps: List<&2, String>,
-  +sk: List<&2, T.Ctx>,
-  +ab: Bool,
-  +bk: T.Lex,
-  +un: U32,
-  +lf: U32,
-  +buf: List<&2, Char>,
-  +rest: String,
-  el: {U32.is_eq(lf, 1) == True{} : Bool},
-  eo: {D5.k3.scalar(D5.k3.hex.acc(un, hx)) == True{} : Bool}
-) -> {T.doc.read(rest, T.MScan{M4.fs.st(bd, rw, hs, he, ps, Chr{D5.k3.hex.acc(un, hx)} <> buf, T.LStr{}, bk, qk, sk,
-  0, 0, ab)}) == T.doc.read(SCon{D5.k3.hex.char(hx), rest}, T.MScan{M4.fs.st(bd, rw, hs, he, ps, buf, T.LUni{}, bk,
-  qk, sk, un, lf, ab)}) : T.Doc}:
-  %M8.k3.hx.scan(hx, M4.fs.st(bd, rw, hs, he, ps, buf, T.LUni{}, bk, qk, sk, un, lf, ab)) : {T.doc.read(rest,
-    T.MScan{M4.fs.st(bd, rw, hs, he, ps, Chr{D5.k3.hex.acc(un, hx)} <> buf, T.LStr{}, bk, qk, sk, 0, 0, ab)})
-    == T.doc.read(rest, _) : T.Doc}
-  %s1.hx.last(hx, qk, bd, rw, hs, he, ps, sk, ab, bk, un, lf, buf, el, eo) : {T.doc.read(rest, T.MScan{M4.fs.st(bd, rw,
-    hs, he, ps, Chr{D5.k3.hex.acc(un, hx)} <> buf, T.LStr{}, bk, qk, sk, 0, 0, ab)}) == T.doc.read(rest,
-    T.MScan{_}) : T.Doc}
-  {==}
-
-# a backslash and u (U when lg) start an escape of four digits (eight),
-# with back where it was
-def s1.hx.open(
-  +lg: Bool,
-  +ml: Bool,
-  +bd: String,
-  +rw: List<&2, T.Val>,
-  +hs: List<&2, String>,
-  +he: List<&2, String>,
-  +ps: List<&2, String>,
-  +sk: List<&2, T.Ctx>,
-  +ab: Bool,
-  +bk: T.Lex,
-  +un: U32,
-  +lf: U32,
-  +buf: List<&2, Char>,
-  +rest: String
-) -> {T.doc.read(rest, T.MScan{M4.fs.st(bd, rw, hs, he, ps, buf, T.LUni{}, bk, s1.bk(ml), sk, 0, M8.k3.hx.n(lg), ab)})
-  == T.doc.read(SCon{'\\', SCon{M8.k3.hx.u(lg), rest}}, T.MScan{M4.fs.st(bd, rw, hs, he, ps, buf, T.LStr{}, bk,
-    s1.bk(ml),
-  sk, un, lf, ab)}) : T.Doc}:
-  match lg ml:
-    case False{} False{}:
-      {==}
-    case False{} True{}:
-      {==}
-    case True{} False{}:
-      {==}
-    case True{} True{}:
-      {==}
-
-# `\u` and four digits push the character they name, and leave back where it
-# was and uni and left at 0
-def s1.u4(
-  +dd: D5.KHex,
-  +cc: D5.KHex,
-  +bb: D5.KHex,
-  +aa: D5.KHex,
-  +ml: Bool,
-  +bd: String,
-  +rw: List<&2, T.Val>,
-  +hs: List<&2, String>,
-  +he: List<&2, String>,
-  +ps: List<&2, String>,
-  +sk: List<&2, T.Ctx>,
-  +ab: Bool,
-  +bk: T.Lex,
-  +un: U32,
-  +lf: U32,
-  +buf: List<&2, Char>,
-  +rest: String,
-  -PP: T.Doc -> Type,
-  eo: {D5.k3.scalar(D5.k3.hex4(dd, cc, bb, aa)) == True{} : Bool},
-  ih: s1.Then(s1.bk(ml), bd, rw, hs, he, ps, sk, ab, Chr{D5.k3.hex4(dd, cc, bb, aa)} <> buf, rest, PP)
-) -> PP(T.doc.read(D5.k3.pc.text(D5.KpU4{dd, cc, bb, aa}, rest), T.MScan{M4.fs.st(bd, rw, hs, he, ps, buf, T.LStr{},
-  bk, s1.bk(ml), sk, un, lf, ab)})):
-  +qk = {s1.bk(ml) : T.QKind}
-  %s1.hx.open(False{}, ml, bd, rw, hs, he, ps, sk, ab, bk, un, lf, buf, D5.k3.hex4.text(dd, cc, bb, aa, rest))
-    : PP(_)
-  %s1.hx.rmid(dd, qk, bd, rw, hs, he, ps, sk, ab, bk, 0, 4, buf, SCon{D5.k3.hex.char(cc),
-    SCon{D5.k3.hex.char(bb), SCon{D5.k3.hex.char(aa), rest}}}, {==}) : PP(_)
-  %s1.hx.rmid(cc, qk, bd, rw, hs, he, ps, sk, ab, bk, D5.k3.hex.acc(0, dd), 3, buf,
-    SCon{D5.k3.hex.char(bb), SCon{D5.k3.hex.char(aa), rest}}, {==}) : PP(_)
-  %s1.hx.rmid(bb, qk, bd, rw, hs, he, ps, sk, ab, bk, D5.k3.hex.acc(D5.k3.hex.acc(0, dd), cc), 2, buf,
-    SCon{D5.k3.hex.char(aa), rest}, {==}) : PP(_)
-  %s1.hx.rlast(aa, qk, bd, rw, hs, he, ps, sk, ab, bk, D5.k3.hex.acc(D5.k3.hex.acc(D5.k3.hex.acc(0, dd), cc),
-    bb), 1, buf, rest, {==}, eo) : PP(_)
-  ih(bk, 0, 0)
-
-# the number eight digits write
-def s1.h8(
-  hh: D5.KHex,
-  gg: D5.KHex,
-  ff: D5.KHex,
-  ee: D5.KHex,
-  dd: D5.KHex,
-  cc: D5.KHex,
-  bb: D5.KHex,
-  aa: D5.KHex
-) -> U32:
-  D5.k3.hex8(hh, gg, ff, ee, dd, cc, bb, aa)
-
-# `\U` and eight digits push the character they name, and leave back where
-# it was and uni and left at 0
-def s1.u8(
-  +hh: D5.KHex,
-  +gg: D5.KHex,
-  +ff: D5.KHex,
-  +ee: D5.KHex,
-  +dd: D5.KHex,
-  +cc: D5.KHex,
-  +bb: D5.KHex,
-  +aa: D5.KHex,
-  +ml: Bool,
-  +bd: String,
-  +rw: List<&2, T.Val>,
-  +hs: List<&2, String>,
-  +he: List<&2, String>,
-  +ps: List<&2, String>,
-  +sk: List<&2, T.Ctx>,
-  +ab: Bool,
-  +bk: T.Lex,
-  +un: U32,
-  +lf: U32,
-  +buf: List<&2, Char>,
-  +rest: String,
-  -PP: T.Doc -> Type,
-  eo: {D5.k3.scalar(D5.k3.hex8(hh, gg, ff, ee, dd, cc, bb, aa)) == True{} : Bool},
-  ih: s1.Then(s1.bk(ml), bd, rw, hs, he, ps, sk, ab, Chr{s1.h8(hh, gg, ff, ee, dd, cc, bb, aa)} <> buf, rest, PP)
-) -> PP(T.doc.read(D5.k3.pc.text(D5.KpU8{hh, gg, ff, ee, dd, cc, bb, aa}, rest), T.MScan{M4.fs.st(bd, rw, hs, he, ps,
-  buf, T.LStr{}, bk, s1.bk(ml), sk, un, lf, ab)})):
-  +qk = {s1.bk(ml) : T.QKind}
-  +t4 = D5.k3.hex4.text(dd, cc, bb, aa, rest)
-  +a1 = D5.k3.hex.acc(0, hh)
-  +a2 = D5.k3.hex.acc(a1, gg)
-  +a3 = D5.k3.hex.acc(a2, ff)
-  +a4 = D5.k3.hex.acc(a3, ee)
-  +a5 = D5.k3.hex.acc(a4, dd)
-  +a6 = D5.k3.hex.acc(a5, cc)
-  +a7 = D5.k3.hex.acc(a6, bb)
-  %s1.hx.open(True{}, ml, bd, rw, hs, he, ps, sk, ab, bk, un, lf, buf, D5.k3.hex4.text(hh, gg, ff, ee, t4)) : PP(_)
-  %s1.hx.rmid(hh, qk, bd, rw, hs, he, ps, sk, ab, bk, 0, 8, buf, SCon{D5.k3.hex.char(gg), SCon{D5.k3.hex.char(ff),
-    SCon{D5.k3.hex.char(ee), t4}}}, {==}) : PP(_)
-  %s1.hx.rmid(gg, qk, bd, rw, hs, he, ps, sk, ab, bk, a1, 7, buf, SCon{D5.k3.hex.char(ff), SCon{D5.k3.hex.char(ee),
-    t4}}, {==}) : PP(_)
-  %s1.hx.rmid(ff, qk, bd, rw, hs, he, ps, sk, ab, bk, a2, 6, buf, SCon{D5.k3.hex.char(ee), t4}, {==}) : PP(_)
-  %s1.hx.rmid(ee, qk, bd, rw, hs, he, ps, sk, ab, bk, a3, 5, buf, t4, {==}) : PP(_)
-  %s1.hx.rmid(dd, qk, bd, rw, hs, he, ps, sk, ab, bk, a4, 4, buf, SCon{D5.k3.hex.char(cc),
-    SCon{D5.k3.hex.char(bb), SCon{D5.k3.hex.char(aa), rest}}}, {==}) : PP(_)
-  %s1.hx.rmid(cc, qk, bd, rw, hs, he, ps, sk, ab, bk, a5, 3, buf, SCon{D5.k3.hex.char(bb), SCon{D5.k3.hex.char(aa),
-    rest}}, {==}) : PP(_)
-  %s1.hx.rmid(bb, qk, bd, rw, hs, he, ps, sk, ab, bk, a6, 2, buf, SCon{D5.k3.hex.char(aa), rest}, {==}) : PP(_)
-  %s1.hx.rlast(aa, qk, bd, rw, hs, he, ps, sk, ab, bk, a7, 1, buf, rest, {==}, eo) : PP(_)
-  ih(bk, 0, 0)
-
 # one piece a basic string may hold pushes the character it stands for
 def s1.pc(
   pp: D5.KPiece,
@@ -639,12 +328,14 @@ def s1.pc(
       match cc:
         case Chr{+uu}:
           s1.chr(ml, uu, bd, rw, hs, he, ps, sk, ab, bk, un, lf, buf, rest, PP, hc, ih)
-    case D5.KpEsc{mm}:
-      s1.esc(mm, ml, bd, rw, hs, he, ps, sk, ab, bk, un, lf, buf, rest, PP, ih)
+    case D5.KpEsc{+mm}:
+      M9.es.mark(M9.PStr{ml}, M9.Keep{bd, rw, hs, he, ps, sk, ab}, mm, bk, un, lf, buf, rest, PP, ih(bk, un, lf))
     case D5.KpU4{+dd, +cc, +bb, +aa}:
-      s1.u4(dd, cc, bb, aa, ml, bd, rw, hs, he, ps, sk, ab, bk, un, lf, buf, rest, PP, eo, ih)
+      M9.es.u4(M9.PStr{ml}, M9.Keep{bd, rw, hs, he, ps, sk, ab}, dd, cc, bb, aa, bk, un, lf, buf, rest, PP, eo,
+        ih(bk, 0, 0))
     case D5.KpU8{+hh, +gg, +ff, +ee, +dd, +cc, +bb, +aa}:
-      s1.u8(hh, gg, ff, ee, dd, cc, bb, aa, ml, bd, rw, hs, he, ps, sk, ab, bk, un, lf, buf, rest, PP, eo, ih)
+      M9.es.u8(M9.PStr{ml}, M9.Keep{bd, rw, hs, he, ps, sk, ab}, hh, gg, ff, ee, dd, cc, bb, aa, bk, un, lf, buf, rest,
+        PP, eo, ih(bk, 0, 0))
 
 # every piece of a list a basic string may hold, in order: the rest is read
 # with their characters pushed, from wherever the last piece left back, uni

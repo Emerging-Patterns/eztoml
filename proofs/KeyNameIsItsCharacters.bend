@@ -15,6 +15,7 @@ import ../laws/defs/BlankAndControlChars.bend as D2
 import ../laws/defs/KeySegmentSpelling.bend as D3
 import ../laws/defs/SealedValues.bend as D4
 import ./lemmas/ControlEscapeText.bend as M1
+import ./lemmas/EscapeReadback.bend as M18
 import ./lemmas/FailedWalkNameCompare.bend as M2
 import ./lemmas/FreshNamesInRows.bend as M3
 import ./lemmas/HeaderDefinesTables.bend as M4
@@ -2098,7 +2099,8 @@ def kv.Walk(
     == T.End{rows2, "", heads2} : T.End}
 
 # " 1" and a newline after `=`: the value is put by the walk, and the next line
-# starts in the same table
+# starts in the same table. The text is written as the law writes it, so the
+# two meet without reading it again
 def kv.line(
   +rows: List<&2, T.Val>,
   +heads: List<&2, String>,
@@ -2111,7 +2113,7 @@ def kv.line(
   +heads2: List<&2, String>,
   +rest: String,
   ew: kv.Walk(T.path.cat(here, parts), rows, heads, here, rows2, heads2)
-) -> {T.doc.read(SCon{' ', SCon{'1', SCon{'\n', rest}}}, T.MScan{Laws.kb.val(rows, heads, here, parts, bk, qk,
+) -> {T.doc.read(String.append(" 1\n", rest), T.MScan{Laws.kb.val(rows, heads, here, parts, bk, qk,
   arrtab)}) == T.doc.read(rest, T.MScan{Laws.hb.line(rows2, heads2, here, bk, qk, arrtab)}) : T.Doc}:
   Equal.cong(T.End, T.Doc,
     en => T.doc.read(rest, T.MScan{T.read.once2(T.bare.line.go(T.take.root(en, here, bk, qk, 0, 0, arrtab,
@@ -2189,8 +2191,7 @@ def la.assoc(
 def dk.split(
   ds: List<&2, D3.Dot>,
   +last: D3.Seg
-) -> {Laws.dk.names(ds, last) == List.append(&2, String, Laws.dk.init(ds), [Laws.seg.name(last)])
-  : List<&2, String>}:
+) -> {Laws.dk.names(ds, last) == List.append(&2, String, Laws.dk.init(ds), [Laws.seg.name(last)]) : List<&2, String>}:
   match ds:
     case []:
       {==}
@@ -4501,8 +4502,7 @@ def kh.look.st(
   +tt: List<&2, T.Val>,
   +aa: String,
   +ih: {T.rows.look(tt, aa) == kh.lk(T.rows.find(tt, aa)) : T.Look}
-) -> {T.look.step(bb, vv, _u => T.rows.look(tt, aa)) == kh.lk(T.find.step(bb, vv, _u => T.rows.find(tt, aa)))
-  : T.Look}:
+) -> {T.look.step(bb, vv, _u => T.rows.look(tt, aa)) == kh.lk(T.find.step(bb, vv, _u => T.rows.find(tt, aa))) : T.Look}:
   match bb:
     case True{}:
       {==}
@@ -12105,57 +12105,6 @@ def k3p.Then(
   @b2: T.Lex -> @u2: U32 -> @l2: U32 ->
     kk.pd(gk, T.doc.read(rest, T.MScan{M5.k3.q(hd, rw, hs, he, ps, sk, ab, b2, u2, l2, buf)}))
 
-# a two-character escape pushes the character it stands for and leaves back
-# at the segment's state
-def k3p.esc(
-  mm: D3.KMark,
-  +hd: Bool,
-  +rw: List<&2, T.Val>,
-  +hs: List<&2, String>,
-  +he: List<&2, String>,
-  +ps: List<&2, String>,
-  +sk: List<&2, T.Ctx>,
-  +ab: Bool,
-  +bk: T.Lex,
-  +un: U32,
-  +lf: U32,
-  +buf: List<&2, Char>,
-  +rest: String,
-  +gk: K3G,
-  ih: k3p.Then(hd, rw, hs, he, ps, sk, ab, D3.k3.mark.dec(mm) <> buf, rest, gk)
-) -> kk.pd(gk, T.doc.read(SCon{'\\', SCon{D3.k3.mark.char(mm), rest}}, T.MScan{M5.k3.q(hd, rw, hs, he, ps, sk, ab, bk,
-  un,
-  lf, buf)})):
-  match mm hd:
-    case D3.KmQuote{} False{}:
-      ih(T.LKeyQ{}, un, lf)
-    case D3.KmQuote{} True{}:
-      ih(T.LHeadQ{}, un, lf)
-    case D3.KmBack{} False{}:
-      ih(T.LKeyQ{}, un, lf)
-    case D3.KmBack{} True{}:
-      ih(T.LHeadQ{}, un, lf)
-    case D3.KmB{} False{}:
-      ih(T.LKeyQ{}, un, lf)
-    case D3.KmB{} True{}:
-      ih(T.LHeadQ{}, un, lf)
-    case D3.KmF{} False{}:
-      ih(T.LKeyQ{}, un, lf)
-    case D3.KmF{} True{}:
-      ih(T.LHeadQ{}, un, lf)
-    case D3.KmN{} False{}:
-      ih(T.LKeyQ{}, un, lf)
-    case D3.KmN{} True{}:
-      ih(T.LHeadQ{}, un, lf)
-    case D3.KmR{} False{}:
-      ih(T.LKeyQ{}, un, lf)
-    case D3.KmR{} True{}:
-      ih(T.LHeadQ{}, un, lf)
-    case D3.KmT{} False{}:
-      ih(T.LKeyQ{}, un, lf)
-    case D3.KmT{} True{}:
-      ih(T.LHeadQ{}, un, lf)
-
 # a raw tab is pushed as itself
 def k3p.tab(
   +hd: Bool,
@@ -12217,99 +12166,6 @@ def k3p.plain(
   %M5.k3.scq(U32.is_eq(uu, 34), U32.is_eq(uu, 39), U32.is_eq(uu, 13), uu, hd, rw, hs, he, ps, sk, ab, bk, un, lf, buf,
     e34, e13, fast) : kk.pd(gk, T.doc.read(rest, _))
   ih(bk, un, lf)
-
-# `\u` and four digits push the character they name, and leave back at the
-# segment's state and uni and left at 0
-def k3p.u4(
-  +dd: D3.KHex,
-  +cc: D3.KHex,
-  +bb: D3.KHex,
-  +aa: D3.KHex,
-  +hd: Bool,
-  +rw: List<&2, T.Val>,
-  +hs: List<&2, String>,
-  +he: List<&2, String>,
-  +ps: List<&2, String>,
-  +sk: List<&2, T.Ctx>,
-  +ab: Bool,
-  +bk: T.Lex,
-  +un: U32,
-  +lf: U32,
-  +buf: List<&2, Char>,
-  +rest: String,
-  +gk: K3G,
-  eo: {D3.k3.scalar(D3.k3.hex4(dd, cc, bb, aa)) == True{} : Bool},
-  ih: k3p.Then(hd, rw, hs, he, ps, sk, ab, Chr{D3.k3.hex4(dd, cc, bb, aa)} <> buf, rest, gk)
-) -> kk.pd(gk, T.doc.read(D3.k3.pc.text(D3.KpU4{dd, cc, bb, aa}, rest), T.MScan{M5.k3.q(hd, rw, hs, he, ps, sk, ab,
-  bk, un,
-  lf, buf)})):
-  %M5.k3.hx.open(False{}, hd, rw, hs, he, ps, sk, ab, bk, un, lf, buf, D3.k3.hex4.text(dd, cc, bb, aa, rest))
-    : kk.pd(gk, _)
-  %M5.k3.hx.rmid(dd, hd, rw, hs, he, ps, sk, ab, M9.qs.lex(hd), 0, 4, buf, SCon{D3.k3.hex.char(cc),
-    SCon{D3.k3.hex.char(bb), SCon{D3.k3.hex.char(aa), rest}}}, {==}) : kk.pd(gk, _)
-  %M5.k3.hx.rmid(cc, hd, rw, hs, he, ps, sk, ab, M9.qs.lex(hd), D3.k3.hex.acc(0, dd), 3, buf,
-    SCon{D3.k3.hex.char(bb), SCon{D3.k3.hex.char(aa), rest}}, {==}) : kk.pd(gk, _)
-  %M5.k3.hx.rmid(bb, hd, rw, hs, he, ps, sk, ab, M9.qs.lex(hd), D3.k3.hex.acc(D3.k3.hex.acc(0, dd), cc), 2, buf,
-    SCon{D3.k3.hex.char(aa), rest}, {==}) : kk.pd(gk, _)
-  %M5.k3.hx.rlast(aa, hd, rw, hs, he, ps, sk, ab, M9.qs.lex(hd), D3.k3.hex.acc(D3.k3.hex.acc(D3.k3.hex.acc(0, dd),
-    cc), bb), 1, buf, rest, {==}, eo) : kk.pd(gk, _)
-  ih(M9.qs.lex(hd), 0, 0)
-
-# `\U` and eight digits push the character they name, and leave back at the
-# segment's state and uni and left at 0
-def k3p.u8(
-  +hh: D3.KHex,
-  +gg: D3.KHex,
-  +ff: D3.KHex,
-  +ee: D3.KHex,
-  +dd: D3.KHex,
-  +cc: D3.KHex,
-  +bb: D3.KHex,
-  +aa: D3.KHex,
-  +hd: Bool,
-  +rw: List<&2, T.Val>,
-  +hs: List<&2, String>,
-  +he: List<&2, String>,
-  +ps: List<&2, String>,
-  +sk: List<&2, T.Ctx>,
-  +ab: Bool,
-  +bk: T.Lex,
-  +un: U32,
-  +lf: U32,
-  +buf: List<&2, Char>,
-  +rest: String,
-  +gk: K3G,
-  eo: {D3.k3.scalar(D3.k3.hex8(hh, gg, ff, ee, dd, cc, bb, aa)) == True{} : Bool},
-  ih: k3p.Then(hd, rw, hs, he, ps, sk, ab, Chr{D3.k3.hex8(hh, gg, ff, ee, dd, cc, bb, aa)} <> buf, rest, gk)
-) -> kk.pd(gk, T.doc.read(D3.k3.pc.text(D3.KpU8{hh, gg, ff, ee, dd, cc, bb, aa}, rest), T.MScan{M5.k3.q(hd, rw, hs,
-  he, ps,
-  sk, ab, bk, un, lf, buf)})):
-  +t4 = D3.k3.hex4.text(dd, cc, bb, aa, rest)
-  +a1 = D3.k3.hex.acc(0, hh)
-  +a2 = D3.k3.hex.acc(a1, gg)
-  +a3 = D3.k3.hex.acc(a2, ff)
-  +a4 = D3.k3.hex.acc(a3, ee)
-  +a5 = D3.k3.hex.acc(a4, dd)
-  +a6 = D3.k3.hex.acc(a5, cc)
-  +a7 = D3.k3.hex.acc(a6, bb)
-  +sl = M9.qs.lex(hd)
-  %M5.k3.hx.open(True{}, hd, rw, hs, he, ps, sk, ab, bk, un, lf, buf, D3.k3.hex4.text(hh, gg, ff, ee, t4))
-    : kk.pd(gk, _)
-  %M5.k3.hx.rmid(hh, hd, rw, hs, he, ps, sk, ab, sl, 0, 8, buf, SCon{D3.k3.hex.char(gg), SCon{D3.k3.hex.char(ff),
-    SCon{D3.k3.hex.char(ee), t4}}}, {==}) : kk.pd(gk, _)
-  %M5.k3.hx.rmid(gg, hd, rw, hs, he, ps, sk, ab, sl, a1, 7, buf, SCon{D3.k3.hex.char(ff), SCon{D3.k3.hex.char(ee),
-    t4}}, {==}) : kk.pd(gk, _)
-  %M5.k3.hx.rmid(ff, hd, rw, hs, he, ps, sk, ab, sl, a2, 6, buf, SCon{D3.k3.hex.char(ee), t4}, {==})
-    : kk.pd(gk, _)
-  %M5.k3.hx.rmid(ee, hd, rw, hs, he, ps, sk, ab, sl, a3, 5, buf, t4, {==}) : kk.pd(gk, _)
-  %M5.k3.hx.rmid(dd, hd, rw, hs, he, ps, sk, ab, sl, a4, 4, buf, SCon{D3.k3.hex.char(cc),
-    SCon{D3.k3.hex.char(bb), SCon{D3.k3.hex.char(aa), rest}}}, {==}) : kk.pd(gk, _)
-  %M5.k3.hx.rmid(cc, hd, rw, hs, he, ps, sk, ab, sl, a5, 3, buf, SCon{D3.k3.hex.char(bb), SCon{D3.k3.hex.char(aa),
-    rest}}, {==}) : kk.pd(gk, _)
-  %M5.k3.hx.rmid(bb, hd, rw, hs, he, ps, sk, ab, sl, a6, 2, buf, SCon{D3.k3.hex.char(aa), rest}, {==})
-    : kk.pd(gk, _)
-  %M5.k3.hx.rlast(aa, hd, rw, hs, he, ps, sk, ab, sl, a7, 1, buf, rest, {==}, eo) : kk.pd(gk, _)
-  ih(sl, 0, 0)
 
 # a character written as itself read from the segment, then the rest
 def k3p.PcG(
@@ -12389,12 +12245,15 @@ def k3p.pc(
       match cc:
         case Chr{+uu}:
           k3p.chr(U32.is_eq(uu, 9), uu, {==}, hd, rw, hs, he, ps, sk, ab, bk, un, lf, buf, rest, gk, eo)(ih)
-    case D3.KpEsc{mm}:
-      k3p.esc(mm, hd, rw, hs, he, ps, sk, ab, bk, un, lf, buf, rest, gk, ih)
+    case D3.KpEsc{+mm}:
+      M18.es.mark(M18.PSeg{hd}, M18.Keep{"", rw, hs, he, ps, sk, ab}, mm, bk, un, lf, buf, rest,
+        zz => kk.pd(gk, zz), ih(M9.qs.lex(hd), un, lf))
     case D3.KpU4{+dd, +cc, +bb, +aa}:
-      k3p.u4(dd, cc, bb, aa, hd, rw, hs, he, ps, sk, ab, bk, un, lf, buf, rest, gk, eo, ih)
+      M18.es.u4(M18.PSeg{hd}, M18.Keep{"", rw, hs, he, ps, sk, ab}, dd, cc, bb, aa, bk, un, lf, buf,
+        rest, zz => kk.pd(gk, zz), eo, ih(M9.qs.lex(hd), 0, 0))
     case D3.KpU8{+hh, +gg, +ff, +ee, +dd, +cc, +bb, +aa}:
-      k3p.u8(hh, gg, ff, ee, dd, cc, bb, aa, hd, rw, hs, he, ps, sk, ab, bk, un, lf, buf, rest, gk, eo, ih)
+      M18.es.u8(M18.PSeg{hd}, M18.Keep{"", rw, hs, he, ps, sk, ab}, hh, gg, ff, ee, dd, cc, bb, aa, bk, un, lf, buf,
+        rest, zz => kk.pd(gk, zz), eo, ih(M9.qs.lex(hd), 0, 0))
 
 # every piece of a list a basic string may hold, in order: the rest is read
 # with their characters pushed, from wherever the last piece left back, uni

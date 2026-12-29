@@ -5,6 +5,7 @@ import ../../src/eq.bend as Eq
 import ../../laws/defs/AbnfGrammar.bend as D1
 import ../../laws/defs/DocumentSameness.bend as D2
 import ./ControlEscapeText.bend as M1
+import ./DecimalArithmetic.bend as M4
 import ./FreshNamesInRows.bend as M2
 import ./PrefixAndTake.bend as M3
 
@@ -44,61 +45,50 @@ def or.fl(aa: Bool, ee: {Bool.or(aa, False{}) == True{} : Bool}) -> {aa == True{
     case False{}:
       ee
 
+# a digit's value is below ten
+def dg.lt(cc: Char, hc: {Char.is_digit(cc) == True{} : Bool}) -> {U32.is_lt(T.dig.val(cc), 10) == True{} : Bool}:
+  M2.dg.elim(zz => {U32.is_lt(T.dig.val(zz), 10) == True{} : Bool}, cc, hc,
+    {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==})
+
+# and not zero, unless the digit is 0
+def dg.nz(
+  cc: Char,
+  hc: {Char.is_digit(cc) == True{} : Bool},
+  hz: {Char.is_eq(cc, '0') == False{} : Bool}
+) -> {U32.is_zero(T.dig.val(cc)) == False{} : Bool}:
+  M2.dg.elim(zz => {Char.is_eq(zz, '0') == False{} : Bool} -> {U32.is_zero(T.dig.val(zz)) == False{} : Bool}, cc, hc,
+    ee => Eq.bit.absurd2(&2, {True{} == False{} : Bool}, ee),
+    _e => {==}, _e => {==}, _e => {==}, _e => {==}, _e => {==}, _e => {==}, _e => {==}, _e => {==}, _e => {==})(hz)
+
 # ten times a digit plus a digit, over ten and modulo ten, is the two digits:
-# one decimal step of the numeral, for each of the hundred pairs
+# one decimal step of the numeral
 def dgo.step(
-  xx: Char,
+  +xx: Char,
   +cc: Char,
   +rest: List<&2, U32>,
   hx: {Char.is_digit(xx) == True{} : Bool},
-  +hc: {Char.is_digit(cc) == True{} : Bool}
+  hc: {Char.is_digit(cc) == True{} : Bool}
 ) -> {T.dec.go(T.dig.val(xx) <> rest, 10, T.dig.val(cc)) == T.dig.val(cc) <> T.dec.go(rest, 10, T.dig.val(xx)) :
   List<&2, U32>}:
-  M2.dg.elim(zz => {T.dec.go(T.dig.val(zz) <> rest, 10, T.dig.val(cc))
-    == T.dig.val(cc) <> T.dec.go(rest, 10, T.dig.val(zz)) : List<&2, U32>}, xx, hx,
-    M2.dg.elim(yy => {T.dec.go(T.dig.val('0') <> rest, 10, T.dig.val(yy))
-      == T.dig.val(yy) <> T.dec.go(rest, 10, T.dig.val('0')) : List<&2, U32>}, cc, hc,
-      {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}),
-    M2.dg.elim(yy => {T.dec.go(T.dig.val('1') <> rest, 10, T.dig.val(yy))
-      == T.dig.val(yy) <> T.dec.go(rest, 10, T.dig.val('1')) : List<&2, U32>}, cc, hc,
-      {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}),
-    M2.dg.elim(yy => {T.dec.go(T.dig.val('2') <> rest, 10, T.dig.val(yy))
-      == T.dig.val(yy) <> T.dec.go(rest, 10, T.dig.val('2')) : List<&2, U32>}, cc, hc,
-      {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}),
-    M2.dg.elim(yy => {T.dec.go(T.dig.val('3') <> rest, 10, T.dig.val(yy))
-      == T.dig.val(yy) <> T.dec.go(rest, 10, T.dig.val('3')) : List<&2, U32>}, cc, hc,
-      {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}),
-    M2.dg.elim(yy => {T.dec.go(T.dig.val('4') <> rest, 10, T.dig.val(yy))
-      == T.dig.val(yy) <> T.dec.go(rest, 10, T.dig.val('4')) : List<&2, U32>}, cc, hc,
-      {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}),
-    M2.dg.elim(yy => {T.dec.go(T.dig.val('5') <> rest, 10, T.dig.val(yy))
-      == T.dig.val(yy) <> T.dec.go(rest, 10, T.dig.val('5')) : List<&2, U32>}, cc, hc,
-      {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}),
-    M2.dg.elim(yy => {T.dec.go(T.dig.val('6') <> rest, 10, T.dig.val(yy))
-      == T.dig.val(yy) <> T.dec.go(rest, 10, T.dig.val('6')) : List<&2, U32>}, cc, hc,
-      {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}),
-    M2.dg.elim(yy => {T.dec.go(T.dig.val('7') <> rest, 10, T.dig.val(yy))
-      == T.dig.val(yy) <> T.dec.go(rest, 10, T.dig.val('7')) : List<&2, U32>}, cc, hc,
-      {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}),
-    M2.dg.elim(yy => {T.dec.go(T.dig.val('8') <> rest, 10, T.dig.val(yy))
-      == T.dig.val(yy) <> T.dec.go(rest, 10, T.dig.val('8')) : List<&2, U32>}, cc, hc,
-      {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}),
-    M2.dg.elim(yy => {T.dec.go(T.dig.val('9') <> rest, 10, T.dig.val(yy))
-      == T.dig.val(yy) <> T.dec.go(rest, 10, T.dig.val('9')) : List<&2, U32>}, cc, hc,
-      {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}))
+  +nn = {U32.add(U32.mul(T.dig.val(xx), 10), T.dig.val(cc)) : U32}
+  Equal.cong(M4.Qr, List<&2, U32>, qr => M4.qr.r(qr) <> T.dec.go(rest, 10, M4.qr.q(qr)),
+    M4.Qr{U32.div(nn, 10), U32.mod(nn, 10)}, M4.Qr{T.dig.val(xx), T.dig.val(cc)},
+    M4.ten.step(T.dig.val(xx), T.dig.val(cc), dg.lt(xx, hx), dg.lt(cc, hc)))
 
 # the carry left once the numeral runs out is its last digit, when that is
 # not 0
 def dgo.last(
-  xx: Char,
-  hx: {Char.is_digit(xx) == True{} : Bool},
+  +xx: Char,
+  +hx: {Char.is_digit(xx) == True{} : Bool},
   hz: {Char.is_eq(xx, '0') == False{} : Bool}
 ) -> {T.dec.go([], 10, T.dig.val(xx)) == [T.dig.val(xx)] : List<&2, U32>}:
-  M2.dg.elim(zz => {Char.is_eq(zz, '0') == False{} : Bool} -> {T.dec.go([], 10, T.dig.val(zz)) == [T.dig.val(zz)]
-    : List<&2, U32>}, xx, hx,
-    ee => Eq.bit.absurd2(&2, {T.dec.go([], 10, T.dig.val('0')) == [T.dig.val('0')] : List<&2, U32>}, ee),
-    _e => {==}, _e => {==}, _e => {==}, _e => {==}, _e => {==}, _e => {==}, _e => {==}, _e => {==},
-    _e => {==})(hz)
+  Equal.trans(List<&2, U32>, T.dec.carry.a(U32.is_zero(T.dig.val(xx)), T.dig.val(xx)),
+    T.dec.carry.a(False{}, T.dig.val(xx)), [T.dig.val(xx)],
+    Equal.cong(Bool, List<&2, U32>, bb => T.dec.carry.a(bb, T.dig.val(xx)), U32.is_zero(T.dig.val(xx)), False{},
+      dg.nz(xx, hx, hz)),
+    Equal.cong(M4.Qr, List<&2, U32>, qr => M4.qr.r(qr) <> T.dec.carry.b(M4.qr.q(qr)),
+      M4.Qr{U32.div(T.dig.val(xx), 10), U32.mod(T.dig.val(xx), 10)}, M4.Qr{0, T.dig.val(xx)},
+      M4.ten.small(T.dig.val(xx), dg.lt(xx, hx))))
 
 # a numeral's digits whose last is not 0: the carry reaches the end as that
 # digit, so one more digit only goes in front
@@ -147,33 +137,63 @@ def nw.step(
   M2.dg.elim(zz => {T.num.step(ndig(sg, ds), zz) == ndig(sg, T.dec.go(ds, 10, T.dig.val(zz))) : T.Num}, cc, hc,
     {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==})
 
-# the first digit, not 0, after no sign
-def nw.lead(
+# the first digit, not 0, joins whatever numeral there is
+def nw.first(
   +sg: T.Sign,
+  +ds: List<&2, U32>,
   cc: Char,
   hc: {Char.is_digit(cc) == True{} : Bool},
   hz: {Char.is_eq(cc, '0') == False{} : Bool}
-) -> {T.num.step(T.Num{T.NLead{}, sg, 10, [], False{}, False{}, ""}, cc) == ndig(sg, vals([cc])) : T.Num}:
-  M2.dg.elim(zz => {Char.is_eq(zz, '0') == False{} : Bool} -> {T.num.step(T.Num{T.NLead{}, sg, 10, [], False{},
-    False{}, ""}, zz) == ndig(sg, vals([zz])) : T.Num}, cc, hc,
-    ee => Eq.bit.absurd2(&2, {T.num.step(T.Num{T.NLead{}, sg, 10, [], False{}, False{}, ""}, '0')
-      == ndig(sg, vals(['0'])) : T.Num}, ee),
+) -> {T.num.step(T.Num{T.NLead{}, sg, 10, ds, False{}, False{}, ""}, cc)
+  == ndig(sg, T.dec.go(ds, 10, T.dig.val(cc))) : T.Num}:
+  M2.dg.elim(zz => {Char.is_eq(zz, '0') == False{} : Bool} -> {T.num.step(T.Num{T.NLead{}, sg, 10, ds, False{},
+    False{}, ""}, zz) == ndig(sg, T.dec.go(ds, 10, T.dig.val(zz))) : T.Num}, cc, hc,
+    ee => Eq.bit.absurd2(&2, {T.num.step(T.Num{T.NLead{}, sg, 10, ds, False{}, False{}, ""}, '0')
+      == ndig(sg, T.dec.go(ds, 10, T.dig.val('0'))) : T.Num}, ee),
     _e => {==}, _e => {==}, _e => {==}, _e => {==}, _e => {==}, _e => {==}, _e => {==}, _e => {==},
     _e => {==})(hz)
 
-# and after a sign
+# the first digit, not 0, after no sign
+def nw.lead(
+  +sg: T.Sign,
+  +cc: Char,
+  +hc: {Char.is_digit(cc) == True{} : Bool},
+  +hz: {Char.is_eq(cc, '0') == False{} : Bool}
+) -> {T.num.step(T.Num{T.NLead{}, sg, 10, [], False{}, False{}, ""}, cc) == ndig(sg, vals([cc])) : T.Num}:
+  Equal.trans(T.Num, T.num.step(T.Num{T.NLead{}, sg, 10, [], False{}, False{}, ""}, cc),
+    ndig(sg, T.dec.go([], 10, T.dig.val(cc))), ndig(sg, vals([cc])), nw.first(sg, [], cc, hc, hz),
+    Equal.cong(List<&2, U32>, T.Num, ds => ndig(sg, ds), T.dec.go([], 10, T.dig.val(cc)), vals([cc]),
+      dgo.last(cc, hc, hz)))
+
+# a digit is no sign
+def dg.nosign(
+  cc: Char,
+  hc: {Char.is_digit(cc) == True{} : Bool}
+) -> {Bool.or(Char.is_eq(cc, '+'), Char.is_eq(cc, '-')) == False{} : Bool}:
+  M2.dg.elim(zz => {Bool.or(Char.is_eq(zz, '+'), Char.is_eq(zz, '-')) == False{} : Bool}, cc, hc,
+    {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==})
+
+# after a sign, a digit is read as the first character of a numeral with no
+# sign, with the sign kept
+def nw.skip(
+  +sg: T.Sign,
+  +cc: Char,
+  hc: {Char.is_digit(cc) == True{} : Bool}
+) -> {T.num.step(T.Num{T.NSign{}, sg, 10, [], False{}, False{}, ""}, cc)
+  == T.num.step(T.Num{T.NLead{}, sg, 10, [], False{}, False{}, ""}, cc) : T.Num}:
+  Equal.cong(Bool, T.Num, bb => T.num.after.sign.go(bb, sg, cc), Bool.or(Char.is_eq(cc, '+'), Char.is_eq(cc, '-')),
+    False{}, dg.nosign(cc, hc))
+
+# the first digit, not 0, after a sign
 def nw.sign(
   +sg: T.Sign,
-  cc: Char,
-  hc: {Char.is_digit(cc) == True{} : Bool},
+  +cc: Char,
+  +hc: {Char.is_digit(cc) == True{} : Bool},
   hz: {Char.is_eq(cc, '0') == False{} : Bool}
 ) -> {T.num.step(T.Num{T.NSign{}, sg, 10, [], False{}, False{}, ""}, cc) == ndig(sg, vals([cc])) : T.Num}:
-  M2.dg.elim(zz => {Char.is_eq(zz, '0') == False{} : Bool} -> {T.num.step(T.Num{T.NSign{}, sg, 10, [], False{},
-    False{}, ""}, zz) == ndig(sg, vals([zz])) : T.Num}, cc, hc,
-    ee => Eq.bit.absurd2(&2, {T.num.step(T.Num{T.NSign{}, sg, 10, [], False{}, False{}, ""}, '0')
-      == ndig(sg, vals(['0'])) : T.Num}, ee),
-    _e => {==}, _e => {==}, _e => {==}, _e => {==}, _e => {==}, _e => {==}, _e => {==}, _e => {==},
-    _e => {==})(hz)
+  Equal.trans(T.Num, T.num.step(T.Num{T.NSign{}, sg, 10, [], False{}, False{}, ""}, cc),
+    T.num.step(T.Num{T.NLead{}, sg, 10, [], False{}, False{}, ""}, cc), ndig(sg, vals([cc])),
+    nw.skip(sg, cc, hc), nw.lead(sg, cc, hc, hz))
 
 # reversing digit values is reversing the digits
 def vals.rev(

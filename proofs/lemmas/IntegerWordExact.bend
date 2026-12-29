@@ -360,8 +360,7 @@ def gs.body.e(
   +hh: Char,
   +t1: Char,
   +ts: List<&2, Char>
-) -> {Bool.and(D1.abnf.digit1_9(hh), D1.abnf.dec_rep(t1 <> ts)) == D1.abnf.unsigned_dec_int(hh <> t1 <> ts)
-  : Bool}:
+) -> {Bool.and(D1.abnf.digit1_9(hh), D1.abnf.dec_rep(t1 <> ts)) == D1.abnf.unsigned_dec_int(hh <> t1 <> ts) : Bool}:
   %Equal.sym(Bool, Bool.and(D1.abnf.DIGIT(hh), False{}), False{}, M4.gs.andf(D1.abnf.DIGIT(hh))) :
     {Bool.and(D1.abnf.digit1_9(hh), D1.abnf.dec_rep(t1 <> ts)) == Bool.or(_, Bool.and(D1.abnf.digit1_9(hh),
     D1.abnf.dec_rep(t1 <> ts))) : Bool}
@@ -2131,8 +2130,7 @@ def n1.gn.step(
   +rr: Nat,
   +acc: Nat,
   +hu: {Bool.not(D1.abnf.underscore(hh)) == True{} : Bool}
-) -> {D1.g.num.nat(hh <> tt, rr, acc) == D1.g.num.nat(tt, rr, Nat.add(Nat.mul(acc, rr), D1.g.hexdig.val(hh)))
-  : Nat}:
+) -> {D1.g.num.nat(hh <> tt, rr, acc) == D1.g.num.nat(tt, rr, Nat.add(Nat.mul(acc, rr), D1.g.hexdig.val(hh))) : Nat}:
   %Equal.sym(Bool, D1.abnf.underscore(hh), False{}, M7.n1.not.t(D1.abnf.underscore(hh), hu)) :
     {D1.g.num.nat(tt, rr, D1.g.num.nat.step(_, hh, rr, acc)) == D1.g.num.nat(tt, rr, Nat.add(Nat.mul(acc, rr),
     D1.g.hexdig.val(hh))) : Nat}
@@ -3069,8 +3067,7 @@ def n1.app.assoc(
 def n1.rgo(
   xs: List<&2, U32>,
   +acc: List<&2, U32>
-) -> {List.reverse.go(&2, U32, xs, acc) == List.append(&2, U32, List.reverse.go(&2, U32, xs, []), acc)
-  : List<&2, U32>}:
+) -> {List.reverse.go(&2, U32, xs, acc) == List.append(&2, U32, List.reverse.go(&2, U32, xs, []), acc) : List<&2, U32>}:
   match xs:
     case []:
       {==}
@@ -3104,8 +3101,7 @@ def n1.gn.app(
   +ys: List<&2, Char>,
   +rr: Nat,
   +acc: Nat
-) -> {D1.g.num.nat(List.append(&2, Char, xs, ys), rr, acc) == D1.g.num.nat(ys, rr, D1.g.num.nat(xs, rr, acc))
-  : Nat}:
+) -> {D1.g.num.nat(List.append(&2, Char, xs, ys), rr, acc) == D1.g.num.nat(ys, rr, D1.g.num.nat(xs, rr, acc)) : Nat}:
   match xs:
     case []:
       {==}
@@ -4098,27 +4094,36 @@ def n1.eqn(aa: Nat, bb: Nat, +hh: {Nat.is_eq(aa, bb) == True{} : Bool}) -> {aa =
     case 1n+(+a1) 1n+(+b1):
       Equal.cong(Nat, Nat, nn => 1n+nn, a1, b1, n1.eqn(a1, b1, hh))
 
-# one more than a quotient and remainder by ten: the remainder goes up, or
-# after 9 the quotient does
-def n1.dq.t(nine: Bool, qq: Nat, mm: Nat) -> Nat & Nat:
-  match nine:
-    case True{}:
-      (1n+qq, 0n)
-    case False{}:
-      (qq, 1n+mm)
-
-# one more than a quotient and remainder
+# ten more than a quotient and remainder by ten
 def n1.dq.n(pr: Nat & Nat) -> Nat & Nat:
   match pr:
-    case (+qq, +mm):
-      n1.dq.t(Nat.is_eq(mm, 9n), qq, mm)
+    case (qq, mm):
+      (1n+qq, mm)
 
-# a Nat's quotient and remainder by ten, counted up one at a time
+# a Nat's quotient and remainder by ten, ten taken off at a time
 def n1.dq(xx: Nat) -> Nat & Nat:
   match xx:
     case 0n:
       (0n, 0n)
-    case 1n+pp:
+    case 1n:
+      (0n, 1n)
+    case 2n:
+      (0n, 2n)
+    case 3n:
+      (0n, 3n)
+    case 4n:
+      (0n, 4n)
+    case 5n:
+      (0n, 5n)
+    case 6n:
+      (0n, 6n)
+    case 7n:
+      (0n, 7n)
+    case 8n:
+      (0n, 8n)
+    case 9n:
+      (0n, 9n)
+    case 10n+pp:
       n1.dq.n(n1.dq(pp))
 
 # the quotient of a pair
@@ -4145,37 +4150,38 @@ def n1.pv.e(pr: Nat & Nat) -> {n1.pv(pr) == Nat.add(Nat.mul(n1.pq(pr), 10n), n1.
     case (_q, _m):
       {==}
 
-# one more, by whether the remainder was 9
-def n1.dq.tv(
-  nine: Bool,
-  +qq: Nat,
-  +mm: Nat,
-  +en: {Nat.is_eq(mm, 9n) == nine : Bool}
-) -> {n1.pv(n1.dq.t(nine, qq, mm)) == 1n+Nat.add(Nat.mul(qq, 10n), mm) : Nat}:
-  match nine:
-    case True{}:
-      %Equal.sym(Nat, mm, 9n, n1.eqn(mm, 9n, en)) : {Nat.add(Nat.mul(1n+qq, 10n), 0n) == 1n+Nat.add(Nat.mul(qq, 10n), _)
-        : Nat}
-      %Equal.sym(Nat, Nat.add(Nat.mul(qq, 10n), 9n), Nat.add(9n, Nat.mul(qq, 10n)), Ar.nat_add_comm(Nat.mul(qq, 10n),
-        9n)) : {Nat.add(Nat.mul(1n+qq, 10n), 0n) == 1n+_ : Nat}
-      Ar.nat_add_zero(Nat.mul(1n+qq, 10n))
-    case False{}:
-      Ar.nat_add_succ(Nat.mul(qq, 10n), mm)
-
-# one more than a pair is worth one more
-def n1.dq.nv(pr: Nat & Nat) -> {n1.pv(n1.dq.n(pr)) == 1n+n1.pv(pr) : Nat}:
+# ten more than a pair is worth ten more
+def n1.dq.nv(pr: Nat & Nat) -> {n1.pv(n1.dq.n(pr)) == 10n+n1.pv(pr) : Nat}:
   match pr:
-    case (+qq, +mm):
-      n1.dq.tv(Nat.is_eq(mm, 9n), qq, mm, {==})
+    case (_q, _m):
+      {==}
 
 # a Nat is its quotient by ten times ten and its remainder
 def n1.qr(xx: Nat) -> {n1.pv(n1.dq(xx)) == xx : Nat}:
   match xx:
     case 0n:
       {==}
-    case 1n+(+pp):
-      Equal.trans(Nat, n1.pv(n1.dq.n(n1.dq(pp))), 1n+n1.pv(n1.dq(pp)), 1n+pp, n1.dq.nv(n1.dq(pp)), Equal.cong(Nat,
-        Nat, nn => 1n+nn, n1.pv(n1.dq(pp)), pp, n1.qr(pp)))
+    case 1n:
+      {==}
+    case 2n:
+      {==}
+    case 3n:
+      {==}
+    case 4n:
+      {==}
+    case 5n:
+      {==}
+    case 6n:
+      {==}
+    case 7n:
+      {==}
+    case 8n:
+      {==}
+    case 9n:
+      {==}
+    case 10n+(+pp):
+      Equal.trans(Nat, n1.pv(n1.dq.n(n1.dq(pp))), 10n+n1.pv(n1.dq(pp)), 10n+pp, n1.dq.nv(n1.dq(pp)),
+        Equal.cong(Nat, Nat, nn => 10n+nn, n1.pv(n1.dq(pp)), pp, n1.qr(pp)))
 
 # small Nats as the digits of a numeral, least-significant first
 def n1.nv(ds: List<&2, Nat>) -> Nat:
@@ -4559,8 +4565,7 @@ def n1.gsig.go(
   +rr: Nat,
   +eb: {Bool.or(D1.abnf.underscore(hh), D1.abnf.cp(hh, 48)) == bb : Bool},
   +ih: {D1.g.num.nat(tt, rr, 0n) == D1.g.num.nat(D1.prose.sig(tt), rr, 0n) : Nat}
-) -> {D1.g.num.nat(hh <> tt, rr, 0n) == D1.g.num.nat(D1.prose.sig.pick(bb, hh, tt, D1.prose.sig(tt)), rr, 0n)
-  : Nat}:
+) -> {D1.g.num.nat(hh <> tt, rr, 0n) == D1.g.num.nat(D1.prose.sig.pick(bb, hh, tt, D1.prose.sig(tt)), rr, 0n) : Nat}:
   match bb:
     case True{}:
       %Equal.sym(Nat, D1.g.num.nat.step(D1.abnf.underscore(hh), hh, rr, 0n), 0n, n1.st0(D1.abnf.underscore(hh),
@@ -5171,125 +5176,105 @@ def n1.dw.fin(
 def n1.dw.scan(
   +sg: T.Sign,
   +hh: Char,
-  +t1: Char,
   +ts: List<&2, Char>,
   +st0: T.Num,
   +e0: {T.num.step(st0, hh) == M4.ndig(sg, M4.vals([hh])) : T.Num},
   +hx: {Char.is_digit(hh) == True{} : Bool},
   +hz: {Char.is_eq(hh, '0') == False{} : Bool},
-  +hr: {D1.abnf.dec_rep(t1 <> ts) == True{} : Bool},
+  +hr: {D1.abnf.dec_rep(ts) == True{} : Bool},
   +cs: List<&2, Char>
-) -> {T.num.fin(T.num.go(t1 <> ts, T.num.step(st0, hh)), cs) == n1.dw.G(sg, SCon{hh, D1.abnf.no_us(t1 <> ts)})
-  : T.Got}:
-  Equal.trans(T.Got, T.num.fin(T.num.go(t1 <> ts, T.num.step(st0, hh)), cs),
-    T.num.fin(M4.ndig(sg, M4.vals(M6.rev.onto(D1.abnf.no_us(t1 <> ts), [hh]))), cs),
-    n1.dw.G(sg, SCon{hh, D1.abnf.no_us(t1 <> ts)}),
-    Equal.cong(T.Num, T.Got, nn => T.num.fin(nn, cs), T.num.go(t1 <> ts, T.num.step(st0, hh)),
-      M4.ndig(sg, M4.vals(M6.rev.onto(D1.abnf.no_us(t1 <> ts), [hh]))),
-      Equal.trans(T.Num, T.num.go(t1 <> ts, T.num.step(st0, hh)), T.num.go(t1 <> ts, M4.ndig(sg, M4.vals([hh]))),
-        M4.ndig(sg, M4.vals(M6.rev.onto(D1.abnf.no_us(t1 <> ts), [hh]))),
-        Equal.cong(T.Num, T.Num, nn => T.num.go(t1 <> ts, nn), T.num.step(st0, hh), M4.ndig(sg, M4.vals([hh])), e0),
-        gs.scan(t1 <> ts, [hh], sg, hr, M3.nzl.one(hh, hx, hz)))),
-    n1.dw.fin(sg, hh, D1.abnf.no_us(t1 <> ts), hx, hz, gs.digits(t1 <> ts, hr), cs))
+) -> {T.num.fin(T.num.go(ts, T.num.step(st0, hh)), cs) == n1.dw.G(sg, SCon{hh, D1.abnf.no_us(ts)}) : T.Got}:
+  Equal.trans(T.Got, T.num.fin(T.num.go(ts, T.num.step(st0, hh)), cs),
+    T.num.fin(M4.ndig(sg, M4.vals(M6.rev.onto(D1.abnf.no_us(ts), [hh]))), cs),
+    n1.dw.G(sg, SCon{hh, D1.abnf.no_us(ts)}),
+    Equal.cong(T.Num, T.Got, nn => T.num.fin(nn, cs), T.num.go(ts, T.num.step(st0, hh)),
+      M4.ndig(sg, M4.vals(M6.rev.onto(D1.abnf.no_us(ts), [hh]))),
+      Equal.trans(T.Num, T.num.go(ts, T.num.step(st0, hh)), T.num.go(ts, M4.ndig(sg, M4.vals([hh]))),
+        M4.ndig(sg, M4.vals(M6.rev.onto(D1.abnf.no_us(ts), [hh]))),
+        Equal.cong(T.Num, T.Num, nn => T.num.go(ts, nn), T.num.step(st0, hh), M4.ndig(sg, M4.vals([hh])), e0),
+        gs.scan(ts, [hh], sg, hr, M3.nzl.one(hh, hx, hz)))),
+    n1.dw.fin(sg, hh, D1.abnf.no_us(ts), hx, hz, gs.digits(ts, hr), cs))
 
-# an unsigned-dec-int of more than one character
+# a first digit that is not 0 and the repetition
 def n1.dw.mu(
   +hh: Char,
-  +t1: Char,
   +ts: List<&2, Char>,
-  +hd: {D1.abnf.digit1_9(hh) == True{} : Bool},
-  +hr: {D1.abnf.dec_rep(t1 <> ts) == True{} : Bool}
-) -> {T.word.val(hh <> t1 <> ts) == n1.dw.G(T.Plus{}, D1.abnf.no_us(hh <> t1 <> ts)) : T.Got}:
-  +hx = {M4.gs.d19(hh, hd) : {Char.is_digit(hh) == True{} : Bool}}
-  +hz = {gs.d19z(hh, hd) : {Char.is_eq(hh, '0') == False{} : Bool}}
-  %gs.nu(hh, t1 <> ts, M4.gs.nous(hh, hx)) : {T.word.val(hh <> t1 <> ts) == n1.dw.G(T.Plus{}, _) : T.Got}
-  Equal.trans(T.Got, T.word.val.pick(T.word.special(hh), hh <> t1 <> ts), T.word.val.pick(False{}, hh <> t1 <> ts),
-    n1.dw.G(T.Plus{}, SCon{hh, D1.abnf.no_us(t1 <> ts)}),
-    Equal.cong(Bool, T.Got, bb => T.word.val.pick(bb, hh <> t1 <> ts), T.word.special(hh), False{},
+  +hx: {Char.is_digit(hh) == True{} : Bool},
+  +hz: {Char.is_eq(hh, '0') == False{} : Bool},
+  +hr: {D1.abnf.dec_rep(ts) == True{} : Bool}
+) -> {T.word.val(hh <> ts) == n1.dw.G(T.Plus{}, D1.abnf.no_us(hh <> ts)) : T.Got}:
+  %gs.nu(hh, ts, M4.gs.nous(hh, hx)) : {T.word.val(hh <> ts) == n1.dw.G(T.Plus{}, _) : T.Got}
+  Equal.trans(T.Got, T.word.val.pick(T.word.special(hh), hh <> ts), T.word.val.pick(False{}, hh <> ts),
+    n1.dw.G(T.Plus{}, SCon{hh, D1.abnf.no_us(ts)}),
+    Equal.cong(Bool, T.Got, bb => T.word.val.pick(bb, hh <> ts), T.word.special(hh), False{},
       M3.dg.nospec(hh, hx)),
-    Equal.trans(T.Got, T.word.route(T.GotBad{""}, T.word.or(T.word.colon(hh <> t1 <> ts),
-      T.word.dash(hh <> t1 <> ts, True{})), hh <> t1 <> ts), T.word.num(hh <> t1 <> ts),
-      n1.dw.G(T.Plus{}, SCon{hh, D1.abnf.no_us(t1 <> ts)}),
-      M3.route.num(hh <> t1 <> ts, gs.hc(hh, t1 <> ts, hx, hr), gs.dash(t1 <> ts, hr)),
-      n1.dw.scan(T.Plus{}, hh, t1, ts, T.num.start(), M4.nw.lead(T.Plus{}, hh, hx, hz), hx, hz, hr, hh <> t1 <> ts)))
+    Equal.trans(T.Got, T.word.route(T.GotBad{""}, T.word.or(T.word.colon(hh <> ts),
+      T.word.dash(hh <> ts, True{})), hh <> ts), T.word.num(hh <> ts),
+      n1.dw.G(T.Plus{}, SCon{hh, D1.abnf.no_us(ts)}),
+      M3.route.num(hh <> ts, gs.hc(hh, ts, hx, hr), gs.dash(ts, hr)),
+      n1.dw.scan(T.Plus{}, hh, ts, T.num.start(), M4.nw.lead(T.Plus{}, hh, hx, hz), hx, hz, hr, hh <> ts)))
 
 # and after a minus
 def n1.dw.mm(
   +hh: Char,
-  +t1: Char,
   +ts: List<&2, Char>,
-  +hd: {D1.abnf.digit1_9(hh) == True{} : Bool},
-  +hr: {D1.abnf.dec_rep(t1 <> ts) == True{} : Bool}
-) -> {T.word.val('-' <> hh <> t1 <> ts) == n1.dw.G(T.Minus{}, D1.abnf.no_us(hh <> t1 <> ts)) : T.Got}:
-  +hx = {M4.gs.d19(hh, hd) : {Char.is_digit(hh) == True{} : Bool}}
-  +hz = {gs.d19z(hh, hd) : {Char.is_eq(hh, '0') == False{} : Bool}}
-  %gs.nu(hh, t1 <> ts, M4.gs.nous(hh, hx)) : {T.word.val('-' <> hh <> t1 <> ts) == n1.dw.G(T.Minus{}, _) : T.Got}
-  Equal.trans(T.Got, T.word.route(T.word.spec(String.from_list('-' <> hh <> t1 <> ts)),
-    T.word.or(T.word.colon('-' <> hh <> t1 <> ts), T.word.dash('-' <> hh <> t1 <> ts, True{})), '-' <> hh <> t1 <> ts),
-    T.word.route(T.GotBad{""}, T.word.or(T.word.colon('-' <> hh <> t1 <> ts), T.word.dash('-' <> hh <> t1 <> ts,
-      True{})), '-' <> hh <> t1 <> ts),
-    n1.dw.G(T.Minus{}, SCon{hh, D1.abnf.no_us(t1 <> ts)}),
-    Equal.cong(T.Got, T.Got, gg => T.word.route(gg, T.word.or(T.word.colon('-' <> hh <> t1 <> ts),
-      T.word.dash('-' <> hh <> t1 <> ts, True{})), '-' <> hh <> t1 <> ts),
-      T.word.spec(String.from_list('-' <> hh <> t1 <> ts)), T.GotBad{""},
-      M3.spec.m(hh, t1 <> ts, M3.dg.noi(hh, hx), M3.dg.non(hh, hx))),
-    Equal.trans(T.Got, T.word.route(T.GotBad{""}, T.word.or(T.word.colon('-' <> hh <> t1 <> ts),
-      T.word.dash('-' <> hh <> t1 <> ts, True{})), '-' <> hh <> t1 <> ts), T.word.num('-' <> hh <> t1 <> ts),
-      n1.dw.G(T.Minus{}, SCon{hh, D1.abnf.no_us(t1 <> ts)}),
-      M3.route.num('-' <> hh <> t1 <> ts, gs.hc(hh, t1 <> ts, hx, hr), gs.hd1(hh, t1 <> ts, hx, hr)),
-      n1.dw.scan(T.Minus{}, hh, t1, ts, T.Num{T.NSign{}, T.Minus{}, 10, [], False{}, False{}, ""},
-        M4.nw.sign(T.Minus{}, hh, hx, hz), hx, hz, hr, '-' <> hh <> t1 <> ts)))
+  +hx: {Char.is_digit(hh) == True{} : Bool},
+  +hz: {Char.is_eq(hh, '0') == False{} : Bool},
+  +hr: {D1.abnf.dec_rep(ts) == True{} : Bool}
+) -> {T.word.val('-' <> hh <> ts) == n1.dw.G(T.Minus{}, D1.abnf.no_us(hh <> ts)) : T.Got}:
+  %gs.nu(hh, ts, M4.gs.nous(hh, hx)) : {T.word.val('-' <> hh <> ts) == n1.dw.G(T.Minus{}, _) : T.Got}
+  Equal.trans(T.Got, T.word.route(T.word.spec(String.from_list('-' <> hh <> ts)),
+    T.word.or(T.word.colon('-' <> hh <> ts), T.word.dash('-' <> hh <> ts, True{})), '-' <> hh <> ts),
+    T.word.route(T.GotBad{""}, T.word.or(T.word.colon('-' <> hh <> ts), T.word.dash('-' <> hh <> ts,
+      True{})), '-' <> hh <> ts),
+    n1.dw.G(T.Minus{}, SCon{hh, D1.abnf.no_us(ts)}),
+    Equal.cong(T.Got, T.Got, gg => T.word.route(gg, T.word.or(T.word.colon('-' <> hh <> ts),
+      T.word.dash('-' <> hh <> ts, True{})), '-' <> hh <> ts),
+      T.word.spec(String.from_list('-' <> hh <> ts)), T.GotBad{""},
+      M3.spec.m(hh, ts, M3.dg.noi(hh, hx), M3.dg.non(hh, hx))),
+    Equal.trans(T.Got, T.word.route(T.GotBad{""}, T.word.or(T.word.colon('-' <> hh <> ts),
+      T.word.dash('-' <> hh <> ts, True{})), '-' <> hh <> ts), T.word.num('-' <> hh <> ts),
+      n1.dw.G(T.Minus{}, SCon{hh, D1.abnf.no_us(ts)}),
+      M3.route.num('-' <> hh <> ts, gs.hc(hh, ts, hx, hr), gs.hd1(hh, ts, hx, hr)),
+      n1.dw.scan(T.Minus{}, hh, ts, T.Num{T.NSign{}, T.Minus{}, 10, [], False{}, False{}, ""},
+        M4.nw.sign(T.Minus{}, hh, hx, hz), hx, hz, hr, '-' <> hh <> ts)))
 
 # and after a plus
 def n1.dw.mp(
   +hh: Char,
-  +t1: Char,
   +ts: List<&2, Char>,
-  +hd: {D1.abnf.digit1_9(hh) == True{} : Bool},
-  +hr: {D1.abnf.dec_rep(t1 <> ts) == True{} : Bool}
-) -> {T.word.val('+' <> hh <> t1 <> ts) == n1.dw.G(T.Plus{}, D1.abnf.no_us(hh <> t1 <> ts)) : T.Got}:
-  +hx = {M4.gs.d19(hh, hd) : {Char.is_digit(hh) == True{} : Bool}}
-  +hz = {gs.d19z(hh, hd) : {Char.is_eq(hh, '0') == False{} : Bool}}
-  %gs.nu(hh, t1 <> ts, M4.gs.nous(hh, hx)) : {T.word.val('+' <> hh <> t1 <> ts) == n1.dw.G(T.Plus{}, _) : T.Got}
-  Equal.trans(T.Got, T.word.route(T.word.spec(String.from_list('+' <> hh <> t1 <> ts)),
-    T.word.or(T.word.colon('+' <> hh <> t1 <> ts), T.word.dash('+' <> hh <> t1 <> ts, True{})), '+' <> hh <> t1 <> ts),
-    T.word.route(T.GotBad{""}, T.word.or(T.word.colon('+' <> hh <> t1 <> ts), T.word.dash('+' <> hh <> t1 <> ts,
-      True{})), '+' <> hh <> t1 <> ts),
-    n1.dw.G(T.Plus{}, SCon{hh, D1.abnf.no_us(t1 <> ts)}),
-    Equal.cong(T.Got, T.Got, gg => T.word.route(gg, T.word.or(T.word.colon('+' <> hh <> t1 <> ts),
-      T.word.dash('+' <> hh <> t1 <> ts, True{})), '+' <> hh <> t1 <> ts),
-      T.word.spec(String.from_list('+' <> hh <> t1 <> ts)), T.GotBad{""},
-      gs.spec.p(hh, t1 <> ts, M3.dg.noi(hh, hx), M3.dg.non(hh, hx))),
-    Equal.trans(T.Got, T.word.route(T.GotBad{""}, T.word.or(T.word.colon('+' <> hh <> t1 <> ts),
-      T.word.dash('+' <> hh <> t1 <> ts, True{})), '+' <> hh <> t1 <> ts), T.word.num('+' <> hh <> t1 <> ts),
-      n1.dw.G(T.Plus{}, SCon{hh, D1.abnf.no_us(t1 <> ts)}),
-      M3.route.num('+' <> hh <> t1 <> ts, gs.hc(hh, t1 <> ts, hx, hr), gs.hd1(hh, t1 <> ts, hx, hr)),
-      n1.dw.scan(T.Plus{}, hh, t1, ts, T.Num{T.NSign{}, T.Plus{}, 10, [], False{}, False{}, ""},
-        M4.nw.sign(T.Plus{}, hh, hx, hz), hx, hz, hr, '+' <> hh <> t1 <> ts)))
+  +hx: {Char.is_digit(hh) == True{} : Bool},
+  +hz: {Char.is_eq(hh, '0') == False{} : Bool},
+  +hr: {D1.abnf.dec_rep(ts) == True{} : Bool}
+) -> {T.word.val('+' <> hh <> ts) == n1.dw.G(T.Plus{}, D1.abnf.no_us(hh <> ts)) : T.Got}:
+  %gs.nu(hh, ts, M4.gs.nous(hh, hx)) : {T.word.val('+' <> hh <> ts) == n1.dw.G(T.Plus{}, _) : T.Got}
+  Equal.trans(T.Got, T.word.route(T.word.spec(String.from_list('+' <> hh <> ts)),
+    T.word.or(T.word.colon('+' <> hh <> ts), T.word.dash('+' <> hh <> ts, True{})), '+' <> hh <> ts),
+    T.word.route(T.GotBad{""}, T.word.or(T.word.colon('+' <> hh <> ts), T.word.dash('+' <> hh <> ts,
+      True{})), '+' <> hh <> ts),
+    n1.dw.G(T.Plus{}, SCon{hh, D1.abnf.no_us(ts)}),
+    Equal.cong(T.Got, T.Got, gg => T.word.route(gg, T.word.or(T.word.colon('+' <> hh <> ts),
+      T.word.dash('+' <> hh <> ts, True{})), '+' <> hh <> ts),
+      T.word.spec(String.from_list('+' <> hh <> ts)), T.GotBad{""},
+      gs.spec.p(hh, ts, M3.dg.noi(hh, hx), M3.dg.non(hh, hx))),
+    Equal.trans(T.Got, T.word.route(T.GotBad{""}, T.word.or(T.word.colon('+' <> hh <> ts),
+      T.word.dash('+' <> hh <> ts, True{})), '+' <> hh <> ts), T.word.num('+' <> hh <> ts),
+      n1.dw.G(T.Plus{}, SCon{hh, D1.abnf.no_us(ts)}),
+      M3.route.num('+' <> hh <> ts, gs.hc(hh, ts, hx, hr), gs.hd1(hh, ts, hx, hr)),
+      n1.dw.scan(T.Plus{}, hh, ts, T.Num{T.NSign{}, T.Plus{}, 10, [], False{}, False{}, ""},
+        M4.nw.sign(T.Plus{}, hh, hx, hz), hx, hz, hr, '+' <> hh <> ts)))
 
-# a lone DIGIT, with no sign, a minus or a plus, is in range
-def n1.dw.ou(
+# a digit is 0 or it is not
+def n1.dw.case(
+  -PP: Char -> Type,
   hh: Char,
-  hx: {Char.is_digit(hh) == True{} : Bool}
-) -> {T.word.val([hh]) == n1.dw.G(T.Plus{}, D1.abnf.no_us([hh])) : T.Got}:
-  M6.dg.elim(zz => {T.word.val([zz]) == n1.dw.G(T.Plus{}, D1.abnf.no_us([zz])) : T.Got}, hh, hx,
-    {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==})
-
-# after a minus
-def n1.dw.om(
-  hh: Char,
-  hx: {Char.is_digit(hh) == True{} : Bool}
-) -> {T.word.val(['-', hh]) == n1.dw.G(T.Minus{}, D1.abnf.no_us([hh])) : T.Got}:
-  M6.dg.elim(zz => {T.word.val(['-', zz]) == n1.dw.G(T.Minus{}, D1.abnf.no_us([zz])) : T.Got}, hh, hx,
-    {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==})
-
-# after a plus
-def n1.dw.op(
-  hh: Char,
-  hx: {Char.is_digit(hh) == True{} : Bool}
-) -> {T.word.val(['+', hh]) == n1.dw.G(T.Plus{}, D1.abnf.no_us([hh])) : T.Got}:
-  M6.dg.elim(zz => {T.word.val(['+', zz]) == n1.dw.G(T.Plus{}, D1.abnf.no_us([zz])) : T.Got}, hh, hx,
-    {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==})
+  hx: {Char.is_digit(hh) == True{} : Bool},
+  p0: PP('0'),
+  pn: @hz: {Char.is_eq(hh, '0') == False{} : Bool} -> PP(hh)
+) -> PP(hh):
+  M6.dg.elim(zz => (@hz: {Char.is_eq(zz, '0') == False{} : Bool} -> PP(zz)) -> PP(zz), hh, hx,
+    _k => p0, kk => kk({==}), kk => kk({==}), kk => kk({==}), kk => kk({==}), kk => kk({==}), kk => kk({==}),
+    kk => kk({==}), kk => kk({==}), kk => kk({==}))(pn)
 
 # an unsigned-dec-int with no sign
 def n1.dw.uns(
@@ -5299,9 +5284,12 @@ def n1.dw.uns(
 ) -> {T.word.val(hh <> tt) == n1.dw.G(T.Plus{}, D1.abnf.no_us(hh <> tt)) : T.Got}:
   match tt:
     case []:
-      n1.dw.ou(hh, gs.body.one(hh, D1.abnf.DIGIT(hh), {==}, hu))
+      n1.dw.case(zz => {T.word.val([zz]) == n1.dw.G(T.Plus{}, D1.abnf.no_us([zz])) : T.Got}, hh,
+        gs.body.one(hh, D1.abnf.DIGIT(hh), {==}, hu), {==},
+        hz => n1.dw.mu(hh, [], gs.body.one(hh, D1.abnf.DIGIT(hh), {==}, hu), hz, {==}))
     case +t1 <> +ts:
-      n1.dw.mu(hh, t1, ts, gs.body.l(hh, t1, ts, hu), gs.body.r(hh, t1, ts, hu))
+      +hd = {gs.body.l(hh, t1, ts, hu) : {D1.abnf.digit1_9(hh) == True{} : Bool}}
+      n1.dw.mu(hh, t1 <> ts, M4.gs.d19(hh, hd), gs.d19z(hh, hd), gs.body.r(hh, t1, ts, hu))
 
 # after a minus
 def n1.dw.neg.go(
@@ -5311,9 +5299,12 @@ def n1.dw.neg.go(
 ) -> {T.word.val('-' <> hh <> tt) == n1.dw.G(T.Minus{}, D1.abnf.no_us(hh <> tt)) : T.Got}:
   match tt:
     case []:
-      n1.dw.om(hh, gs.body.one(hh, D1.abnf.DIGIT(hh), {==}, hu))
+      n1.dw.case(zz => {T.word.val(['-', zz]) == n1.dw.G(T.Minus{}, D1.abnf.no_us([zz])) : T.Got}, hh,
+        gs.body.one(hh, D1.abnf.DIGIT(hh), {==}, hu), {==},
+        hz => n1.dw.mm(hh, [], gs.body.one(hh, D1.abnf.DIGIT(hh), {==}, hu), hz, {==}))
     case +t1 <> +ts:
-      n1.dw.mm(hh, t1, ts, gs.body.l(hh, t1, ts, hu), gs.body.r(hh, t1, ts, hu))
+      +hd = {gs.body.l(hh, t1, ts, hu) : {D1.abnf.digit1_9(hh) == True{} : Bool}}
+      n1.dw.mm(hh, t1 <> ts, M4.gs.d19(hh, hd), gs.d19z(hh, hd), gs.body.r(hh, t1, ts, hu))
 
 # a minus and an unsigned-dec-int
 def n1.dw.neg(
@@ -5334,9 +5325,12 @@ def n1.dw.pos.go(
 ) -> {T.word.val('+' <> hh <> tt) == n1.dw.G(T.Plus{}, D1.abnf.no_us(hh <> tt)) : T.Got}:
   match tt:
     case []:
-      n1.dw.op(hh, gs.body.one(hh, D1.abnf.DIGIT(hh), {==}, hu))
+      n1.dw.case(zz => {T.word.val(['+', zz]) == n1.dw.G(T.Plus{}, D1.abnf.no_us([zz])) : T.Got}, hh,
+        gs.body.one(hh, D1.abnf.DIGIT(hh), {==}, hu), {==},
+        hz => n1.dw.mp(hh, [], gs.body.one(hh, D1.abnf.DIGIT(hh), {==}, hu), hz, {==}))
     case +t1 <> +ts:
-      n1.dw.mp(hh, t1, ts, gs.body.l(hh, t1, ts, hu), gs.body.r(hh, t1, ts, hu))
+      +hd = {gs.body.l(hh, t1, ts, hu) : {D1.abnf.digit1_9(hh) == True{} : Bool}}
+      n1.dw.mp(hh, t1 <> ts, M4.gs.d19(hh, hd), gs.d19z(hh, hd), gs.body.r(hh, t1, ts, hu))
 
 # a plus and an unsigned-dec-int
 def n1.dw.pos(
@@ -5413,8 +5407,7 @@ def n1.gi(vv: T.Val, +sg: T.Sign, +bd: List<&2, Char>, +rr: Nat) -> Bool:
 def n1.gv(
   vv: T.Val,
   +cs: List<&2, Char>
-) -> {D1.g.val(D3.GvInteger{cs}, vv) == n1.gi(vv, D1.abnf.dec_sign(cs), D1.g.int.body(cs),
-  D1.g.int.radix(cs)) : Bool}:
+) -> {D1.g.val(D3.GvInteger{cs}, vv) == n1.gi(vv, D1.abnf.dec_sign(cs), D1.g.int.body(cs), D1.g.int.radix(cs)) : Bool}:
   match vv:
     case T.VInt{_s, _d}:
       {==}

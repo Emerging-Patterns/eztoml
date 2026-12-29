@@ -14,6 +14,7 @@ import ./PrefixAndTake.bend as M3
 import ./ReadOutEquality.bend as M4
 import ./RenderedHeaderLines.bend as M5
 import ./ReorderedTableNames.bend as M6
+import ./RowShapes.bend as M13
 import ./ShortTextBounds.bend as M7
 import ./SignedNumberRefusal.bend as M8
 import ./StringAndPathLimits.bend as M9
@@ -47,6 +48,35 @@ def se.kg(
 def se.key(+kk: String, +ww: String) -> M9.se(String.append(T.key(kk), ww)):
   se.kg(T.bare(kk), kk, {==}, ww)
 
+# a pair of a value starts with its key
+def se.val(
+  +kk: String,
+  +vv: T.Val,
+  +t: List<&2, T.Val>,
+  +zz: String,
+  hw1: {D1.cv.wf(vv) == True{} : Bool}
+) -> M9.se(String.append(T.render.pass(T.VPair{kk, vv} <> t, "\n", True{}, False{}), zz)):
+  +nt = {SCon{'\n', T.render.pass(t, "\n", True{}, False{})} : String}
+  +ps = {T.render.pass(T.VPair{kk, vv} <> t, "\n", True{}, False{}) : String}
+  +kv = {String.append(T.key(kk), SCon{' ', SCon{'=', SCon{' ', D1.cv.tx(vv, nt)}}}) : String}
+  +kz = {SCon{' ', SCon{'=', SCon{' ', D1.cv.tx(vv, String.append(nt, zz))}}} : String}
+  se.cast(String.append(T.key(kk), kz), String.append(ps, zz),
+    Equal.sym(String, String.append(ps, zz), String.append(T.key(kk), kz),
+      Equal.trans(String, String.append(ps, zz), String.append(kv, zz), String.append(T.key(kk), kz),
+        Equal.cong(String, String, ss => String.append(ss, zz), ps, kv, L1.pass_value(kk, vv, hw1, t, "\n", True{})),
+        M12.kp.txt(kk, vv, nt, zz))),
+    se.key(kk, kz))
+
+# rows that are not well-formed: nothing is claimed of them
+def se.P.no(
+  +xs: List<&2, T.Val>,
+  +hp: String,
+  +zz: String,
+  hw: {T.wf.go(xs, T.WfRows{hp}) == True{} : Bool},
+  h0: {T.wf.go(xs, T.WfRows{hp}) == False{} : Bool}
+) -> M9.se(String.append(T.render.pass(xs, "\n", True{}, False{}), zz)):
+  M13.tf.no(&1, M9.se(String.append(T.render.pass(xs, "\n", True{}, False{}), zz)), T.wf.go(xs, T.WfRows{hp}), hw, h0)
+
 # the key pass's text, then any text read so
 def se.P(
   xs: List<&2, T.Val>,
@@ -58,6 +88,22 @@ def se.P(
   match xs:
     case []:
       hz
+    case T.VPair{+kk, T.VStr{+a1}} <> +t:
+      se.val(kk, T.VStr{a1}, t, zz, M13.rv.wf(kk, T.VStr{a1}, t, hp, {==}, hw))
+    case T.VPair{+kk, T.VSpan{+a1, +a2}} <> +t:
+      se.val(kk, T.VSpan{a1, a2}, t, zz, M13.rv.wf(kk, T.VSpan{a1, a2}, t, hp, {==}, hw))
+    case T.VPair{+kk, T.VInt{+a1, +a2}} <> +t:
+      se.val(kk, T.VInt{a1, a2}, t, zz, M13.rv.wf(kk, T.VInt{a1, a2}, t, hp, {==}, hw))
+    case T.VPair{+kk, T.VFlo{+a1, +a2}} <> +t:
+      se.val(kk, T.VFlo{a1, a2}, t, zz, M13.rv.wf(kk, T.VFlo{a1, a2}, t, hp, {==}, hw))
+    case T.VPair{+kk, T.VBool{+a1}} <> +t:
+      se.val(kk, T.VBool{a1}, t, zz, M13.rv.wf(kk, T.VBool{a1}, t, hp, {==}, hw))
+    case T.VPair{+kk, T.VWhen{+a1}} <> +t:
+      se.val(kk, T.VWhen{a1}, t, zz, M13.rv.wf(kk, T.VWhen{a1}, t, hp, {==}, hw))
+    case T.VPair{+kk, T.VArr{+a1}} <> +t:
+      se.val(kk, T.VArr{a1}, t, zz, M13.rv.wf(kk, T.VArr{a1}, t, hp, {==}, hw))
+    case T.VPair{+kk, T.VInl{+a1}} <> +t:
+      se.val(kk, T.VInl{a1}, t, zz, M13.rv.wf(kk, T.VInl{a1}, t, hp, {==}, hw))
     case T.VPair{+kk, T.VHead{+p, +r}} <> +t:
       se.P(t, hp, zz, M7.wt.more(T.wf.go(r, T.WfRows{p}), _v => T.wf.go(t, T.WfRows{hp}),
           M7.wt.more(Bool.and(T.wf.key(kk, t),
@@ -69,216 +115,42 @@ def se.P(
         List.is_empty(&2, T.Val, es)), Bool.and(T.wf.key(kk, t), T.str.eq(p, T.tree.pre(hp, kk)))),
           _u => T.wf.then(T.wf.go(es,
         T.WfElems{p}), _v => T.wf.go(t, T.WfRows{hp})), hw)), hz)
-    case T.VPair{+kk, T.VStr{+a1}} <> +t:
-      se.cast(String.append(T.key(kk), SCon{' ', SCon{'=', SCon{' ', D1.cv.tx(T.VStr{a1}, String.append(SCon{'\n',
-        T.render.pass(t, "\n", True{}, False{})}, zz))}}}),
-        String.append(T.render.pass(T.VPair{kk, T.VStr{a1}} <> t, "\n", True{}, False{}), zz),
-        Equal.sym(String, String.append(T.render.pass(T.VPair{kk, T.VStr{a1}} <> t, "\n", True{}, False{}), zz),
-          String.append(T.key(kk), SCon{' ', SCon{'=', SCon{' ',
-          D1.cv.tx(T.VStr{a1}, String.append(SCon{'\n', T.render.pass(t, "\n", True{}, False{})}, zz))}}}),
-          Equal.trans(String, String.append(T.render.pass(T.VPair{kk, T.VStr{a1}} <> t, "\n", True{}, False{}), zz),
-            String.append(String.append(T.key(kk), SCon{' ', SCon{'=', SCon{' ', D1.cv.tx(T.VStr{a1}, SCon{'\n',
-              T.render.pass(t, "\n", True{}, False{})})}}}), zz),
-            String.append(T.key(kk), SCon{' ', SCon{'=', SCon{' ', D1.cv.tx(T.VStr{a1}, String.append(SCon{'\n',
-              T.render.pass(t, "\n", True{}, False{})}, zz))}}}),
-            Equal.cong(String, String, ss => String.append(ss, zz), T.render.pass(T.VPair{kk, T.VStr{a1}} <> t, "\n",
-              True{}, False{}),
-              String.append(T.key(kk), SCon{' ', SCon{'=', SCon{' ', D1.cv.tx(T.VStr{a1}, SCon{'\n', T.render.pass(t,
-                "\n", True{}, False{})})}}}),
-              L1.pass_value(kk, T.VStr{a1}, Eq.and.left(T.wf.atom(T.VStr{a1}), T.wf.key(kk, t),
-                M7.wt.ok(Bool.and(T.wf.atom(T.VStr{a1}), T.wf.key(kk, t)), _u => T.wf.go(t, T.WfRows{hp}), hw)), t,
-                    "\n",
-                True{})),
-            M12.kp.txt(kk, T.VStr{a1}, SCon{'\n', T.render.pass(t, "\n", True{}, False{})}, zz))),
-        se.key(kk, SCon{' ', SCon{'=', SCon{' ', D1.cv.tx(T.VStr{a1}, String.append(SCon{'\n', T.render.pass(t, "\n",
-          True{}, False{})}, zz))}}}))
-    case T.VPair{+kk, T.VSpan{+a1, +a2}} <> +t:
-      se.cast(String.append(T.key(kk), SCon{' ', SCon{'=', SCon{' ', D1.cv.tx(T.VSpan{a1, a2},
-        String.append(SCon{'\n', T.render.pass(t, "\n", True{}, False{})}, zz))}}}),
-        String.append(T.render.pass(T.VPair{kk, T.VSpan{a1, a2}} <> t, "\n", True{}, False{}), zz),
-        Equal.sym(String, String.append(T.render.pass(T.VPair{kk, T.VSpan{a1, a2}} <> t, "\n", True{}, False{}), zz),
-          String.append(T.key(kk), SCon{' ', SCon{'=', SCon{' ',
-          D1.cv.tx(T.VSpan{a1, a2}, String.append(SCon{'\n', T.render.pass(t, "\n", True{}, False{})}, zz))}}}),
-          Equal.trans(String, String.append(T.render.pass(T.VPair{kk, T.VSpan{a1, a2}} <> t, "\n", True{}, False{}),
-            zz),
-            String.append(String.append(T.key(kk), SCon{' ', SCon{'=', SCon{' ', D1.cv.tx(T.VSpan{a1, a2}, SCon{'\n',
-              T.render.pass(t, "\n", True{}, False{})})}}}), zz),
-            String.append(T.key(kk), SCon{' ', SCon{'=', SCon{' ', D1.cv.tx(T.VSpan{a1, a2}, String.append(SCon{'\n',
-              T.render.pass(t, "\n", True{}, False{})}, zz))}}}),
-            Equal.cong(String, String, ss => String.append(ss, zz), T.render.pass(T.VPair{kk, T.VSpan{a1, a2}} <> t,
-              "\n", True{}, False{}),
-              String.append(T.key(kk), SCon{' ', SCon{'=', SCon{' ', D1.cv.tx(T.VSpan{a1, a2}, SCon{'\n',
-                T.render.pass(t, "\n", True{}, False{})})}}}),
-              L1.pass_value(kk, T.VSpan{a1, a2}, Eq.and.left(T.wf.atom(T.VSpan{a1, a2}), T.wf.key(kk, t),
-                M7.wt.ok(Bool.and(T.wf.atom(T.VSpan{a1, a2}), T.wf.key(kk, t)), _u => T.wf.go(t, T.WfRows{hp}), hw)), t,
-                "\n", True{})),
-            M12.kp.txt(kk, T.VSpan{a1, a2}, SCon{'\n', T.render.pass(t, "\n", True{}, False{})}, zz))),
-        se.key(kk, SCon{' ', SCon{'=', SCon{' ', D1.cv.tx(T.VSpan{a1, a2}, String.append(SCon{'\n', T.render.pass(t,
-          "\n", True{}, False{})}, zz))}}}))
-    case T.VPair{+kk, T.VInt{+a1, +a2}} <> +t:
-      se.cast(String.append(T.key(kk), SCon{' ', SCon{'=', SCon{' ', D1.cv.tx(T.VInt{a1, a2}, String.append(SCon{'\n',
-        T.render.pass(t, "\n", True{}, False{})}, zz))}}}),
-        String.append(T.render.pass(T.VPair{kk, T.VInt{a1, a2}} <> t, "\n", True{}, False{}), zz),
-        Equal.sym(String, String.append(T.render.pass(T.VPair{kk, T.VInt{a1, a2}} <> t, "\n", True{}, False{}), zz),
-          String.append(T.key(kk), SCon{' ', SCon{'=', SCon{' ',
-          D1.cv.tx(T.VInt{a1, a2}, String.append(SCon{'\n', T.render.pass(t, "\n", True{}, False{})}, zz))}}}),
-          Equal.trans(String, String.append(T.render.pass(T.VPair{kk, T.VInt{a1, a2}} <> t, "\n", True{}, False{}), zz),
-            String.append(String.append(T.key(kk), SCon{' ', SCon{'=', SCon{' ', D1.cv.tx(T.VInt{a1, a2}, SCon{'\n',
-              T.render.pass(t, "\n", True{}, False{})})}}}), zz),
-            String.append(T.key(kk), SCon{' ', SCon{'=', SCon{' ', D1.cv.tx(T.VInt{a1, a2}, String.append(SCon{'\n',
-              T.render.pass(t, "\n", True{}, False{})}, zz))}}}),
-            Equal.cong(String, String, ss => String.append(ss, zz), T.render.pass(T.VPair{kk, T.VInt{a1, a2}} <> t,
-              "\n", True{}, False{}),
-              String.append(T.key(kk), SCon{' ', SCon{'=', SCon{' ', D1.cv.tx(T.VInt{a1, a2}, SCon{'\n',
-                T.render.pass(t, "\n", True{}, False{})})}}}),
-              L1.pass_value(kk, T.VInt{a1, a2}, Eq.and.left(T.wf.atom(T.VInt{a1, a2}), T.wf.key(kk, t),
-                M7.wt.ok(Bool.and(T.wf.atom(T.VInt{a1, a2}), T.wf.key(kk, t)), _u => T.wf.go(t, T.WfRows{hp}), hw)), t,
-                "\n", True{})),
-            M12.kp.txt(kk, T.VInt{a1, a2}, SCon{'\n', T.render.pass(t, "\n", True{}, False{})}, zz))),
-        se.key(kk, SCon{' ', SCon{'=', SCon{' ', D1.cv.tx(T.VInt{a1, a2}, String.append(SCon{'\n', T.render.pass(t,
-          "\n", True{}, False{})}, zz))}}}))
-    case T.VPair{+kk, T.VFlo{+a1, +a2}} <> +t:
-      se.cast(String.append(T.key(kk), SCon{' ', SCon{'=', SCon{' ', D1.cv.tx(T.VFlo{a1, a2}, String.append(SCon{'\n',
-        T.render.pass(t, "\n", True{}, False{})}, zz))}}}),
-        String.append(T.render.pass(T.VPair{kk, T.VFlo{a1, a2}} <> t, "\n", True{}, False{}), zz),
-        Equal.sym(String, String.append(T.render.pass(T.VPair{kk, T.VFlo{a1, a2}} <> t, "\n", True{}, False{}), zz),
-          String.append(T.key(kk), SCon{' ', SCon{'=', SCon{' ',
-          D1.cv.tx(T.VFlo{a1, a2}, String.append(SCon{'\n', T.render.pass(t, "\n", True{}, False{})}, zz))}}}),
-          Equal.trans(String, String.append(T.render.pass(T.VPair{kk, T.VFlo{a1, a2}} <> t, "\n", True{}, False{}), zz),
-            String.append(String.append(T.key(kk), SCon{' ', SCon{'=', SCon{' ', D1.cv.tx(T.VFlo{a1, a2}, SCon{'\n',
-              T.render.pass(t, "\n", True{}, False{})})}}}), zz),
-            String.append(T.key(kk), SCon{' ', SCon{'=', SCon{' ', D1.cv.tx(T.VFlo{a1, a2}, String.append(SCon{'\n',
-              T.render.pass(t, "\n", True{}, False{})}, zz))}}}),
-            Equal.cong(String, String, ss => String.append(ss, zz), T.render.pass(T.VPair{kk, T.VFlo{a1, a2}} <> t,
-              "\n", True{}, False{}),
-              String.append(T.key(kk), SCon{' ', SCon{'=', SCon{' ', D1.cv.tx(T.VFlo{a1, a2}, SCon{'\n',
-                T.render.pass(t, "\n", True{}, False{})})}}}),
-              L1.pass_value(kk, T.VFlo{a1, a2}, Eq.and.left(T.wf.atom(T.VFlo{a1, a2}), T.wf.key(kk, t),
-                M7.wt.ok(Bool.and(T.wf.atom(T.VFlo{a1, a2}), T.wf.key(kk, t)), _u => T.wf.go(t, T.WfRows{hp}), hw)), t,
-                "\n", True{})),
-            M12.kp.txt(kk, T.VFlo{a1, a2}, SCon{'\n', T.render.pass(t, "\n", True{}, False{})}, zz))),
-        se.key(kk, SCon{' ', SCon{'=', SCon{' ', D1.cv.tx(T.VFlo{a1, a2}, String.append(SCon{'\n', T.render.pass(t,
-          "\n", True{}, False{})}, zz))}}}))
-    case T.VPair{+kk, T.VBool{+a1}} <> +t:
-      se.cast(String.append(T.key(kk), SCon{' ', SCon{'=', SCon{' ', D1.cv.tx(T.VBool{a1}, String.append(SCon{'\n',
-        T.render.pass(t, "\n", True{}, False{})}, zz))}}}),
-        String.append(T.render.pass(T.VPair{kk, T.VBool{a1}} <> t, "\n", True{}, False{}), zz),
-        Equal.sym(String, String.append(T.render.pass(T.VPair{kk, T.VBool{a1}} <> t, "\n", True{}, False{}), zz),
-          String.append(T.key(kk), SCon{' ', SCon{'=', SCon{' ',
-          D1.cv.tx(T.VBool{a1}, String.append(SCon{'\n', T.render.pass(t, "\n", True{}, False{})}, zz))}}}),
-          Equal.trans(String, String.append(T.render.pass(T.VPair{kk, T.VBool{a1}} <> t, "\n", True{}, False{}), zz),
-            String.append(String.append(T.key(kk), SCon{' ', SCon{'=', SCon{' ', D1.cv.tx(T.VBool{a1}, SCon{'\n',
-              T.render.pass(t, "\n", True{}, False{})})}}}), zz),
-            String.append(T.key(kk), SCon{' ', SCon{'=', SCon{' ', D1.cv.tx(T.VBool{a1}, String.append(SCon{'\n',
-              T.render.pass(t, "\n", True{}, False{})}, zz))}}}),
-            Equal.cong(String, String, ss => String.append(ss, zz), T.render.pass(T.VPair{kk, T.VBool{a1}} <> t, "\n",
-              True{}, False{}),
-              String.append(T.key(kk), SCon{' ', SCon{'=', SCon{' ', D1.cv.tx(T.VBool{a1}, SCon{'\n', T.render.pass(t,
-                "\n", True{}, False{})})}}}),
-              L1.pass_value(kk, T.VBool{a1}, Eq.and.left(T.wf.atom(T.VBool{a1}), T.wf.key(kk, t),
-                M7.wt.ok(Bool.and(T.wf.atom(T.VBool{a1}), T.wf.key(kk, t)), _u => T.wf.go(t, T.WfRows{hp}), hw)), t,
-                    "\n",
-                True{})),
-            M12.kp.txt(kk, T.VBool{a1}, SCon{'\n', T.render.pass(t, "\n", True{}, False{})}, zz))),
-        se.key(kk, SCon{' ', SCon{'=', SCon{' ', D1.cv.tx(T.VBool{a1}, String.append(SCon{'\n', T.render.pass(t, "\n",
-          True{}, False{})}, zz))}}}))
-    case T.VPair{+kk, T.VWhen{+a1}} <> +t:
-      se.cast(String.append(T.key(kk), SCon{' ', SCon{'=', SCon{' ', D1.cv.tx(T.VWhen{a1}, String.append(SCon{'\n',
-        T.render.pass(t, "\n", True{}, False{})}, zz))}}}),
-        String.append(T.render.pass(T.VPair{kk, T.VWhen{a1}} <> t, "\n", True{}, False{}), zz),
-        Equal.sym(String, String.append(T.render.pass(T.VPair{kk, T.VWhen{a1}} <> t, "\n", True{}, False{}), zz),
-          String.append(T.key(kk), SCon{' ', SCon{'=', SCon{' ',
-          D1.cv.tx(T.VWhen{a1}, String.append(SCon{'\n', T.render.pass(t, "\n", True{}, False{})}, zz))}}}),
-          Equal.trans(String, String.append(T.render.pass(T.VPair{kk, T.VWhen{a1}} <> t, "\n", True{}, False{}), zz),
-            String.append(String.append(T.key(kk), SCon{' ', SCon{'=', SCon{' ', D1.cv.tx(T.VWhen{a1}, SCon{'\n',
-              T.render.pass(t, "\n", True{}, False{})})}}}), zz),
-            String.append(T.key(kk), SCon{' ', SCon{'=', SCon{' ', D1.cv.tx(T.VWhen{a1}, String.append(SCon{'\n',
-              T.render.pass(t, "\n", True{}, False{})}, zz))}}}),
-            Equal.cong(String, String, ss => String.append(ss, zz), T.render.pass(T.VPair{kk, T.VWhen{a1}} <> t, "\n",
-              True{}, False{}),
-              String.append(T.key(kk), SCon{' ', SCon{'=', SCon{' ', D1.cv.tx(T.VWhen{a1}, SCon{'\n', T.render.pass(t,
-                "\n", True{}, False{})})}}}),
-              L1.pass_value(kk, T.VWhen{a1}, Eq.and.left(T.wf.atom(T.VWhen{a1}), T.wf.key(kk, t),
-                M7.wt.ok(Bool.and(T.wf.atom(T.VWhen{a1}), T.wf.key(kk, t)), _u => T.wf.go(t, T.WfRows{hp}), hw)), t,
-                    "\n",
-                True{})),
-            M12.kp.txt(kk, T.VWhen{a1}, SCon{'\n', T.render.pass(t, "\n", True{}, False{})}, zz))),
-        se.key(kk, SCon{' ', SCon{'=', SCon{' ', D1.cv.tx(T.VWhen{a1}, String.append(SCon{'\n', T.render.pass(t, "\n",
-          True{}, False{})}, zz))}}}))
-    case T.VPair{+kk, T.VArr{+a1}} <> +t:
-      se.cast(String.append(T.key(kk), SCon{' ', SCon{'=', SCon{' ', D1.cv.tx(T.VArr{a1}, String.append(SCon{'\n',
-        T.render.pass(t, "\n", True{}, False{})}, zz))}}}),
-        String.append(T.render.pass(T.VPair{kk, T.VArr{a1}} <> t, "\n", True{}, False{}), zz),
-        Equal.sym(String, String.append(T.render.pass(T.VPair{kk, T.VArr{a1}} <> t, "\n", True{}, False{}), zz),
-          String.append(T.key(kk), SCon{' ', SCon{'=', SCon{' ',
-          D1.cv.tx(T.VArr{a1}, String.append(SCon{'\n', T.render.pass(t, "\n", True{}, False{})}, zz))}}}),
-          Equal.trans(String, String.append(T.render.pass(T.VPair{kk, T.VArr{a1}} <> t, "\n", True{}, False{}), zz),
-            String.append(String.append(T.key(kk), SCon{' ', SCon{'=', SCon{' ', D1.cv.tx(T.VArr{a1}, SCon{'\n',
-              T.render.pass(t, "\n", True{}, False{})})}}}), zz),
-            String.append(T.key(kk), SCon{' ', SCon{'=', SCon{' ', D1.cv.tx(T.VArr{a1}, String.append(SCon{'\n',
-              T.render.pass(t, "\n", True{}, False{})}, zz))}}}),
-            Equal.cong(String, String, ss => String.append(ss, zz), T.render.pass(T.VPair{kk, T.VArr{a1}} <> t, "\n",
-              True{}, False{}),
-              String.append(T.key(kk), SCon{' ', SCon{'=', SCon{' ', D1.cv.tx(T.VArr{a1}, SCon{'\n', T.render.pass(t,
-                "\n", True{}, False{})})}}}),
-              L1.pass_value(kk, T.VArr{a1}, M7.wt.ok(T.wf.go(a1, T.WfItems{}), _v => T.wf.go(t, T.WfRows{hp}),
-                M7.wt.more(T.wf.key(kk, t), _u => T.wf.then(T.wf.go(a1, T.WfItems{}),
-          _v => T.wf.go(t, T.WfRows{hp})), hw)), t, "\n", True{})),
-            M12.kp.txt(kk, T.VArr{a1}, SCon{'\n', T.render.pass(t, "\n", True{}, False{})}, zz))),
-        se.key(kk, SCon{' ', SCon{'=', SCon{' ', D1.cv.tx(T.VArr{a1}, String.append(SCon{'\n', T.render.pass(t, "\n",
-          True{}, False{})}, zz))}}}))
-    case T.VPair{+kk, T.VInl{+a1}} <> +t:
-      se.cast(String.append(T.key(kk), SCon{' ', SCon{'=', SCon{' ', D1.cv.tx(T.VInl{a1}, String.append(SCon{'\n',
-        T.render.pass(t, "\n", True{}, False{})}, zz))}}}),
-        String.append(T.render.pass(T.VPair{kk, T.VInl{a1}} <> t, "\n", True{}, False{}), zz),
-        Equal.sym(String, String.append(T.render.pass(T.VPair{kk, T.VInl{a1}} <> t, "\n", True{}, False{}), zz),
-          String.append(T.key(kk), SCon{' ', SCon{'=', SCon{' ',
-          D1.cv.tx(T.VInl{a1}, String.append(SCon{'\n', T.render.pass(t, "\n", True{}, False{})}, zz))}}}),
-          Equal.trans(String, String.append(T.render.pass(T.VPair{kk, T.VInl{a1}} <> t, "\n", True{}, False{}), zz),
-            String.append(String.append(T.key(kk), SCon{' ', SCon{'=', SCon{' ', D1.cv.tx(T.VInl{a1}, SCon{'\n',
-              T.render.pass(t, "\n", True{}, False{})})}}}), zz),
-            String.append(T.key(kk), SCon{' ', SCon{'=', SCon{' ', D1.cv.tx(T.VInl{a1}, String.append(SCon{'\n',
-              T.render.pass(t, "\n", True{}, False{})}, zz))}}}),
-            Equal.cong(String, String, ss => String.append(ss, zz), T.render.pass(T.VPair{kk, T.VInl{a1}} <> t, "\n",
-              True{}, False{}),
-              String.append(T.key(kk), SCon{' ', SCon{'=', SCon{' ', D1.cv.tx(T.VInl{a1}, SCon{'\n', T.render.pass(t,
-                "\n", True{}, False{})})}}}),
-              L1.pass_value(kk, T.VInl{a1}, M7.wt.ok(T.wf.go(a1, T.WfInl{}), _v => T.wf.go(t, T.WfRows{hp}),
-                M7.wt.more(T.wf.key(kk, t), _u => T.wf.then(T.wf.go(a1, T.WfInl{}),
-          _v => T.wf.go(t, T.WfRows{hp})), hw)), t, "\n", True{})),
-            M12.kp.txt(kk, T.VInl{a1}, SCon{'\n', T.render.pass(t, "\n", True{}, False{})}, zz))),
-        se.key(kk, SCon{' ', SCon{'=', SCon{' ', D1.cv.tx(T.VInl{a1}, String.append(SCon{'\n', T.render.pass(t, "\n",
-          True{}, False{})}, zz))}}}))
     case T.VPair{+kk, T.VAot{+a1, +a2}} <> +t:
-      Eq.bit.absurd(&1, M9.se(String.append(T.render.pass(T.VPair{kk, T.VAot{a1, a2}} <> t, "\n", True{}, False{}),
-          zz)),
-        hw)
+      se.P.no(T.VPair{kk, T.VAot{a1, a2}} <> t, hp, zz, hw, {==})
     case T.VPair{+kk, T.VPair{+a1, +a2}} <> +t:
-      Eq.bit.absurd(&1, M9.se(String.append(T.render.pass(T.VPair{kk, T.VPair{a1, a2}} <> t, "\n", True{}, False{}),
-          zz)),
-        hw)
+      se.P.no(T.VPair{kk, T.VPair{a1, a2}} <> t, hp, zz, hw, {==})
     case T.VStr{+a1} <> +t:
-      Eq.bit.absurd(&1, M9.se(String.append(T.render.pass(T.VStr{a1} <> t, "\n", True{}, False{}), zz)), hw)
+      se.P.no(T.VStr{a1} <> t, hp, zz, hw, {==})
     case T.VSpan{+a1, +a2} <> +t:
-      Eq.bit.absurd(&1, M9.se(String.append(T.render.pass(T.VSpan{a1, a2} <> t, "\n", True{}, False{}), zz)), hw)
+      se.P.no(T.VSpan{a1, a2} <> t, hp, zz, hw, {==})
     case T.VInt{+a1, +a2} <> +t:
-      Eq.bit.absurd(&1, M9.se(String.append(T.render.pass(T.VInt{a1, a2} <> t, "\n", True{}, False{}), zz)), hw)
+      se.P.no(T.VInt{a1, a2} <> t, hp, zz, hw, {==})
     case T.VFlo{+a1, +a2} <> +t:
-      Eq.bit.absurd(&1, M9.se(String.append(T.render.pass(T.VFlo{a1, a2} <> t, "\n", True{}, False{}), zz)), hw)
+      se.P.no(T.VFlo{a1, a2} <> t, hp, zz, hw, {==})
     case T.VBool{+a1} <> +t:
-      Eq.bit.absurd(&1, M9.se(String.append(T.render.pass(T.VBool{a1} <> t, "\n", True{}, False{}), zz)), hw)
+      se.P.no(T.VBool{a1} <> t, hp, zz, hw, {==})
     case T.VWhen{+a1} <> +t:
-      Eq.bit.absurd(&1, M9.se(String.append(T.render.pass(T.VWhen{a1} <> t, "\n", True{}, False{}), zz)), hw)
+      se.P.no(T.VWhen{a1} <> t, hp, zz, hw, {==})
     case T.VArr{+a1} <> +t:
-      Eq.bit.absurd(&1, M9.se(String.append(T.render.pass(T.VArr{a1} <> t, "\n", True{}, False{}), zz)), hw)
+      se.P.no(T.VArr{a1} <> t, hp, zz, hw, {==})
     case T.VInl{+a1} <> +t:
-      Eq.bit.absurd(&1, M9.se(String.append(T.render.pass(T.VInl{a1} <> t, "\n", True{}, False{}), zz)), hw)
+      se.P.no(T.VInl{a1} <> t, hp, zz, hw, {==})
     case T.VHead{+a1, +a2} <> +t:
-      Eq.bit.absurd(&1, M9.se(String.append(T.render.pass(T.VHead{a1, a2} <> t, "\n", True{}, False{}), zz)), hw)
+      se.P.no(T.VHead{a1, a2} <> t, hp, zz, hw, {==})
     case T.VAot{+a1, +a2} <> +t:
-      Eq.bit.absurd(&1, M9.se(String.append(T.render.pass(T.VAot{a1, a2} <> t, "\n", True{}, False{}), zz)), hw)
+      se.P.no(T.VAot{a1, a2} <> t, hp, zz, hw, {==})
     case T.VAots{+a1, +a2} <> +t:
-      Eq.bit.absurd(&1, M9.se(String.append(T.render.pass(T.VAots{a1, a2} <> t, "\n", True{}, False{}), zz)), hw)
+      se.P.no(T.VAots{a1, a2} <> t, hp, zz, hw, {==})
+
+# rows that are not well-formed: nothing is claimed of them
+def se.T.no(
+  +xs: List<&2, T.Val>,
+  +hp: String,
+  +zz: String,
+  hw: {T.wf.go(xs, T.WfRows{hp}) == True{} : Bool},
+  h0: {T.wf.go(xs, T.WfRows{hp}) == False{} : Bool}
+) -> M9.se(String.append(T.render.pass(xs, "\n", True{}, True{}), zz)):
+  M13.tf.no(&1, M9.se(String.append(T.render.pass(xs, "\n", True{}, True{}), zz)), T.wf.go(xs, T.WfRows{hp}), hw, h0)
 
 # the table pass's text, then any text read so
 def se.T(
@@ -291,6 +163,22 @@ def se.T(
   match xs:
     case []:
       hz
+    case T.VPair{+kk, T.VStr{+a1}} <> +t:
+      se.T(t, hp, zz, M13.rv.more(kk, T.VStr{a1}, t, hp, {==}, hw), hz)
+    case T.VPair{+kk, T.VSpan{+a1, +a2}} <> +t:
+      se.T(t, hp, zz, M13.rv.more(kk, T.VSpan{a1, a2}, t, hp, {==}, hw), hz)
+    case T.VPair{+kk, T.VInt{+a1, +a2}} <> +t:
+      se.T(t, hp, zz, M13.rv.more(kk, T.VInt{a1, a2}, t, hp, {==}, hw), hz)
+    case T.VPair{+kk, T.VFlo{+a1, +a2}} <> +t:
+      se.T(t, hp, zz, M13.rv.more(kk, T.VFlo{a1, a2}, t, hp, {==}, hw), hz)
+    case T.VPair{+kk, T.VBool{+a1}} <> +t:
+      se.T(t, hp, zz, M13.rv.more(kk, T.VBool{a1}, t, hp, {==}, hw), hz)
+    case T.VPair{+kk, T.VWhen{+a1}} <> +t:
+      se.T(t, hp, zz, M13.rv.more(kk, T.VWhen{a1}, t, hp, {==}, hw), hz)
+    case T.VPair{+kk, T.VArr{+a1}} <> +t:
+      se.T(t, hp, zz, M13.rv.more(kk, T.VArr{a1}, t, hp, {==}, hw), hz)
+    case T.VPair{+kk, T.VInl{+a1}} <> +t:
+      se.T(t, hp, zz, M13.rv.more(kk, T.VInl{a1}, t, hp, {==}, hw), hz)
     case T.VPair{+kk, T.VHead{+p, +r}} <> +t:
       se.cast(SCon{'[', String.append(p, SCon{']', SCon{'\n', String.append(T.render.pass(r, "\n", True{}, False{}),
         String.append(T.render.pass(r, "\n", True{}, True{}), String.append(T.render.pass(t, "\n", True{}, True{}),
@@ -303,9 +191,6 @@ def se.T(
         se.br(String.append(p, SCon{']', SCon{'\n', String.append(T.render.pass(r, "\n", True{}, False{}),
           String.append(T.render.pass(r, "\n", True{}, True{}), String.append(T.render.pass(t, "\n", True{}, True{}),
           zz)))}})))
-    case T.VPair{+kk, T.VAots{+p, []}} <> +t:
-      Eq.bit.absurd(&1, M9.se(String.append(T.render.pass(T.VPair{kk, T.VAots{p, []}} <> t, "\n", True{}, True{}), zz)),
-        hw)
     case T.VPair{+kk, T.VAots{+p, T.VAot{+q, +r} <> +et}} <> +t:
       +hin = {M7.wt.more(Bool.and(Bool.not(List.is_empty(&2, T.Val, T.VAot{q, r} <> et)), Bool.and(T.wf.key(kk, t),
         T.str.eq(p, T.tree.pre(hp, kk)))), _u => T.wf.then(T.wf.go(T.VAot{q, r} <> et, T.WfElems{p}), _v => T.wf.go(t,
@@ -329,287 +214,67 @@ def se.T(
               T.WfElems{p}), _v => T.wf.go(t, T.WfRows{hp}), hin))),
             M5.tt.aot(q, r, et, String.append(T.render.pass(t, "\n", True{}, True{}), zz)))),
         se.br(SCon{'[', String.append(q, SCon{']', SCon{']', SCon{'\n', bd}}})}))
+    case T.VPair{+kk, T.VAots{+p, []}} <> +t:
+      se.T.no(T.VPair{kk, T.VAots{p, []}} <> t, hp, zz, hw, {==})
     case T.VPair{+kk, T.VAots{+p, T.VStr{+a1} <> +et}} <> +t:
-      +hin = {M7.wt.more(Bool.and(Bool.not(List.is_empty(&2, T.Val, T.VStr{a1} <> et)), Bool.and(T.wf.key(kk, t),
-        T.str.eq(p, T.tree.pre(hp, kk)))), _u => T.wf.then(T.wf.go(T.VStr{a1} <> et, T.WfElems{p}), _v => T.wf.go(t,
-        T.WfRows{hp})), hw) : {T.wf.then(T.wf.go(T.VStr{a1} <> et, T.WfElems{p}), _v => T.wf.go(t, T.WfRows{hp}))
-        == True{} : Bool}}
-      Eq.bit.absurd(&1, M9.se(String.append(T.render.pass(T.VPair{kk, T.VAots{p, T.VStr{a1} <> et}} <> t, "\n", True{},
-        True{}), zz)), M7.wt.ok(T.wf.go(T.VStr{a1} <> et, T.WfElems{p}), _v => T.wf.go(t, T.WfRows{hp}), hin))
+      se.T.no(T.VPair{kk, T.VAots{p, T.VStr{a1} <> et}} <> t, hp, zz, hw, M13.aots.no(kk, p, T.VStr{a1}, et, t, hp,
+        {==}))
     case T.VPair{+kk, T.VAots{+p, T.VSpan{+a1, +a2} <> +et}} <> +t:
-      +hin = {M7.wt.more(Bool.and(Bool.not(List.is_empty(&2, T.Val, T.VSpan{a1, a2} <> et)), Bool.and(T.wf.key(kk, t),
-        T.str.eq(p, T.tree.pre(hp, kk)))), _u => T.wf.then(T.wf.go(T.VSpan{a1, a2} <> et, T.WfElems{p}),
-          _v => T.wf.go(t,
-        T.WfRows{hp})), hw) : {T.wf.then(T.wf.go(T.VSpan{a1, a2} <> et, T.WfElems{p}), _v => T.wf.go(t, T.WfRows{hp}))
-        == True{} : Bool}}
-      Eq.bit.absurd(&1, M9.se(String.append(T.render.pass(T.VPair{kk, T.VAots{p, T.VSpan{a1, a2} <> et}} <> t, "\n",
-        True{}, True{}), zz)), M7.wt.ok(T.wf.go(T.VSpan{a1, a2} <> et, T.WfElems{p}), _v => T.wf.go(t, T.WfRows{hp}),
-            hin))
+      se.T.no(T.VPair{kk, T.VAots{p, T.VSpan{a1, a2} <> et}} <> t, hp, zz, hw, M13.aots.no(kk, p, T.VSpan{a1, a2}, et,
+        t, hp, {==}))
     case T.VPair{+kk, T.VAots{+p, T.VInt{+a1, +a2} <> +et}} <> +t:
-      +hin = {M7.wt.more(Bool.and(Bool.not(List.is_empty(&2, T.Val, T.VInt{a1, a2} <> et)), Bool.and(T.wf.key(kk, t),
-        T.str.eq(p, T.tree.pre(hp, kk)))), _u => T.wf.then(T.wf.go(T.VInt{a1, a2} <> et, T.WfElems{p}), _v => T.wf.go(t,
-        T.WfRows{hp})), hw) : {T.wf.then(T.wf.go(T.VInt{a1, a2} <> et, T.WfElems{p}), _v => T.wf.go(t, T.WfRows{hp}))
-        == True{} : Bool}}
-      Eq.bit.absurd(&1, M9.se(String.append(T.render.pass(T.VPair{kk, T.VAots{p, T.VInt{a1, a2} <> et}} <> t, "\n",
-          True{},
-        True{}), zz)), M7.wt.ok(T.wf.go(T.VInt{a1, a2} <> et, T.WfElems{p}), _v => T.wf.go(t, T.WfRows{hp}), hin))
+      se.T.no(T.VPair{kk, T.VAots{p, T.VInt{a1, a2} <> et}} <> t, hp, zz, hw, M13.aots.no(kk, p, T.VInt{a1, a2}, et, t,
+        hp, {==}))
     case T.VPair{+kk, T.VAots{+p, T.VFlo{+a1, +a2} <> +et}} <> +t:
-      +hin = {M7.wt.more(Bool.and(Bool.not(List.is_empty(&2, T.Val, T.VFlo{a1, a2} <> et)), Bool.and(T.wf.key(kk, t),
-        T.str.eq(p, T.tree.pre(hp, kk)))), _u => T.wf.then(T.wf.go(T.VFlo{a1, a2} <> et, T.WfElems{p}), _v => T.wf.go(t,
-        T.WfRows{hp})), hw) : {T.wf.then(T.wf.go(T.VFlo{a1, a2} <> et, T.WfElems{p}), _v => T.wf.go(t, T.WfRows{hp}))
-        == True{} : Bool}}
-      Eq.bit.absurd(&1, M9.se(String.append(T.render.pass(T.VPair{kk, T.VAots{p, T.VFlo{a1, a2} <> et}} <> t, "\n",
-          True{},
-        True{}), zz)), M7.wt.ok(T.wf.go(T.VFlo{a1, a2} <> et, T.WfElems{p}), _v => T.wf.go(t, T.WfRows{hp}), hin))
+      se.T.no(T.VPair{kk, T.VAots{p, T.VFlo{a1, a2} <> et}} <> t, hp, zz, hw, M13.aots.no(kk, p, T.VFlo{a1, a2}, et, t,
+        hp, {==}))
     case T.VPair{+kk, T.VAots{+p, T.VBool{+a1} <> +et}} <> +t:
-      +hin = {M7.wt.more(Bool.and(Bool.not(List.is_empty(&2, T.Val, T.VBool{a1} <> et)), Bool.and(T.wf.key(kk, t),
-        T.str.eq(p, T.tree.pre(hp, kk)))), _u => T.wf.then(T.wf.go(T.VBool{a1} <> et, T.WfElems{p}), _v => T.wf.go(t,
-        T.WfRows{hp})), hw) : {T.wf.then(T.wf.go(T.VBool{a1} <> et, T.WfElems{p}), _v => T.wf.go(t, T.WfRows{hp}))
-        == True{} : Bool}}
-      Eq.bit.absurd(&1, M9.se(String.append(T.render.pass(T.VPair{kk, T.VAots{p, T.VBool{a1} <> et}} <> t, "\n", True{},
-        True{}), zz)), M7.wt.ok(T.wf.go(T.VBool{a1} <> et, T.WfElems{p}), _v => T.wf.go(t, T.WfRows{hp}), hin))
+      se.T.no(T.VPair{kk, T.VAots{p, T.VBool{a1} <> et}} <> t, hp, zz, hw, M13.aots.no(kk, p, T.VBool{a1}, et, t, hp,
+        {==}))
     case T.VPair{+kk, T.VAots{+p, T.VWhen{+a1} <> +et}} <> +t:
-      +hin = {M7.wt.more(Bool.and(Bool.not(List.is_empty(&2, T.Val, T.VWhen{a1} <> et)), Bool.and(T.wf.key(kk, t),
-        T.str.eq(p, T.tree.pre(hp, kk)))), _u => T.wf.then(T.wf.go(T.VWhen{a1} <> et, T.WfElems{p}), _v => T.wf.go(t,
-        T.WfRows{hp})), hw) : {T.wf.then(T.wf.go(T.VWhen{a1} <> et, T.WfElems{p}), _v => T.wf.go(t, T.WfRows{hp}))
-        == True{} : Bool}}
-      Eq.bit.absurd(&1, M9.se(String.append(T.render.pass(T.VPair{kk, T.VAots{p, T.VWhen{a1} <> et}} <> t, "\n", True{},
-        True{}), zz)), M7.wt.ok(T.wf.go(T.VWhen{a1} <> et, T.WfElems{p}), _v => T.wf.go(t, T.WfRows{hp}), hin))
+      se.T.no(T.VPair{kk, T.VAots{p, T.VWhen{a1} <> et}} <> t, hp, zz, hw, M13.aots.no(kk, p, T.VWhen{a1}, et, t, hp,
+        {==}))
     case T.VPair{+kk, T.VAots{+p, T.VArr{+a1} <> +et}} <> +t:
-      +hin = {M7.wt.more(Bool.and(Bool.not(List.is_empty(&2, T.Val, T.VArr{a1} <> et)), Bool.and(T.wf.key(kk, t),
-        T.str.eq(p, T.tree.pre(hp, kk)))), _u => T.wf.then(T.wf.go(T.VArr{a1} <> et, T.WfElems{p}), _v => T.wf.go(t,
-        T.WfRows{hp})), hw) : {T.wf.then(T.wf.go(T.VArr{a1} <> et, T.WfElems{p}), _v => T.wf.go(t, T.WfRows{hp}))
-        == True{} : Bool}}
-      Eq.bit.absurd(&1, M9.se(String.append(T.render.pass(T.VPair{kk, T.VAots{p, T.VArr{a1} <> et}} <> t, "\n", True{},
-        True{}), zz)), M7.wt.ok(T.wf.go(T.VArr{a1} <> et, T.WfElems{p}), _v => T.wf.go(t, T.WfRows{hp}), hin))
+      se.T.no(T.VPair{kk, T.VAots{p, T.VArr{a1} <> et}} <> t, hp, zz, hw, M13.aots.no(kk, p, T.VArr{a1}, et, t, hp,
+        {==}))
     case T.VPair{+kk, T.VAots{+p, T.VInl{+a1} <> +et}} <> +t:
-      +hin = {M7.wt.more(Bool.and(Bool.not(List.is_empty(&2, T.Val, T.VInl{a1} <> et)), Bool.and(T.wf.key(kk, t),
-        T.str.eq(p, T.tree.pre(hp, kk)))), _u => T.wf.then(T.wf.go(T.VInl{a1} <> et, T.WfElems{p}), _v => T.wf.go(t,
-        T.WfRows{hp})), hw) : {T.wf.then(T.wf.go(T.VInl{a1} <> et, T.WfElems{p}), _v => T.wf.go(t, T.WfRows{hp}))
-        == True{} : Bool}}
-      Eq.bit.absurd(&1, M9.se(String.append(T.render.pass(T.VPair{kk, T.VAots{p, T.VInl{a1} <> et}} <> t, "\n", True{},
-        True{}), zz)), M7.wt.ok(T.wf.go(T.VInl{a1} <> et, T.WfElems{p}), _v => T.wf.go(t, T.WfRows{hp}), hin))
+      se.T.no(T.VPair{kk, T.VAots{p, T.VInl{a1} <> et}} <> t, hp, zz, hw, M13.aots.no(kk, p, T.VInl{a1}, et, t, hp,
+        {==}))
     case T.VPair{+kk, T.VAots{+p, T.VHead{+a1, +a2} <> +et}} <> +t:
-      +hin = {M7.wt.more(Bool.and(Bool.not(List.is_empty(&2, T.Val, T.VHead{a1, a2} <> et)), Bool.and(T.wf.key(kk, t),
-        T.str.eq(p, T.tree.pre(hp, kk)))), _u => T.wf.then(T.wf.go(T.VHead{a1, a2} <> et, T.WfElems{p}),
-          _v => T.wf.go(t,
-        T.WfRows{hp})), hw) : {T.wf.then(T.wf.go(T.VHead{a1, a2} <> et, T.WfElems{p}), _v => T.wf.go(t, T.WfRows{hp}))
-        == True{} : Bool}}
-      Eq.bit.absurd(&1, M9.se(String.append(T.render.pass(T.VPair{kk, T.VAots{p, T.VHead{a1, a2} <> et}} <> t, "\n",
-        True{}, True{}), zz)), M7.wt.ok(T.wf.go(T.VHead{a1, a2} <> et, T.WfElems{p}), _v => T.wf.go(t, T.WfRows{hp}),
-            hin))
+      se.T.no(T.VPair{kk, T.VAots{p, T.VHead{a1, a2} <> et}} <> t, hp, zz, hw, M13.aots.no(kk, p, T.VHead{a1, a2}, et,
+        t, hp, {==}))
     case T.VPair{+kk, T.VAots{+p, T.VAots{+a1, +a2} <> +et}} <> +t:
-      +hin = {M7.wt.more(Bool.and(Bool.not(List.is_empty(&2, T.Val, T.VAots{a1, a2} <> et)), Bool.and(T.wf.key(kk, t),
-        T.str.eq(p, T.tree.pre(hp, kk)))), _u => T.wf.then(T.wf.go(T.VAots{a1, a2} <> et, T.WfElems{p}),
-          _v => T.wf.go(t,
-        T.WfRows{hp})), hw) : {T.wf.then(T.wf.go(T.VAots{a1, a2} <> et, T.WfElems{p}), _v => T.wf.go(t, T.WfRows{hp}))
-        == True{} : Bool}}
-      Eq.bit.absurd(&1, M9.se(String.append(T.render.pass(T.VPair{kk, T.VAots{p, T.VAots{a1, a2} <> et}} <> t, "\n",
-        True{}, True{}), zz)), M7.wt.ok(T.wf.go(T.VAots{a1, a2} <> et, T.WfElems{p}), _v => T.wf.go(t, T.WfRows{hp}),
-            hin))
-    case T.VPair{+kk, T.VAots{+p, T.VPair{+a1, T.VStr{+b1}} <> +et}} <> +t:
-      +hin = {M7.wt.more(Bool.and(Bool.not(List.is_empty(&2, T.Val, T.VPair{a1, T.VStr{b1}} <> et)),
-          Bool.and(T.wf.key(kk,
-        t),
-        T.str.eq(p, T.tree.pre(hp, kk)))), _u => T.wf.then(T.wf.go(T.VPair{a1, T.VStr{b1}} <> et, T.WfElems{p}),
-          _v => T.wf.go(t,
-        T.WfRows{hp})), hw) : {T.wf.then(T.wf.go(T.VPair{a1, T.VStr{b1}} <> et, T.WfElems{p}), _v => T.wf.go(t,
-          T.WfRows{hp}))
-        == True{} : Bool}}
-      Eq.bit.absurd(&1, M9.se(String.append(T.render.pass(T.VPair{kk, T.VAots{p, T.VPair{a1, T.VStr{b1}} <> et}} <> t,
-        "\n", True{}, True{}), zz)), M7.wt.ok(T.wf.go(T.VPair{a1, T.VStr{b1}} <> et, T.WfElems{p}), _v => T.wf.go(t,
-        T.WfRows{hp}), hin))
-    case T.VPair{+kk, T.VAots{+p, T.VPair{+a1, T.VSpan{+b1, +b2}} <> +et}} <> +t:
-      +hin = {M7.wt.more(Bool.and(Bool.not(List.is_empty(&2, T.Val, T.VPair{a1, T.VSpan{b1, b2}} <> et)),
-        Bool.and(T.wf.key(kk, t),
-        T.str.eq(p, T.tree.pre(hp, kk)))), _u => T.wf.then(T.wf.go(T.VPair{a1, T.VSpan{b1, b2}} <> et, T.WfElems{p}),
-          _v => T.wf.go(t,
-        T.WfRows{hp})), hw) : {T.wf.then(T.wf.go(T.VPair{a1, T.VSpan{b1, b2}} <> et, T.WfElems{p}), _v => T.wf.go(t,
-          T.WfRows{hp}))
-        == True{} : Bool}}
-      Eq.bit.absurd(&1, M9.se(String.append(T.render.pass(T.VPair{kk, T.VAots{p, T.VPair{a1, T.VSpan{b1,
-          b2}} <> et}} <> t,
-        "\n", True{}, True{}), zz)), M7.wt.ok(T.wf.go(T.VPair{a1, T.VSpan{b1, b2}} <> et, T.WfElems{p}),
-            _v => T.wf.go(t,
-        T.WfRows{hp}), hin))
-    case T.VPair{+kk, T.VAots{+p, T.VPair{+a1, T.VInt{+b1, +b2}} <> +et}} <> +t:
-      +hin = {M7.wt.more(Bool.and(Bool.not(List.is_empty(&2, T.Val, T.VPair{a1, T.VInt{b1, b2}} <> et)),
-        Bool.and(T.wf.key(kk, t),
-        T.str.eq(p, T.tree.pre(hp, kk)))), _u => T.wf.then(T.wf.go(T.VPair{a1, T.VInt{b1, b2}} <> et, T.WfElems{p}),
-          _v => T.wf.go(t,
-        T.WfRows{hp})), hw) : {T.wf.then(T.wf.go(T.VPair{a1, T.VInt{b1, b2}} <> et, T.WfElems{p}), _v => T.wf.go(t,
-          T.WfRows{hp}))
-        == True{} : Bool}}
-      Eq.bit.absurd(&1, M9.se(String.append(T.render.pass(T.VPair{kk, T.VAots{p, T.VPair{a1, T.VInt{b1,
-          b2}} <> et}} <> t,
-        "\n", True{}, True{}), zz)), M7.wt.ok(T.wf.go(T.VPair{a1, T.VInt{b1, b2}} <> et, T.WfElems{p}), _v => T.wf.go(t,
-        T.WfRows{hp}), hin))
-    case T.VPair{+kk, T.VAots{+p, T.VPair{+a1, T.VFlo{+b1, +b2}} <> +et}} <> +t:
-      +hin = {M7.wt.more(Bool.and(Bool.not(List.is_empty(&2, T.Val, T.VPair{a1, T.VFlo{b1, b2}} <> et)),
-        Bool.and(T.wf.key(kk, t),
-        T.str.eq(p, T.tree.pre(hp, kk)))), _u => T.wf.then(T.wf.go(T.VPair{a1, T.VFlo{b1, b2}} <> et, T.WfElems{p}),
-          _v => T.wf.go(t,
-        T.WfRows{hp})), hw) : {T.wf.then(T.wf.go(T.VPair{a1, T.VFlo{b1, b2}} <> et, T.WfElems{p}), _v => T.wf.go(t,
-          T.WfRows{hp}))
-        == True{} : Bool}}
-      Eq.bit.absurd(&1, M9.se(String.append(T.render.pass(T.VPair{kk, T.VAots{p, T.VPair{a1, T.VFlo{b1,
-          b2}} <> et}} <> t,
-        "\n", True{}, True{}), zz)), M7.wt.ok(T.wf.go(T.VPair{a1, T.VFlo{b1, b2}} <> et, T.WfElems{p}), _v => T.wf.go(t,
-        T.WfRows{hp}), hin))
-    case T.VPair{+kk, T.VAots{+p, T.VPair{+a1, T.VBool{+b1}} <> +et}} <> +t:
-      +hin = {M7.wt.more(Bool.and(Bool.not(List.is_empty(&2, T.Val, T.VPair{a1, T.VBool{b1}} <> et)),
-          Bool.and(T.wf.key(kk,
-        t),
-        T.str.eq(p, T.tree.pre(hp, kk)))), _u => T.wf.then(T.wf.go(T.VPair{a1, T.VBool{b1}} <> et, T.WfElems{p}),
-          _v => T.wf.go(t,
-        T.WfRows{hp})), hw) : {T.wf.then(T.wf.go(T.VPair{a1, T.VBool{b1}} <> et, T.WfElems{p}), _v => T.wf.go(t,
-          T.WfRows{hp}))
-        == True{} : Bool}}
-      Eq.bit.absurd(&1, M9.se(String.append(T.render.pass(T.VPair{kk, T.VAots{p, T.VPair{a1, T.VBool{b1}} <> et}} <> t,
-        "\n", True{}, True{}), zz)), M7.wt.ok(T.wf.go(T.VPair{a1, T.VBool{b1}} <> et, T.WfElems{p}), _v => T.wf.go(t,
-        T.WfRows{hp}), hin))
-    case T.VPair{+kk, T.VAots{+p, T.VPair{+a1, T.VWhen{+b1}} <> +et}} <> +t:
-      +hin = {M7.wt.more(Bool.and(Bool.not(List.is_empty(&2, T.Val, T.VPair{a1, T.VWhen{b1}} <> et)),
-          Bool.and(T.wf.key(kk,
-        t),
-        T.str.eq(p, T.tree.pre(hp, kk)))), _u => T.wf.then(T.wf.go(T.VPair{a1, T.VWhen{b1}} <> et, T.WfElems{p}),
-          _v => T.wf.go(t,
-        T.WfRows{hp})), hw) : {T.wf.then(T.wf.go(T.VPair{a1, T.VWhen{b1}} <> et, T.WfElems{p}), _v => T.wf.go(t,
-          T.WfRows{hp}))
-        == True{} : Bool}}
-      Eq.bit.absurd(&1, M9.se(String.append(T.render.pass(T.VPair{kk, T.VAots{p, T.VPair{a1, T.VWhen{b1}} <> et}} <> t,
-        "\n", True{}, True{}), zz)), M7.wt.ok(T.wf.go(T.VPair{a1, T.VWhen{b1}} <> et, T.WfElems{p}), _v => T.wf.go(t,
-        T.WfRows{hp}), hin))
-    case T.VPair{+kk, T.VAots{+p, T.VPair{+a1, T.VArr{+b1}} <> +et}} <> +t:
-      +hin = {M7.wt.more(Bool.and(Bool.not(List.is_empty(&2, T.Val, T.VPair{a1, T.VArr{b1}} <> et)),
-          Bool.and(T.wf.key(kk,
-        t),
-        T.str.eq(p, T.tree.pre(hp, kk)))), _u => T.wf.then(T.wf.go(T.VPair{a1, T.VArr{b1}} <> et, T.WfElems{p}),
-          _v => T.wf.go(t,
-        T.WfRows{hp})), hw) : {T.wf.then(T.wf.go(T.VPair{a1, T.VArr{b1}} <> et, T.WfElems{p}), _v => T.wf.go(t,
-          T.WfRows{hp}))
-        == True{} : Bool}}
-      Eq.bit.absurd(&1, M9.se(String.append(T.render.pass(T.VPair{kk, T.VAots{p, T.VPair{a1, T.VArr{b1}} <> et}} <> t,
-        "\n", True{}, True{}), zz)), M7.wt.ok(T.wf.go(T.VPair{a1, T.VArr{b1}} <> et, T.WfElems{p}), _v => T.wf.go(t,
-        T.WfRows{hp}), hin))
-    case T.VPair{+kk, T.VAots{+p, T.VPair{+a1, T.VInl{+b1}} <> +et}} <> +t:
-      +hin = {M7.wt.more(Bool.and(Bool.not(List.is_empty(&2, T.Val, T.VPair{a1, T.VInl{b1}} <> et)),
-          Bool.and(T.wf.key(kk,
-        t),
-        T.str.eq(p, T.tree.pre(hp, kk)))), _u => T.wf.then(T.wf.go(T.VPair{a1, T.VInl{b1}} <> et, T.WfElems{p}),
-          _v => T.wf.go(t,
-        T.WfRows{hp})), hw) : {T.wf.then(T.wf.go(T.VPair{a1, T.VInl{b1}} <> et, T.WfElems{p}), _v => T.wf.go(t,
-          T.WfRows{hp}))
-        == True{} : Bool}}
-      Eq.bit.absurd(&1, M9.se(String.append(T.render.pass(T.VPair{kk, T.VAots{p, T.VPair{a1, T.VInl{b1}} <> et}} <> t,
-        "\n", True{}, True{}), zz)), M7.wt.ok(T.wf.go(T.VPair{a1, T.VInl{b1}} <> et, T.WfElems{p}), _v => T.wf.go(t,
-        T.WfRows{hp}), hin))
-    case T.VPair{+kk, T.VAots{+p, T.VPair{+a1, T.VHead{+b1, +b2}} <> +et}} <> +t:
-      +hin = {M7.wt.more(Bool.and(Bool.not(List.is_empty(&2, T.Val, T.VPair{a1, T.VHead{b1, b2}} <> et)),
-        Bool.and(T.wf.key(kk, t),
-        T.str.eq(p, T.tree.pre(hp, kk)))), _u => T.wf.then(T.wf.go(T.VPair{a1, T.VHead{b1, b2}} <> et, T.WfElems{p}),
-          _v => T.wf.go(t,
-        T.WfRows{hp})), hw) : {T.wf.then(T.wf.go(T.VPair{a1, T.VHead{b1, b2}} <> et, T.WfElems{p}), _v => T.wf.go(t,
-          T.WfRows{hp}))
-        == True{} : Bool}}
-      Eq.bit.absurd(&1, M9.se(String.append(T.render.pass(T.VPair{kk, T.VAots{p, T.VPair{a1, T.VHead{b1,
-          b2}} <> et}} <> t,
-        "\n", True{}, True{}), zz)), M7.wt.ok(T.wf.go(T.VPair{a1, T.VHead{b1, b2}} <> et, T.WfElems{p}),
-            _v => T.wf.go(t,
-        T.WfRows{hp}), hin))
-    case T.VPair{+kk, T.VAots{+p, T.VPair{+a1, T.VAot{+b1, +b2}} <> +et}} <> +t:
-      +hin = {M7.wt.more(Bool.and(Bool.not(List.is_empty(&2, T.Val, T.VPair{a1, T.VAot{b1, b2}} <> et)),
-        Bool.and(T.wf.key(kk, t),
-        T.str.eq(p, T.tree.pre(hp, kk)))), _u => T.wf.then(T.wf.go(T.VPair{a1, T.VAot{b1, b2}} <> et, T.WfElems{p}),
-          _v => T.wf.go(t,
-        T.WfRows{hp})), hw) : {T.wf.then(T.wf.go(T.VPair{a1, T.VAot{b1, b2}} <> et, T.WfElems{p}), _v => T.wf.go(t,
-          T.WfRows{hp}))
-        == True{} : Bool}}
-      Eq.bit.absurd(&1, M9.se(String.append(T.render.pass(T.VPair{kk, T.VAots{p, T.VPair{a1, T.VAot{b1,
-          b2}} <> et}} <> t,
-        "\n", True{}, True{}), zz)), M7.wt.ok(T.wf.go(T.VPair{a1, T.VAot{b1, b2}} <> et, T.WfElems{p}), _v => T.wf.go(t,
-        T.WfRows{hp}), hin))
-    case T.VPair{+kk, T.VAots{+p, T.VPair{+a1, T.VAots{+b1, +b2}} <> +et}} <> +t:
-      +hin = {M7.wt.more(Bool.and(Bool.not(List.is_empty(&2, T.Val, T.VPair{a1, T.VAots{b1, b2}} <> et)),
-        Bool.and(T.wf.key(kk, t),
-        T.str.eq(p, T.tree.pre(hp, kk)))), _u => T.wf.then(T.wf.go(T.VPair{a1, T.VAots{b1, b2}} <> et, T.WfElems{p}),
-          _v => T.wf.go(t,
-        T.WfRows{hp})), hw) : {T.wf.then(T.wf.go(T.VPair{a1, T.VAots{b1, b2}} <> et, T.WfElems{p}), _v => T.wf.go(t,
-          T.WfRows{hp}))
-        == True{} : Bool}}
-      Eq.bit.absurd(&1, M9.se(String.append(T.render.pass(T.VPair{kk, T.VAots{p, T.VPair{a1, T.VAots{b1,
-          b2}} <> et}} <> t,
-        "\n", True{}, True{}), zz)), M7.wt.ok(T.wf.go(T.VPair{a1, T.VAots{b1, b2}} <> et, T.WfElems{p}),
-            _v => T.wf.go(t,
-        T.WfRows{hp}), hin))
-    case T.VPair{+kk, T.VAots{+p, T.VPair{+a1, T.VPair{+b1, +b2}} <> +et}} <> +t:
-      +hin = {M7.wt.more(Bool.and(Bool.not(List.is_empty(&2, T.Val, T.VPair{a1, T.VPair{b1, b2}} <> et)),
-        Bool.and(T.wf.key(kk, t),
-        T.str.eq(p, T.tree.pre(hp, kk)))), _u => T.wf.then(T.wf.go(T.VPair{a1, T.VPair{b1, b2}} <> et, T.WfElems{p}),
-          _v => T.wf.go(t,
-        T.WfRows{hp})), hw) : {T.wf.then(T.wf.go(T.VPair{a1, T.VPair{b1, b2}} <> et, T.WfElems{p}), _v => T.wf.go(t,
-          T.WfRows{hp}))
-        == True{} : Bool}}
-      Eq.bit.absurd(&1, M9.se(String.append(T.render.pass(T.VPair{kk, T.VAots{p, T.VPair{a1, T.VPair{b1,
-          b2}} <> et}} <> t,
-        "\n", True{}, True{}), zz)), M7.wt.ok(T.wf.go(T.VPair{a1, T.VPair{b1, b2}} <> et, T.WfElems{p}),
-            _v => T.wf.go(t,
-        T.WfRows{hp}), hin))
-    case T.VPair{+kk, T.VStr{+a1}} <> +t:
-      se.T(t, hp, zz, M7.wt.more(Bool.and(T.wf.atom(T.VStr{a1}), T.wf.key(kk, t)), _u => T.wf.go(t, T.WfRows{hp}), hw),
-          hz)
-    case T.VPair{+kk, T.VSpan{+a1, +a2}} <> +t:
-      se.T(t, hp, zz, M7.wt.more(Bool.and(T.wf.atom(T.VSpan{a1, a2}), T.wf.key(kk, t)), _u => T.wf.go(t, T.WfRows{hp}),
-        hw), hz)
-    case T.VPair{+kk, T.VInt{+a1, +a2}} <> +t:
-      se.T(t, hp, zz, M7.wt.more(Bool.and(T.wf.atom(T.VInt{a1, a2}), T.wf.key(kk, t)), _u => T.wf.go(t, T.WfRows{hp}),
-          hw),
-        hz)
-    case T.VPair{+kk, T.VFlo{+a1, +a2}} <> +t:
-      se.T(t, hp, zz, M7.wt.more(Bool.and(T.wf.atom(T.VFlo{a1, a2}), T.wf.key(kk, t)), _u => T.wf.go(t, T.WfRows{hp}),
-          hw),
-        hz)
-    case T.VPair{+kk, T.VBool{+a1}} <> +t:
-      se.T(t, hp, zz, M7.wt.more(Bool.and(T.wf.atom(T.VBool{a1}), T.wf.key(kk, t)), _u => T.wf.go(t, T.WfRows{hp}), hw),
-        hz)
-    case T.VPair{+kk, T.VWhen{+a1}} <> +t:
-      se.T(t, hp, zz, M7.wt.more(Bool.and(T.wf.atom(T.VWhen{a1}), T.wf.key(kk, t)), _u => T.wf.go(t, T.WfRows{hp}), hw),
-        hz)
-    case T.VPair{+kk, T.VArr{+a1}} <> +t:
-      se.T(t, hp, zz, M7.wt.more(T.wf.go(a1, T.WfItems{}), _v => T.wf.go(t, T.WfRows{hp}), M7.wt.more(T.wf.key(kk, t),
-        _u => T.wf.then(T.wf.go(a1, T.WfItems{}), _v => T.wf.go(t, T.WfRows{hp})), hw)), hz)
-    case T.VPair{+kk, T.VInl{+a1}} <> +t:
-      se.T(t, hp, zz, M7.wt.more(T.wf.go(a1, T.WfInl{}), _v => T.wf.go(t, T.WfRows{hp}), M7.wt.more(T.wf.key(kk, t),
-        _u => T.wf.then(T.wf.go(a1, T.WfInl{}), _v => T.wf.go(t, T.WfRows{hp})), hw)), hz)
+      se.T.no(T.VPair{kk, T.VAots{p, T.VAots{a1, a2} <> et}} <> t, hp, zz, hw, M13.aots.no(kk, p, T.VAots{a1, a2}, et,
+        t, hp, {==}))
+    case T.VPair{+kk, T.VAots{+p, T.VPair{+a1, +a2} <> +et}} <> +t:
+      se.T.no(T.VPair{kk, T.VAots{p, T.VPair{a1, a2} <> et}} <> t, hp, zz, hw, M13.aots.no(kk, p, T.VPair{a1, a2}, et,
+        t, hp, {==}))
     case T.VPair{+kk, T.VAot{+a1, +a2}} <> +t:
-      Eq.bit.absurd(&1, M9.se(String.append(T.render.pass(T.VPair{kk, T.VAot{a1, a2}} <> t, "\n", True{}, True{}), zz)),
-        hw)
+      se.T.no(T.VPair{kk, T.VAot{a1, a2}} <> t, hp, zz, hw, {==})
     case T.VPair{+kk, T.VPair{+a1, +a2}} <> +t:
-      Eq.bit.absurd(&1, M9.se(String.append(T.render.pass(T.VPair{kk, T.VPair{a1, a2}} <> t, "\n", True{}, True{}),
-          zz)),
-        hw)
+      se.T.no(T.VPair{kk, T.VPair{a1, a2}} <> t, hp, zz, hw, {==})
     case T.VStr{+a1} <> +t:
-      Eq.bit.absurd(&1, M9.se(String.append(T.render.pass(T.VStr{a1} <> t, "\n", True{}, True{}), zz)), hw)
+      se.T.no(T.VStr{a1} <> t, hp, zz, hw, {==})
     case T.VSpan{+a1, +a2} <> +t:
-      Eq.bit.absurd(&1, M9.se(String.append(T.render.pass(T.VSpan{a1, a2} <> t, "\n", True{}, True{}), zz)), hw)
+      se.T.no(T.VSpan{a1, a2} <> t, hp, zz, hw, {==})
     case T.VInt{+a1, +a2} <> +t:
-      Eq.bit.absurd(&1, M9.se(String.append(T.render.pass(T.VInt{a1, a2} <> t, "\n", True{}, True{}), zz)), hw)
+      se.T.no(T.VInt{a1, a2} <> t, hp, zz, hw, {==})
     case T.VFlo{+a1, +a2} <> +t:
-      Eq.bit.absurd(&1, M9.se(String.append(T.render.pass(T.VFlo{a1, a2} <> t, "\n", True{}, True{}), zz)), hw)
+      se.T.no(T.VFlo{a1, a2} <> t, hp, zz, hw, {==})
     case T.VBool{+a1} <> +t:
-      Eq.bit.absurd(&1, M9.se(String.append(T.render.pass(T.VBool{a1} <> t, "\n", True{}, True{}), zz)), hw)
+      se.T.no(T.VBool{a1} <> t, hp, zz, hw, {==})
     case T.VWhen{+a1} <> +t:
-      Eq.bit.absurd(&1, M9.se(String.append(T.render.pass(T.VWhen{a1} <> t, "\n", True{}, True{}), zz)), hw)
+      se.T.no(T.VWhen{a1} <> t, hp, zz, hw, {==})
     case T.VArr{+a1} <> +t:
-      Eq.bit.absurd(&1, M9.se(String.append(T.render.pass(T.VArr{a1} <> t, "\n", True{}, True{}), zz)), hw)
+      se.T.no(T.VArr{a1} <> t, hp, zz, hw, {==})
     case T.VInl{+a1} <> +t:
-      Eq.bit.absurd(&1, M9.se(String.append(T.render.pass(T.VInl{a1} <> t, "\n", True{}, True{}), zz)), hw)
+      se.T.no(T.VInl{a1} <> t, hp, zz, hw, {==})
     case T.VHead{+a1, +a2} <> +t:
-      Eq.bit.absurd(&1, M9.se(String.append(T.render.pass(T.VHead{a1, a2} <> t, "\n", True{}, True{}), zz)), hw)
+      se.T.no(T.VHead{a1, a2} <> t, hp, zz, hw, {==})
     case T.VAot{+a1, +a2} <> +t:
-      Eq.bit.absurd(&1, M9.se(String.append(T.render.pass(T.VAot{a1, a2} <> t, "\n", True{}, True{}), zz)), hw)
+      se.T.no(T.VAot{a1, a2} <> t, hp, zz, hw, {==})
     case T.VAots{+a1, +a2} <> +t:
-      Eq.bit.absurd(&1, M9.se(String.append(T.render.pass(T.VAots{a1, a2} <> t, "\n", True{}, True{}), zz)), hw)
+      se.T.no(T.VAots{a1, a2} <> t, hp, zz, hw, {==})
 
 # the document parse reads back from what render wrote, read out, is canon:
 # the key pass and the table pass over the root, from the start of the text

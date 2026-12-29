@@ -13,27 +13,6 @@ import ./PickAndDigitSteps.bend as M4
 import ./PrefixAndTake.bend as M5
 import ./ReorderedTableNames.bend as M6
 
-# at most a, and a below b: below b
-def nle(
-  xx: Nat,
-  aa: Nat,
-  bb: Nat,
-  h1: {Cmp.is_le(Nat.cmp(xx, aa)) == True{} : Bool},
-  h2: {Nat.is_lt(aa, bb) == True{} : Bool}
-) -> {Nat.is_lt(xx, bb) == True{} : Bool}:
-  match xx aa bb:
-    case 0n _a 0n:
-      Eq.bit.absurd(&2, {Nat.is_lt(0n, 0n) == True{} : Bool}, Equal.trans(Bool, False{}, Nat.is_lt(aa, 0n), True{},
-        Equal.sym(Bool, Nat.is_lt(aa, 0n), False{}, M2.nlt.zero(aa)), h2))
-    case 0n _a 1n+_b:
-      {==}
-    case 1n+x1 0n _b:
-      Eq.bit.absurd(&2, {Nat.is_lt(1n+x1, bb) == True{} : Bool}, h1)
-    case 1n+x1 1n+a1 0n:
-      Eq.bit.absurd(&2, {Nat.is_lt(1n+x1, 0n) == True{} : Bool}, h2)
-    case 1n+x1 1n+a1 1n+b1:
-      nle(x1, a1, b1, h1, h2)
-
 # zero is exactly what is below one
 def nz(xx: Nat) -> {Cmp.is_eq(Nat.cmp(xx, 0n)) == Cmp.is_lt(Nat.cmp(xx, 1n)) : Bool}:
   match xx:
@@ -266,24 +245,68 @@ def q.nz(+nn: U32, hh: {U32.is_lt(nn, 10) == False{} : Bool}) -> {U32.is_zero(U3
   Equal.trans(Bool, U32.is_zero(U32.div(nn, 10)), U32.is_lt(nn, 10), False{},
     Equal.sym(Bool, U32.is_lt(nn, 10), U32.is_zero(U32.div(nn, 10)), qz(nn)), hh)
 
-# pad2 of a value below ten: a zero, and the value itself or the digit of 0
-def p2.small(
+# zero over ten is zero
+def zero.q() -> {U32.div(0, 10) == 0 : U32}:
+  {==}
+
+# and its last digit is a 0
+def zero.d() -> {M4.dch(U32.mod(0, 10)) == '0' : Char}:
+  {==}
+
+# so a value that is zero is written 0
+def zero.ch(+xx: U32, ex: {xx == 0 : U32}) -> {M4.dch(U32.mod(xx, 10)) == '0' : Char}:
+  %Equal.sym(U32, xx, 0, ex) : {M4.dch(U32.mod(_, 10)) == '0' : Char}
+  zero.d()
+
+# U32.show of a value below ten is its last digit
+def show.small(
   zz: Bool,
   +nn: U32,
   ez: {U32.is_zero(nn) == zz : Bool},
   q0: {U32.div(nn, 10) == 0 : U32}
-) -> {SCon{'0', U32.show.if(nn, zz)} == M2.tstr(M3.d2(nn)) : String}:
+) -> {U32.show.if(nn, zz) == SCon{M4.dch(U32.mod(nn, 10)), SNil{}} : String}:
   match zz:
     case True{}:
-      %Equal.sym(U32, nn, 0, zero.eq(nn, ez)) : {SCon{'0', U32.show.if(_, True{})} == M2.tstr(M3.d2(_)) : String}
-      {==}
+      Equal.cong(Char, String, cc => SCon{cc, SNil{}}, '0', M4.dch(U32.mod(nn, 10)),
+        Equal.sym(Char, M4.dch(U32.mod(nn, 10)), '0', zero.ch(nn, zero.eq(nn, ez))))
     case False{}:
       %Equal.sym(Bool, U32.is_zero(nn), False{}, ez) :
-        {SCon{'0', U32.show.fin(9n, SNil{}, nn, _)} == M2.tstr(M3.d2(nn)) : String}
+        {U32.show.fin(9n, SNil{}, nn, _) == SCon{M4.dch(U32.mod(nn, 10)), SNil{}} : String}
       %Equal.sym(U32, U32.div(nn, 10), 0, q0) :
-        {SCon{'0', U32.show.go(9n, _, SCon{Chr{U32.add(48, U32.mod(nn, 10))}, SNil{}})}
-          == M2.tstr([M3.TD{_}, M3.TD{nn}]) : String}
+        {U32.show.go(9n, _, SCon{Chr{U32.add(48, U32.mod(nn, 10))}, SNil{}})
+          == SCon{M4.dch(U32.mod(nn, 10)), SNil{}} : String}
       {==}
+
+# pad2 of a value below ten: a zero and the value
+def p2.small(
+  +zz: Bool,
+  +nn: U32,
+  ez: {U32.is_zero(nn) == zz : Bool},
+  +q0: {U32.div(nn, 10) == 0 : U32}
+) -> {SCon{'0', U32.show.if(nn, zz)} == M2.tstr(M3.d2(nn)) : String}:
+  %Equal.sym(String, U32.show.if(nn, zz), SCon{M4.dch(U32.mod(nn, 10)), SNil{}}, show.small(zz, nn, ez, q0)) :
+    {SCon{'0', _} == M2.tstr(M3.d2(nn)) : String}
+  %zero.ch(U32.div(nn, 10), q0) : {SCon{_, SCon{M4.dch(U32.mod(nn, 10)), SNil{}}} == M2.tstr(M3.d2(nn)) : String}
+  {==}
+
+# U32.show of a value from 10 to 99 is its two digits
+def show.two(
+  +nn: U32,
+  +es: {U32.is_lt(nn, 10) == False{} : Bool},
+  hl: {U32.is_lt(nn, 100) == True{} : Bool}
+) -> {U32.show(nn) == M2.tstr(M3.d2(nn)) : String}:
+  %Equal.sym(Bool, U32.is_zero(nn), False{}, nzero(nn, es)) : {U32.show.if(nn, _) == M2.tstr(M3.d2(nn)) : String}
+  %Equal.sym(Bool, U32.is_zero(nn), False{}, nzero(nn, es)) :
+    {U32.show.fin(9n, SNil{}, nn, _) == M2.tstr(M3.d2(nn)) : String}
+  %Equal.sym(Bool, U32.is_zero(U32.div(nn, 10)), False{}, q.nz(nn, es)) :
+    {U32.show.fin(8n, SCon{Chr{U32.add(48, U32.mod(nn, 10))}, SNil{}}, U32.div(nn, 10), _)
+      == M2.tstr(M3.d2(nn)) : String}
+  %Equal.sym(U32, U32.div(U32.div(nn, 10), 10), 0, q.zero(U32.div(nn, 10),
+    Equal.trans(Bool, U32.is_lt(U32.div(nn, 10), 10), U32.is_lt(nn, 100), True{},
+      Equal.sym(Bool, U32.is_lt(nn, 100), U32.is_lt(U32.div(nn, 10), 10), l100(nn)), hl))) :
+    {U32.show.go(8n, _, SCon{Chr{U32.add(48, U32.mod(U32.div(nn, 10), 10))},
+      SCon{Chr{U32.add(48, U32.mod(nn, 10))}, SNil{}}}) == M2.tstr(M3.d2(nn)) : String}
+  {==}
 
 # pad2 by whether the value is below ten
 def p2.go(
@@ -296,18 +319,7 @@ def p2.go(
     case True{}:
       p2.small(U32.is_zero(nn), nn, {==}, q.zero(nn, es))
     case False{}:
-      %Equal.sym(Bool, U32.is_zero(nn), False{}, nzero(nn, es)) : {U32.show.if(nn, _) == M2.tstr(M3.d2(nn)) : String}
-      %Equal.sym(Bool, U32.is_zero(nn), False{}, nzero(nn, es)) :
-        {U32.show.fin(9n, SNil{}, nn, _) == M2.tstr(M3.d2(nn)) : String}
-      %Equal.sym(Bool, U32.is_zero(U32.div(nn, 10)), False{}, q.nz(nn, es)) :
-        {U32.show.fin(8n, SCon{Chr{U32.add(48, U32.mod(nn, 10))}, SNil{}}, U32.div(nn, 10), _)
-          == M2.tstr(M3.d2(nn)) : String}
-      %Equal.sym(U32, U32.div(U32.div(nn, 10), 10), 0, q.zero(U32.div(nn, 10),
-        Equal.trans(Bool, U32.is_lt(U32.div(nn, 10), 10), U32.is_lt(nn, 100), True{},
-          Equal.sym(Bool, U32.is_lt(nn, 100), U32.is_lt(U32.div(nn, 10), 10), l100(nn)), hl))) :
-        {U32.show.go(8n, _, SCon{Chr{U32.add(48, U32.mod(U32.div(nn, 10), 10))},
-          SCon{Chr{U32.add(48, U32.mod(nn, 10))}, SNil{}}}) == M2.tstr(M3.d2(nn)) : String}
-      {==}
+      show.two(nn, es, hl)
 
 # pad2 of a value below one hundred is its two digits
 def pad2.eq(+nn: U32, hl: {U32.is_lt(nn, 100) == True{} : Bool}) -> {T.text.pad2(nn) == M2.tstr(M3.d2(nn)) : String}:
@@ -355,45 +367,38 @@ def lq3(
       U32.is_lt(U32.div(U32.div(U32.div(yy, 10), 10), 10), 10), l1000(U32.div(yy, 10)),
       l100(U32.div(U32.div(yy, 10), 10))))
 
-# pad4 of a value below ten: three zeros, and the value or the digit of 0
+# two zeros in front of two digits are the four of a value below a hundred
+def p4.zeros(
+  +yy: U32,
+  +q0: {U32.div(U32.div(yy, 10), 10) == 0 : U32}
+) -> {SCon{'0', SCon{'0', M2.tstr(M3.d2(yy))}} == M2.tstr(M3.d4(yy)) : String}:
+  +qq = {U32.div(U32.div(yy, 10), 10) : U32}
+  %zero.ch(U32.div(qq, 10), %Equal.sym(U32, qq, 0, q0) : {U32.div(_, 10) == 0 : U32} zero.q()) :
+    {SCon{_, SCon{'0', M2.tstr(M3.d2(yy))}} == M2.tstr(M3.d4(yy)) : String}
+  %zero.ch(qq, q0) :
+    {SCon{M4.dch(U32.mod(U32.div(qq, 10), 10)), SCon{_, M2.tstr(M3.d2(yy))}} == M2.tstr(M3.d4(yy)) : String}
+  {==}
+
+# pad4 of a value below ten: three zeros and the value
 def p4.small(
-  zz: Bool,
+  +zz: Bool,
   +yy: U32,
   ez: {U32.is_zero(yy) == zz : Bool},
-  q0: {U32.div(yy, 10) == 0 : U32}
+  +q0: {U32.div(yy, 10) == 0 : U32}
 ) -> {SCon{'0', SCon{'0', SCon{'0', U32.show.if(yy, zz)}}} == M2.tstr(M3.d4(yy)) : String}:
-  match zz:
-    case True{}:
-      %Equal.sym(U32, yy, 0, zero.eq(yy, ez)) :
-        {SCon{'0', SCon{'0', SCon{'0', U32.show.if(_, True{})}}} == M2.tstr(M3.d4(_)) : String}
-      {==}
-    case False{}:
-      %Equal.sym(Bool, U32.is_zero(yy), False{}, ez) :
-        {SCon{'0', SCon{'0', SCon{'0', U32.show.fin(9n, SNil{}, yy, _)}}} == M2.tstr(M3.d4(yy)) : String}
-      %Equal.sym(U32, U32.div(yy, 10), 0, q0) :
-        {SCon{'0', SCon{'0', SCon{'0', U32.show.go(9n, _, SCon{Chr{U32.add(48, U32.mod(yy, 10))}, SNil{}})}}}
-          == M2.tstr([M3.TD{U32.div(U32.div(_, 10), 10)}, M3.TD{U32.div(_, 10)}, M3.TD{_}, M3.TD{yy}]) : String}
-      {==}
+  %Equal.sym(String, SCon{'0', U32.show.if(yy, zz)}, M2.tstr(M3.d2(yy)), p2.small(zz, yy, ez, q0)) :
+    {SCon{'0', SCon{'0', _}} == M2.tstr(M3.d4(yy)) : String}
+  p4.zeros(yy, %Equal.sym(U32, U32.div(yy, 10), 0, q0) : {U32.div(_, 10) == 0 : U32} zero.q())
 
-# pad4 of a value from 10 to 99
+# pad4 of a value from 10 to 99: two zeros and its two digits
 def p4.mid(
   +yy: U32,
   +es: {U32.is_lt(yy, 10) == False{} : Bool},
-  em: {U32.is_lt(yy, 100) == True{} : Bool}
+  +em: {U32.is_lt(yy, 100) == True{} : Bool}
 ) -> {SCon{'0', SCon{'0', U32.show(yy)}} == M2.tstr(M3.d4(yy)) : String}:
-  %Equal.sym(Bool, U32.is_zero(yy), False{}, nzero(yy, es)) :
-    {SCon{'0', SCon{'0', U32.show.if(yy, _)}} == M2.tstr(M3.d4(yy)) : String}
-  %Equal.sym(Bool, U32.is_zero(yy), False{}, nzero(yy, es)) :
-    {SCon{'0', SCon{'0', U32.show.fin(9n, SNil{}, yy, _)}} == M2.tstr(M3.d4(yy)) : String}
-  %Equal.sym(Bool, U32.is_zero(U32.div(yy, 10)), False{}, q.nz(yy, es)) :
-    {SCon{'0', SCon{'0', U32.show.fin(8n, SCon{Chr{U32.add(48, U32.mod(yy, 10))}, SNil{}}, U32.div(yy, 10), _)}}
-      == M2.tstr(M3.d4(yy)) : String}
-  %Equal.sym(U32, U32.div(U32.div(yy, 10), 10), 0, q.zero(U32.div(yy, 10), M3.bt(U32.is_lt(yy, 100),
-    U32.is_lt(U32.div(yy, 10), 10), True{}, l100(yy), em))) :
-    {SCon{'0', SCon{'0', U32.show.go(8n, _, SCon{Chr{U32.add(48, U32.mod(U32.div(yy, 10), 10))},
-      SCon{Chr{U32.add(48, U32.mod(yy, 10))}, SNil{}}})}}
-      == M2.tstr([M3.TD{U32.div(_, 10)}, M3.TD{_}, M3.TD{U32.div(yy, 10)}, M3.TD{yy}]) : String}
-  {==}
+  %Equal.sym(String, U32.show(yy), M2.tstr(M3.d2(yy)), show.two(yy, es, em)) :
+    {SCon{'0', SCon{'0', _}} == M2.tstr(M3.d4(yy)) : String}
+  p4.zeros(yy, q.zero(U32.div(yy, 10), M3.bt(U32.is_lt(yy, 100), U32.is_lt(U32.div(yy, 10), 10), True{}, l100(yy), em)))
 
 # pad4 of a value from 100 to 999
 def p4.big(
@@ -741,7 +746,7 @@ def lt100(
   hk: {Nat.is_lt(U32.to_nat(kk), 100n) == True{} : Bool}
 ) -> {U32.is_lt(xx, 100) == True{} : Bool}:
   Equal.trans(Bool, U32.is_lt(xx, 100), Nat.is_lt(U32.to_nat(xx), 100n), True{}, M2.u.lt(xx, 100),
-    nle(U32.to_nat(xx), U32.to_nat(kk), 100n, Equal.trans(Bool, Cmp.is_le(Nat.cmp(U32.to_nat(xx), U32.to_nat(kk))),
+    M2.nle(U32.to_nat(xx), U32.to_nat(kk), 100n, Equal.trans(Bool, Cmp.is_le(Nat.cmp(U32.to_nat(xx), U32.to_nat(kk))),
       U32.is_le(xx, kk), True{}, Equal.sym(Bool, U32.is_le(xx, kk), Cmp.is_le(Nat.cmp(U32.to_nat(xx),
       U32.to_nat(kk))), M2.u.le(xx, kk)), hh), hk))
 
@@ -1725,53 +1730,76 @@ def wv.gen(
           T.word.ee(dx(x0) <> rest), False{}, hee),
         Equal.cong(T.WhenOut, T.Got, wo => T.word.from.when(wo), T.when.read(dx(x0) <> rest), T.WSome{ww}, hrd))))
 
-# a well-formed datetime's tokens are classified as the datetime
-def wv.tks(
-  ww: T.When,
-  +hw: {T.wf.when(ww) == True{} : Bool}
-) -> {T.word.val(M2.tl(tks(ww))) == T.GotVal{T.VWhen{ww}} : T.Got}:
+# whether tokens start with a digit
+def td1(ts: List<&2, M3.Tk>) -> Bool:
+  match ts:
+    case []:
+      False{}
+    case M3.TD{_x} <> _t:
+      True{}
+    case M3.TC{_c} <> _t:
+      False{}
+
+# a datetime's tokens do
+def tks.td(ww: T.When) -> {td1(tks(ww)) == True{} : Bool}:
+  match ww:
+    case T.WOff{T.Date{_y, _m, _d}, T.Clock{_h, _n, _s, _f}, _z}:
+      {==}
+    case T.WLocal{T.Date{_y, _m, _d}, T.Clock{_h, _n, _s, _f}}:
+      {==}
+    case T.WDate{T.Date{_y, _m, _d}}:
+      {==}
+    case T.WTime{T.Clock{_h, _n, _s, _f}}:
+      {==}
+
+# a datetime's tokens are routed to the datetime scan
+def tks.date(
+  ww: T.When
+) -> {T.word.or(T.word.colon(M2.tl(tks(ww))), T.word.dash(M2.tl(tks(ww)), True{})) == True{} : Bool}:
   match ww:
     case T.WOff{T.Date{+yy, +mo, +dd}, T.Clock{+hh, +mi, +ss, +fr}, +zz}:
-      wv.gen(M6.dq(M6.dq(M6.dq(yy))),
-          M2.tl(M3.TD{M6.dq(M6.dq(yy))} <> M3.TD{M6.dq(yy)} <> M3.TD{yy} <> M3.TC{'-'} <> M3.TD{M6.dq(mo)} <>
-            M3.TD{mo} <> M3.TC{'-'} <>
-        M3.TD{M6.dq(dd)} <> M3.TD{dd} <> M3.TC{'T'} <> tclock(hh, mi, ss, tfr(fr, tzone(zz)))),
-        T.WOff{T.Date{yy, mo, dd}, T.Clock{hh, mi, ss, fr}, zz},
-        dsh(M6.dq(M6.dq(M6.dq(yy))), M6.dq(M6.dq(yy)), M6.dq(yy), yy,
+      dsh(M6.dq(M6.dq(M6.dq(yy))), M6.dq(M6.dq(yy)), M6.dq(yy), yy,
             M2.tl(M3.TD{M6.dq(mo)} <> M3.TD{mo} <> M3.TC{'-'} <> M3.TD{M6.dq(dd)} <> M3.TD{dd} <>
-          M3.TC{'T'} <> tclock(hh, mi, ss, tfr(fr, tzone(zz))))),
-        tk.ee(tks(T.WOff{T.Date{yy, mo, dd}, T.Clock{hh, mi, ss, fr}, zz}),
-          tok.all(T.WOff{T.Date{yy, mo, dd}, T.Clock{hh, mi, ss, fr}, zz}, hw)),
-        read.all(Unit{}, T.WOff{T.Date{yy, mo, dd}, T.Clock{hh, mi, ss, fr}, zz}, hw))
+          M3.TC{'T'} <> tclock(hh, mi, ss, tfr(fr, tzone(zz)))))
     case T.WLocal{T.Date{+yy, +mo, +dd}, T.Clock{+hh, +mi, +ss, +fr}}:
-      wv.gen(M6.dq(M6.dq(M6.dq(yy))),
-          M2.tl(M3.TD{M6.dq(M6.dq(yy))} <> M3.TD{M6.dq(yy)} <> M3.TD{yy} <> M3.TC{'-'} <> M3.TD{M6.dq(mo)} <>
-            M3.TD{mo} <> M3.TC{'-'} <>
-        M3.TD{M6.dq(dd)} <> M3.TD{dd} <> M3.TC{'T'} <> tclock(hh, mi, ss, tfr(fr, []))),
-        T.WLocal{T.Date{yy, mo, dd}, T.Clock{hh, mi, ss, fr}},
-        dsh(M6.dq(M6.dq(M6.dq(yy))), M6.dq(M6.dq(yy)), M6.dq(yy), yy,
+      dsh(M6.dq(M6.dq(M6.dq(yy))), M6.dq(M6.dq(yy)), M6.dq(yy), yy,
             M2.tl(M3.TD{M6.dq(mo)} <> M3.TD{mo} <> M3.TC{'-'} <> M3.TD{M6.dq(dd)} <> M3.TD{dd} <>
-          M3.TC{'T'} <> tclock(hh, mi, ss, tfr(fr, [])))),
-        tk.ee(tks(T.WLocal{T.Date{yy, mo, dd}, T.Clock{hh, mi, ss, fr}}),
-          tok.all(T.WLocal{T.Date{yy, mo, dd}, T.Clock{hh, mi, ss, fr}}, hw)),
-        read.all(Unit{}, T.WLocal{T.Date{yy, mo, dd}, T.Clock{hh, mi, ss, fr}}, hw))
+          M3.TC{'T'} <> tclock(hh, mi, ss, tfr(fr, []))))
     case T.WDate{T.Date{+yy, +mo, +dd}}:
-      wv.gen(M6.dq(M6.dq(M6.dq(yy))),
-          M2.tl(M3.TD{M6.dq(M6.dq(yy))} <> M3.TD{M6.dq(yy)} <> M3.TD{yy} <> M3.TC{'-'} <> M3.TD{M6.dq(mo)} <>
-            M3.TD{mo} <> M3.TC{'-'} <>
-        M3.TD{M6.dq(dd)} <> M3.TD{dd} <> []), T.WDate{T.Date{yy, mo, dd}},
-        dsh(M6.dq(M6.dq(M6.dq(yy))), M6.dq(M6.dq(yy)), M6.dq(yy), yy,
-            M2.tl(M3.TD{M6.dq(mo)} <> M3.TD{mo} <> M3.TC{'-'} <> M3.TD{M6.dq(dd)} <> M3.TD{dd} <> [])),
-        tk.ee(tks(T.WDate{T.Date{yy, mo, dd}}), {==}), read.all(Unit{}, T.WDate{T.Date{yy, mo, dd}}, hw))
+      dsh(M6.dq(M6.dq(M6.dq(yy))), M6.dq(M6.dq(yy)), M6.dq(yy), yy,
+            M2.tl(M3.TD{M6.dq(mo)} <> M3.TD{mo} <> M3.TC{'-'} <> M3.TD{M6.dq(dd)} <> M3.TD{dd} <> []))
     case T.WTime{T.Clock{+hh, +mi, +ss, +fr}}:
-      wv.gen(M6.dq(hh),
-          M2.tl(M3.TD{hh} <> M3.TC{':'} <> M3.TD{M6.dq(mi)} <> M3.TD{mi} <> M3.TC{':'} <> M3.TD{M6.dq(ss)} <>
-            M3.TD{ss} <> tfr(fr, [])),
-        T.WTime{T.Clock{hh, mi, ss, fr}},
-        tcl(M6.dq(hh), hh,
-            M2.tl(M3.TD{M6.dq(mi)} <> M3.TD{mi} <> M3.TC{':'} <> M3.TD{M6.dq(ss)} <> M3.TD{ss} <> tfr(fr, []))),
-        tk.ee(tks(T.WTime{T.Clock{hh, mi, ss, fr}}), tok.all(T.WTime{T.Clock{hh, mi, ss, fr}}, hw)),
-        read.all(Unit{}, T.WTime{T.Clock{hh, mi, ss, fr}}, hw))
+      tcl(M6.dq(hh), hh,
+            M2.tl(M3.TD{M6.dq(mi)} <> M3.TD{mi} <> M3.TC{':'} <> M3.TD{M6.dq(ss)} <> M3.TD{ss} <> tfr(fr, [])))
+
+# the type of wv.ts's hdate
+def wv.D(+ts: List<&2, M3.Tk>) -> Type:
+  {T.word.or(T.word.colon(M2.tl(ts)), T.word.dash(M2.tl(ts), True{})) == True{} : Bool}
+
+# tokens that start with a digit, routed to the datetime scan and read as a
+# datetime, are classified as it
+def wv.ts(
+  ts: List<&2, M3.Tk>,
+  +ww: T.When,
+  h1: {td1(ts) == True{} : Bool},
+  hdate: wv.D(ts),
+  hee: {T.word.ee(M2.tl(ts)) == False{} : Bool},
+  hrd: {T.when.read(M2.tl(ts)) == T.WSome{ww} : T.WhenOut}
+) -> {T.word.val(M2.tl(ts)) == T.GotVal{T.VWhen{ww}} : T.Got}:
+  match ts:
+    case []:
+      Eq.bit.absurd(&2, {T.word.val([]) == T.GotVal{T.VWhen{ww}} : T.Got}, h1)
+    case M3.TD{+xx} <> +tt:
+      wv.gen(xx, M2.tl(tt), ww, hdate, hee, hrd)
+    case M3.TC{+cc} <> +tt:
+      Eq.bit.absurd(&2, {T.word.val(cc <> M2.tl(tt)) == T.GotVal{T.VWhen{ww}} : T.Got}, h1)
+
+# a well-formed datetime's tokens are classified as the datetime
+def wv.tks(
+  +ww: T.When,
+  +hw: {T.wf.when(ww) == True{} : Bool}
+) -> {T.word.val(M2.tl(tks(ww))) == T.GotVal{T.VWhen{ww}} : T.Got}:
+  wv.ts(tks(ww), ww, tks.td(ww), tks.date(ww), tk.ee(tks(ww), tok.all(ww, hw)), read.all(Unit{}, ww, hw))
 
 def L1.when_word(w, h):
   Equal.trans(T.Got, T.word.val(String.to_list(T.when.text(w))), T.word.val(M2.tl(tks(w))), T.GotVal{T.VWhen{w}},
@@ -1779,35 +1807,19 @@ def L1.when_word(w, h):
       when.eq(Unit{}, w, h)), wv.tks(w, h))
 
 # tokens that start with a digit are a bare value
-def wch.gen(
-  +x0: U32,
-  +ts: List<&2, M3.Tk>,
+def wch.ts(
+  ts: List<&2, M3.Tk>,
+  h1: {td1(ts) == True{} : Bool},
   +hh: {tok(ts) == True{} : Bool}
-) -> {L2.word.chars(M2.tstr(M3.TD{x0} <> ts)) == True{} : Bool}:
-  M5.and.tt(D1.word.first(dx(x0)), L2.word.rest(M2.tstr(ts)), dd.first(x0), tk.rest(ts, hh))
+) -> {L2.word.chars(M2.tstr(ts)) == True{} : Bool}:
+  match ts:
+    case []:
+      Eq.bit.absurd(&2, {L2.word.chars("") == True{} : Bool}, h1)
+    case M3.TD{+xx} <> +tt:
+      M5.and.tt(D1.word.first(dx(xx)), L2.word.rest(M2.tstr(tt)), dd.first(xx), tk.rest(tt, hh))
+    case M3.TC{+cc} <> +tt:
+      Eq.bit.absurd(&2, {L2.word.chars(SCon{cc, M2.tstr(tt)}) == True{} : Bool}, h1)
 
 # a well-formed datetime's tokens are a bare value
-def wch.all(ww: T.When, +hw: {T.wf.when(ww) == True{} : Bool}) -> {L2.word.chars(M2.tstr(tks(ww))) == True{} : Bool}:
-  match ww:
-    case T.WOff{T.Date{+yy, +mo, +dd}, T.Clock{+hh, +mi, +ss, +fr}, +zz}:
-      wch.gen(M6.dq(M6.dq(M6.dq(yy))),
-          M3.TD{M6.dq(M6.dq(yy))} <> M3.TD{M6.dq(yy)} <> M3.TD{yy} <> M3.TC{'-'} <> M3.TD{M6.dq(mo)} <> M3.TD{mo} <>
-            M3.TC{'-'} <>
-        M3.TD{M6.dq(dd)} <> M3.TD{dd} <> M3.TC{'T'} <> tclock(hh, mi, ss, tfr(fr, tzone(zz))),
-        tok.all(T.WOff{T.Date{yy, mo, dd}, T.Clock{hh, mi, ss, fr}, zz}, hw))
-    case T.WLocal{T.Date{+yy, +mo, +dd}, T.Clock{+hh, +mi, +ss, +fr}}:
-      wch.gen(M6.dq(M6.dq(M6.dq(yy))),
-          M3.TD{M6.dq(M6.dq(yy))} <> M3.TD{M6.dq(yy)} <> M3.TD{yy} <> M3.TC{'-'} <> M3.TD{M6.dq(mo)} <> M3.TD{mo} <>
-            M3.TC{'-'} <>
-        M3.TD{M6.dq(dd)} <> M3.TD{dd} <> M3.TC{'T'} <> tclock(hh, mi, ss, tfr(fr, [])),
-        tok.all(T.WLocal{T.Date{yy, mo, dd}, T.Clock{hh, mi, ss, fr}}, hw))
-    case T.WDate{T.Date{+yy, +mo, +dd}}:
-      wch.gen(M6.dq(M6.dq(M6.dq(yy))),
-          M3.TD{M6.dq(M6.dq(yy))} <> M3.TD{M6.dq(yy)} <> M3.TD{yy} <> M3.TC{'-'} <> M3.TD{M6.dq(mo)} <> M3.TD{mo} <>
-            M3.TC{'-'} <>
-        M3.TD{M6.dq(dd)} <> M3.TD{dd} <> [], {==})
-    case T.WTime{T.Clock{+hh, +mi, +ss, +fr}}:
-      wch.gen(M6.dq(hh),
-          M3.TD{hh} <> M3.TC{':'} <> M3.TD{M6.dq(mi)} <> M3.TD{mi} <> M3.TC{':'} <> M3.TD{M6.dq(ss)} <> M3.TD{ss} <>
-            tfr(fr, []),
-        tok.all(T.WTime{T.Clock{hh, mi, ss, fr}}, hw))
+def wch.all(+ww: T.When, +hw: {T.wf.when(ww) == True{} : Bool}) -> {L2.word.chars(M2.tstr(tks(ww))) == True{} : Bool}:
+  wch.ts(tks(ww), tks.td(ww), tok.all(ww, hw))
