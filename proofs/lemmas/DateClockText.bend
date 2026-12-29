@@ -13,27 +13,6 @@ import ./PickAndDigitSteps.bend as M4
 import ./PrefixAndTake.bend as M5
 import ./ReorderedTableNames.bend as M6
 
-# at most a, and a below b: below b
-def nle(
-  xx: Nat,
-  aa: Nat,
-  bb: Nat,
-  h1: {Cmp.is_le(Nat.cmp(xx, aa)) == True{} : Bool},
-  h2: {Nat.is_lt(aa, bb) == True{} : Bool}
-) -> {Nat.is_lt(xx, bb) == True{} : Bool}:
-  match xx aa bb:
-    case 0n _a 0n:
-      Eq.bit.absurd(&2, {Nat.is_lt(0n, 0n) == True{} : Bool}, Equal.trans(Bool, False{}, Nat.is_lt(aa, 0n), True{},
-        Equal.sym(Bool, Nat.is_lt(aa, 0n), False{}, M2.nlt.zero(aa)), h2))
-    case 0n _a 1n+_b:
-      {==}
-    case 1n+x1 0n _b:
-      Eq.bit.absurd(&2, {Nat.is_lt(1n+x1, bb) == True{} : Bool}, h1)
-    case 1n+x1 1n+a1 0n:
-      Eq.bit.absurd(&2, {Nat.is_lt(1n+x1, 0n) == True{} : Bool}, h2)
-    case 1n+x1 1n+a1 1n+b1:
-      nle(x1, a1, b1, h1, h2)
-
 # zero is exactly what is below one
 def nz(xx: Nat) -> {Cmp.is_eq(Nat.cmp(xx, 0n)) == Cmp.is_lt(Nat.cmp(xx, 1n)) : Bool}:
   match xx:
@@ -741,7 +720,7 @@ def lt100(
   hk: {Nat.is_lt(U32.to_nat(kk), 100n) == True{} : Bool}
 ) -> {U32.is_lt(xx, 100) == True{} : Bool}:
   Equal.trans(Bool, U32.is_lt(xx, 100), Nat.is_lt(U32.to_nat(xx), 100n), True{}, M2.u.lt(xx, 100),
-    nle(U32.to_nat(xx), U32.to_nat(kk), 100n, Equal.trans(Bool, Cmp.is_le(Nat.cmp(U32.to_nat(xx), U32.to_nat(kk))),
+    M2.nle(U32.to_nat(xx), U32.to_nat(kk), 100n, Equal.trans(Bool, Cmp.is_le(Nat.cmp(U32.to_nat(xx), U32.to_nat(kk))),
       U32.is_le(xx, kk), True{}, Equal.sym(Bool, U32.is_le(xx, kk), Cmp.is_le(Nat.cmp(U32.to_nat(xx),
       U32.to_nat(kk))), M2.u.le(xx, kk)), hh), hk))
 
