@@ -52,6 +52,7 @@
             proofs = ez.mkProofs { ez = ezBin; src = self; };
             # bolt at the `[tools.bolt]` pin in ez.lock.toml, graded by ./bolt.bend
             lint = ez.mkLint { src = self; };
+            docs = ez.mkDocCheck { src = self; hubName = "emerging-eztoml"; };
           } // bench.checks;
 
           # `src` puts every locked `[tools.*]` (bolt) on PATH
